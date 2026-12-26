@@ -34,6 +34,7 @@
 
 - 对象：`sentence_length_t10`（必做）、`sentiment_t5`（E3a 过了才做）。$K,B,b$ 用**采样解码重采**的激励数据拟合（2026-12-26 裁决，取代 11-05“用 4b v1”）。
 - 臂：`fixed_target`（每轮问目标值）/ `error`（原采集协议：手写静态反馈）/ `greedy_h1` / `kompas`。指令模板相同，只有所问数值不同。评测用测试集 42 条 prompt，与拟合用的 prompt 不重叠。
+- **补充臂 `calibrated`（用户 2026-12-26 批准，看过 `sentence_length` 结果之后加的）**：每题一个命令，由激励数据拟合的模型定，全程不变、不看读数。`greedy_h1 − calibrated` 区间含 0 → 只能写“校准命令有用”，不能写“反馈有用”。
 - runner：新写 `scripts/run_core_closed_loop.py`。**滚动打分优先复用 E0 审计后确认的同一份控制器实现**，两条线用同一个控制器；无法共用时先报告用户。
 - **已裁（用户 2026-12-26）**：闭环用模型默认采样，seed 0/1/2 控制采样，辨识数据同口径重采。
 - 死亡条件（预签）：`kompas − fixed_target` 区间含 0 → 论文写“在三个命令可辨识的自建任务上（`constraint`、`tsar_cefr`、`sentence_length`），预测控制与固定日程打平”，不再加任务。

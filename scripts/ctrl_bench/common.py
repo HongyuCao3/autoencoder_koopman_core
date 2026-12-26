@@ -1,8 +1,9 @@
-"""Pieces shared by the ctrl_bench runners (protocol v1): items, prompts, commands, provenance."""
+"""Pieces shared by the ctrl_bench runners (protocol v2): items, prompts, commands, provenance."""
 from __future__ import annotations
 
 import hashlib
 import json
+import math
 import pathlib
 import subprocess
 
@@ -11,12 +12,13 @@ import numpy as np
 REPO = pathlib.Path(__file__).resolve().parents[2]
 EXTERNAL = pathlib.Path("/home/hcao2/external")
 OUT_ROOT = REPO / "persona_drift_control/outputs"
-PROTOCOL = "v1"
+PROTOCOL = "v2"
 TURNS = 5
 LAG = 1
 HORIZON = 3
 ALPHA = 1e-6
 MAX_NEW_TOKENS = 2048
+MAX_MARGIN = 0.4  # of r; the half-width of the candidate grid
 MAX_MODEL_LEN = 16384
 DECODING = {"sample": {"temperature": 0.7, "top_p": 0.8, "top_k": 20},
             "greedy": {"temperature": 0.0, "top_p": 1.0, "top_k": -1}}
@@ -38,9 +40,33 @@ def load_items(path: pathlib.Path, columns: list[str] | None, max_items: int | N
     return items
 
 
-def candidates(item: dict) -> list[int]:
-    """Nine integers spread over r +/- 40%; for small r, where those collapse, r +/- 2."""
+def with_target(item: dict, residual_sd: float) -> dict:
+    """The number the black-box arms steer to (protocol v2).
+
+    A one-sided limit ("at least N") is met by exactly N with no slack, so its
+    target sits one residual sd of the fitted model inside the limit: at least
+    one unit, at most 40% of r. Exact values and two-sided ranges keep r.
+    """
+    lo, hi = item["allowed"]
     r = item["reference"]
+    margin = max(1, math.ceil(min(residual_sd, MAX_MARGIN) * r - 1e-9))
+    if hi is None:
+        target = r + margin
+    elif r == hi and lo < hi:
+        target = max(r - margin, 0 if item["unit"] == "keyword" else 1, lo)
+    else:
+        target = r
+    return {**item, "target": target}
+
+
+def aim(item: dict) -> int:
+    """`target` once with_target has set it; the excitation arm still centres on r."""
+    return item.get("target", item["reference"])
+
+
+def candidates(item: dict) -> list[int]:
+    """Nine integers spread over the aim +/- 40%; for a small aim, where those collapse, +/- 2."""
+    r = aim(item)
     grid = {int(round(c)) for c in np.linspace(0.6 * r, 1.4 * r, 9)} | {r}
     if len(grid) < 5:
         grid |= {r + d for d in range(-2, 3)}

@@ -108,9 +108,12 @@ def _split(frame: pd.DataFrame, name: str) -> pd.DataFrame:
     return frame[frame["topic_split"].eq(name)].copy()
 
 
-def _load(task: str) -> tuple[pd.DataFrame, dict]:
+def _load(task: str, rows: str | None = None) -> tuple[pd.DataFrame, dict]:
     cfg = yaml.safe_load((PACKAGE_ROOT / "configs" / "dataset" / f"{task}.yaml").read_text())
-    frame = pd.read_json(PACKAGE_ROOT / "datasets" / cfg["path"], lines=True)
+    if rows is not None and "{task}" not in rows:
+        raise ValueError(f"--rows needs a {{task}} placeholder, got {rows!r}")
+    path = PACKAGE_ROOT / "datasets" / cfg["path"] if rows is None else PACKAGE_ROOT / rows.format(task=task)
+    frame = pd.read_json(path, lines=True)
     frame["turn"] = pd.to_numeric(frame["turn"], errors="coerce").astype(int)
     return frame.sort_values(["trajectory_id", "turn"]).reset_index(drop=True), cfg
 
@@ -319,8 +322,8 @@ def _contrast(se_ours, se_other, se_null, groups, seed: int) -> dict:
     )
 
 
-def run_task(task: str, *, bootstrap_seed: int = 0, max_epochs: int = 3000) -> dict:
-    frame, cfg = _load(task)
+def run_task(task: str, *, bootstrap_seed: int = 0, max_epochs: int = 3000, rows_path: str | None = None) -> dict:
+    frame, cfg = _load(task, rows_path)
     return run_task_frame(
         frame, tuple(cfg["output_columns"]), tuple(cfg["target_columns"]), task,
         bootstrap_seed=bootstrap_seed, max_epochs=max_epochs,
@@ -505,6 +508,8 @@ def main() -> None:
     parser.add_argument("--out-dir", type=pathlib.Path,
                         default=PACKAGE_ROOT / "results" / "surrogate_rows")
     parser.add_argument("--max-epochs", type=int, default=3000)
+    parser.add_argument("--rows", default=None,
+                        help="trajectories to fit instead of datasets/, as a path with a {task} placeholder")
     args = parser.parse_args()
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
@@ -513,7 +518,9 @@ def main() -> None:
         out_path = args.out_dir / f"{task}.json"
         if out_path.exists():
             raise FileExistsError(f"{out_path} exists; outputs are never overwritten")
-        result = run_task(task, max_epochs=args.max_epochs)
+        result = run_task(task, max_epochs=args.max_epochs, rows_path=args.rows)
+        if args.rows is not None:
+            result["rows_path"] = args.rows.format(task=task)
         # Keeping every row's predictions means a later contrast never needs
         # the two-hour refit again; the JSON stays readable.
         np.savez_compressed(args.out_dir / f"{task}_predictions.npz", **result.pop("_predictions"))

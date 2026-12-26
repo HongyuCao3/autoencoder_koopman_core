@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""ctrl_bench: the vLLM arms (docs/experiments/ctrl_bench_protocol_v1.md).
+"""ctrl_bench: the vLLM arms (docs/experiments/ctrl_bench_protocol_v2.md).
 
     base          one reply to the benchmark prompt
-    fixed_target  turns 2..5 ask for r
+    fixed_target  turns 2..5 ask for the target
     random        turns 2..5 ask for a uniform draw from the candidate set
     greedy_h1     argmin of the predicted cost, H = 1
     kompas        argmin of the predicted cost, H = 3
     excite        `random` on the fit prompts; K, B, b are fitted on it per (column, unit)
     tmpc / tmpc5  the released TMPC with the checker score as reward, 24 / 5 generations
 
-Turn 1 is the benchmark prompt in every arm (c_1 = r) and is generated once per
-seed. excite must run in the same call as the model-based arms, or already be on
+The target is r, moved inside a one-sided limit by the residual sd of the excite
+fit; every black-box arm steers to the same one. Turn 1 is the benchmark prompt in every arm (c_1 = r) and is generated once per
+seed. excite must run in the same call as the black-box arms, or already be on
 disk for the same model tag and seed. RE-Control is in re_control.py.
 """
 from __future__ import annotations
@@ -27,7 +28,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "src"))
 import common as C  # noqa: E402
 from checkers import measure, passed, reward  # noqa: E402
 from koopman_ae.command_mpc import (fit_command_model, lagged_state, model_from_dict,  # noqa: E402
-                                    model_to_dict, select_command)
+                                    model_to_dict, one_step_residual_sd, select_command)
 
 BLACK_BOX = ("fixed_target", "random", "greedy_h1", "kompas")
 ARMS = ("base", "excite", *BLACK_BOX, "tmpc", "tmpc5")
@@ -38,10 +39,14 @@ def group_of(item: dict) -> str:
     return f"{item['column']}/{item['unit']}"
 
 
+def aimed(items: list[dict], models: dict) -> list[dict]:
+    return [C.with_target(it, models[group_of(it)]["residual_sd"]) for it in items]
+
+
 def make_row(item: dict, arm: str, seed: int, turn: int, command: int | None, gen: dict) -> dict:
     return {"item_id": item["item_id"], "prompt_key": item["prompt_key"], "column": item["column"],
             "unit": item["unit"], "arm": arm, "seed": seed, "turn": turn, "command": command,
-            "reference": item["reference"], "y": measure(item, gen["text"]), "passed": passed(item, gen["text"]),
+            "reference": item["reference"], "target": C.aim(item), "y": measure(item, gen["text"]), "passed": passed(item, gen["text"]),
             "text": gen["text"], "n_tokens": gen["tokens"], "cap_hit": gen["cap_hit"]}
 
 
@@ -49,7 +54,7 @@ def choose(item: dict, arm: str, seed: int, turn: int, ys: list[int], models: di
     """Command for reply `turn` from the replies so far, plus what is needed to replay it offline."""
     cand = C.candidates(item)
     if arm == "fixed_target":
-        return item["reference"], {}
+        return C.aim(item), {}
     if arm in ("random", "excite"):
         rng = np.random.default_rng(C.request_seed(seed, item["item_id"], turn, "command"))
         return int(rng.choice(cand)), {}
@@ -57,7 +62,7 @@ def choose(item: dict, arm: str, seed: int, turn: int, ys: list[int], models: di
     horizon = 1 if arm == "greedy_h1" else C.HORIZON
     state = lagged_state([y / s for y in ys], C.LAG)
     i, costs = select_command(model_from_dict(models[group_of(item)]), state, [c / s for c in cand],
-                              item["reference"] / s, horizon)
+                              C.aim(item) / s, horizon)
     return cand[i], {"state": state.tolist(), "candidates": cand, "costs": costs, "horizon": horizon}
 
 
@@ -93,7 +98,9 @@ def fit_models(rows: list[dict]) -> dict:
             traj = sorted(traj, key=lambda r: r["turn"])
             s = C.scale(traj[0])
             data.append(([r["y"] / s for r in traj], [r["command"] / s for r in traj]))
-        out[group] = {**model_to_dict(fit_command_model(data, C.LAG, C.ALPHA)), "n_trajectories": len(data)}
+        model = fit_command_model(data, C.LAG, C.ALPHA)
+        out[group] = {**model_to_dict(model), "residual_sd": one_step_residual_sd(model, data, C.LAG),
+                      "n_trajectories": len(data)}
     return out
 
 
@@ -168,12 +175,10 @@ def run(arms: list[str], items: list[dict], seed: int, generate, root: pathlib.P
         elif arm == "excite":
             rows = closed_loop(fit, arm, seed, generate, first_replies(fit), None)
         elif arm in BLACK_BOX:
-            models = None
-            if arm in ("greedy_h1", "kompas"):
-                path = C.run_dir(root, tag, "excite", seed) / "command_models.json"
-                models = json.loads(path.read_text())
-                extra = {"command_models": str(path)}
-            rows = closed_loop(held_out, arm, seed, generate, first_replies(held_out), models)
+            path = C.run_dir(root, tag, "excite", seed) / "command_models.json"
+            models = json.loads(path.read_text())
+            extra = {"command_models": str(path)}
+            rows = closed_loop(aimed(held_out, models), arm, seed, generate, first_replies(held_out), models)
         else:
             rows = tmpc_arm(held_out, arm, seed, generate)
         C.write_run(out, rows, {**config, **extra, "arm": arm, "seed": seed})
@@ -202,9 +207,9 @@ def main() -> None:
         out = C.run_dir(args.out_root, args.tag, arm, args.seed)
         if out.exists():
             raise FileExistsError(f"{out} exists; outputs are never overwritten")
-    if {"greedy_h1", "kompas"} & set(args.arms) and "excite" not in args.arms:
+    if set(BLACK_BOX) & set(args.arms) and "excite" not in args.arms:
         if not (C.run_dir(args.out_root, args.tag, "excite", args.seed) / "command_models.json").exists():
-            ap.error("greedy_h1 / kompas need the excite arm in this call or on disk")
+            ap.error("the black-box arms need the excite arm in this call or on disk")
     n = {s: sum(it["split"] == s for it in items) for s in ("fit", "eval")}
     gens = (n["fit"] * C.TURNS * ("excite" in args.arms)
             + n["eval"] * bool(set(args.arms) & {"base", *BLACK_BOX})

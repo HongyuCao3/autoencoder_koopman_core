@@ -33,6 +33,17 @@ def fit_command_model(trajectories: list[tuple[list[float], list[float]]], lag: 
     return AugmentedKoopmanModel(output_dim=1, alpha=alpha).fit(Z, c[:, None], Zn)
 
 
+def one_step_residual_sd(model: AugmentedKoopmanModel, trajectories: list[tuple[list[float], list[float]]],
+                         lag: int) -> float:
+    """Sd of the reading the model leaves unexplained one step ahead, on the data it was fitted on."""
+    rows = [t for ys, cs in trajectories for t in transitions(ys, cs, lag)]
+    res = np.array([zn[0] - (model.A[0] @ z + model.B[0, 0] * c + model.c[0]) for z, c, zn in rows])
+    dof = len(res) - (lag + 3)  # lag + 1 states, the command, the intercept
+    if dof < 1:
+        raise ValueError(f"{len(res)} transitions leave no degrees of freedom for a residual sd")
+    return float(np.sqrt(res @ res / dof))
+
+
 def model_from_dict(d: dict) -> AugmentedKoopmanModel:
     model = AugmentedKoopmanModel(output_dim=1, alpha=float(d["alpha"]))
     model.A, model.B, model.c = (np.array(d[k], dtype=float) for k in ("K", "B", "b"))

@@ -2,7 +2,7 @@
 """Acceptance check for the ctrl_bench pilot (ctrl_bench_rerun_plan.md section 4).
 
 Row counts, cap hits, one protocol version, and an offline replay of every
-greedy_h1 / kompas decision from the logged readings. Reads outputs only.
+black-box target and command from the logged readings. Reads outputs only.
 """
 from __future__ import annotations
 
@@ -42,9 +42,14 @@ def main() -> int:
             bad.append(f"cap hit share {cap:.3f}")
         if cfg["provenance"]["protocol"] != C.PROTOCOL or not cfg["provenance"]["git_sha"]:
             bad.append("provenance")
-        if arm in ("greedy_h1", "kompas"):
-            items = {it["item_id"]: it for it in C.load_items(pathlib.Path(cfg["items"]), None, None)}
+        if arm in runner.BLACK_BOX:
             models = json.loads(pathlib.Path(cfg["command_models"]).read_text())
+            seen = {r["item_id"] for r in rows}
+            items = {it["item_id"]: it for it in runner.aimed(
+                [it for it in C.load_items(pathlib.Path(cfg["items"]), None, None) if it["item_id"] in seen], models)}
+            off = sum(items[r["item_id"]]["target"] != r["target"] for r in rows)
+            if off:
+                bad.append(f"{off} logged targets differ from the offline ones")
             ys: dict[str, list[int]] = {}
             wrong = 0
             for r in sorted(rows, key=lambda r: r["turn"]):
@@ -53,7 +58,7 @@ def main() -> int:
                     wrong += runner.choose(items[r["item_id"]], arm, args.seed, r["turn"], hist, models)[0] != r["command"]
                 hist.append(r["y"])
             if wrong:
-                bad.append(f"{wrong} logged commands differ from the offline argmin")
+                bad.append(f"{wrong} logged commands differ from the offline choice")
         last = [r for r in rows if r["turn"] == max(x["turn"] for x in rows)]
         print(f"{arm:13s} rows {len(rows):4d}  cap {cap:.3f}  final-turn pass "
               f"{np.mean([r['passed'] for r in last]):.3f}  {'FAIL: ' + '; '.join(bad) if bad else 'ok'}")

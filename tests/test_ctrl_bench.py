@@ -1,4 +1,4 @@
-"""ctrl_bench protocol v1: checkers, prompts, the arm loop and RE-Control, without a GPU."""
+"""ctrl_bench protocol v2: checkers, prompts, the arm loop and RE-Control, without a GPU."""
 import json
 import pathlib
 import random
@@ -71,6 +71,22 @@ def test_candidates_contain_the_reference_and_stay_legal():
         assert c[0] >= (0 if it["unit"] == "keyword" else 1) or it["reference"] == c[0]
 
 
+def test_target_sits_inside_one_sided_limits_and_nowhere_else_moves():
+    for it in ITEMS:
+        lo, hi = it["allowed"]
+        for sd in (0.01, 0.2, 5.0):
+            t = C.with_target(it, sd)["target"]
+            assert lo <= t and (hi is None or t <= hi)
+            if hi is None:
+                assert it["reference"] + 1 <= t <= max(it["reference"] + 1, np.ceil(1.4 * it["reference"]))
+            elif it["reference"] != hi or lo == hi:
+                assert t == it["reference"]
+    at_least = next(it for it in ITEMS if it["column"] == "ifeval_WC" and it["allowed"] == [300, None])
+    less = next(it for it in ITEMS if it["column"] == "ifeval_WC" and it["allowed"][1] == 100)
+    assert C.with_target(at_least, 0.2)["target"] == 360 and C.with_target(less, 0.2)["target"] == 80
+    assert 360 in C.candidates(C.with_target(at_least, 0.2)) and 300 in C.candidates(at_least)
+
+
 def test_arms_send_the_same_instruction_up_to_the_number():
     it = PURE["length_constraints:number_words"]
     a, b = C.feedback(it, 7, 100), C.feedback(it, 7, 250)
@@ -90,10 +106,14 @@ def test_arm_loop_end_to_end(tmp_path):
         assert len(rows[a]) == n_eval * C.TURNS
         assert all(r["text"] == first[r["item_id"]] for r in rows[a] if r["turn"] == 1)
     assert not {r["item_id"] for r in rows["excite"]} & set(first)
-    assert all(r["command"] == r["reference"] for r in rows["fixed_target"])
+    assert all(r["command"] == r["target"] for r in rows["fixed_target"] if r["turn"] > 1)
+    assert any(r["target"] != r["reference"] for r in rows["fixed_target"])
+    targets = [{r["item_id"]: r["target"] for r in rows[a]} for a in runner.BLACK_BOX]
+    assert all(t == targets[0] for t in targets)
+    assert all(r["target"] == r["reference"] for r in rows["excite"])
     models = json.loads((C.run_dir(tmp_path, "m", "excite", 0) / "command_models.json").read_text())
     assert models["ifeval_WC/word"]["B"][0][0] == pytest.approx(1.0, abs=0.3)
-    by_id = {it["item_id"]: it for it in items}
+    by_id = {it["item_id"]: it for it in runner.aimed(items, models)}
     ys = {}
     for r in rows["kompas"]:  # offline replay of the logged decisions
         hist = ys.setdefault(r["item_id"], [])
@@ -183,4 +203,4 @@ def test_pilot_check_accepts_a_clean_run_and_catches_a_changed_command(tmp_path,
     lines[-1]["command"] += 1
     rows.write_text("".join(json.dumps(r) + "\n" for r in lines))
     assert pilot_check.main() == 1
-    assert "1 logged commands differ" in capsys.readouterr().out
+    assert "1 logged commands differ from the offline choice" in capsys.readouterr().out

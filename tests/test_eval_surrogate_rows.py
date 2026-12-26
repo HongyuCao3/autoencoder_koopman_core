@@ -169,3 +169,17 @@ def test_provenance_records_the_harness_version_and_never_fakes_it():
             ev.provenance()
         finally:
             ev.PACKAGE_ROOT = original
+
+
+def test_rows_path_switches_the_trajectories_and_the_default_does_not(tmp_path):
+    task = "sentence_length_t10"
+    default, cfg = ev._load(task)
+    assert cfg["path"] == f"scalar/{task}/trajectories.jsonl"
+    other = default.head(20).assign(normalized_output=0.5)
+    (tmp_path / task).mkdir()
+    other.to_json(tmp_path / task / "rows.jsonl", orient="records", lines=True)
+    switched, _ = ev._load(task, str(tmp_path / "{task}" / "rows.jsonl"))
+    assert len(switched) == 20 and set(switched["normalized_output"]) == {0.5}
+    assert len(ev._load(task)[0]) == len(default) > 20
+    with pytest.raises(ValueError, match="placeholder"):
+        ev._load(task, "fixed/path.jsonl")

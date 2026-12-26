@@ -132,6 +132,15 @@ def test_closed_loop_arms_share_everything_but_the_ask():
     assert all(r["command_raw_count"] == r["target_raw_count"] for r in rows["fixed_target"] + rows["error"])
     later = [r for r in rows["greedy_h1"] if r["turn"] == 2]
     assert later and all(r["command_raw_count"] > r["target_raw_count"] for r in later)
+    held = {}
+    for r in rows["calibrated"]:  # one command per prompt, whatever the replies were
+        if r["turn"] > 1:
+            held.setdefault(r["trajectory_id"], set()).add(r["command_raw_count"])
+    assert held and all(c == {r["target_raw_count"]} for r in seeds for c in [held[r["trajectory_id"]]])
+    model.c = np.array([-0.1, 0, 0, 0])  # replies fall short of the ask: the schedule asks for 0.2 more
+    for r in loop.run_arm(task, "calibrated", seeds, model, 0, generate):
+        if r["turn"] > 1:
+            assert r["command_raw_count"] == min(r["target_raw_count"] + 19, 100)
     for r in rows["error"]:
         if r["turn"] < 10:
             assert r["feedback_text"] == arm.BUILDERS[task](r)

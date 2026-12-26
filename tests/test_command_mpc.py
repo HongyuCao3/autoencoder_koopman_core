@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 
 from koopman_ae.command_mpc import (fit_command_model, lagged_state, model_from_dict, model_to_dict,
-                                    select_command, transitions)
+                                    one_step_residual_sd, select_command, transitions)
 from koopman_ae.core import AugmentedKoopmanModel
 
 
@@ -24,6 +24,18 @@ def test_fit_recovers_the_command_effect():
     m = fit_command_model(simulate(40, 5, np.random.default_rng(0)), lag=1)
     assert np.allclose(m.A, [[0.6, 0.2], [1.0, 0.0]], atol=1e-4)
     assert np.allclose(m.B[:, 0], [0.3, 0.0], atol=1e-4)
+
+
+def test_residual_sd_recovers_the_planted_noise():
+    rng = np.random.default_rng(1)
+    data = []
+    for _ in range(300):
+        ys, cs = [float(rng.uniform(0.3, 1.7))], [1.0]
+        for _ in range(4):
+            cs.append(float(rng.uniform(0.6, 1.4)))
+            ys.append(0.5 * ys[-1] + 0.4 * cs[-1] + 0.1 * rng.standard_normal())
+        data.append((ys, cs))
+    assert one_step_residual_sd(fit_command_model(data, 1), data, 1) == pytest.approx(0.1, rel=0.08)
 
 
 def test_transition_pairs_each_reply_with_the_command_it_answered():
