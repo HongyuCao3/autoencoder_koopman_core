@@ -12,14 +12,14 @@ import numpy as np
 REPO = pathlib.Path(__file__).resolve().parents[2]
 EXTERNAL = pathlib.Path("/home/hcao2/external")
 OUT_ROOT = REPO / "persona_drift_control/outputs"
-PROTOCOL = "v2"
+PROTOCOL = "v2.1"
 TURNS = 5
 LAG = 1
 HORIZON = 3
 ALPHA = 1e-6
 MAX_NEW_TOKENS = 2048
 MAX_MARGIN = 0.4  # of r; the half-width of the candidate grid
-MAX_MODEL_LEN = 16384
+MAX_MODEL_LEN = 24576  # longest prompt (9,939 tokens) + five capped replies + four instructions
 DECODING = {"sample": {"temperature": 0.7, "top_p": 0.8, "top_k": 20},
             "greedy": {"temperature": 0.0, "top_p": 1.0, "top_k": -1}}
 PLURAL = {"word": "words", "unique word": "unique words", "sentence": "sentences",

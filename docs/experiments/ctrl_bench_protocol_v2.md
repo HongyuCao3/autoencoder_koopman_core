@@ -1,4 +1,4 @@
-# `ctrl_bench` 协议 v2
+# `ctrl_bench` 协议 v2（现行 v2.1，见 §四）
 
 > **状态**：✅ 冻结，2026-12-26（用户同意）。**除下面两行外，全部沿用 [`ctrl_bench_protocol_v1.md`](ctrl_bench_protocol_v1.md)**，臂、主指标、统计与死亡条件 D-C1–D-C3 不变。
 > **这是看过 v1 pilot 之后的修改**，论文必须写明，不得写成事前设计。v1 与 v2 的数字不得混排。
@@ -34,3 +34,10 @@ v1 pilot（22555359；IFEval-WC，Qwen3-4B，34 题，1 seed，第 5 轮；**不
 
 `scripts/ctrl_bench/common.py` 的 `with_target`；残差标准差在 `src/koopman_ae/command_mpc.py` 的 `one_step_residual_sd`，存进 `command_models.json`。每行记录同时有 `reference`（$r$）与 `target`。
 `pilot_check.py` 离线重算四个黑盒臂的目标与命令。pilot：`slurm/run_ctrl_bench_pilot_v2.sbatch`。
+
+## 四、v2.1（2026-12-26，E1 全量开跑之前；用户同意加臂）
+
+1. **新臂 `calibrated`**：每题一个命令，第 2–5 轮不变，不看读数。命令 = 假设读数已在目标上时，拟合模型的单步 argmin。目标、候选集、指令模板与其他黑盒臂相同。**进表。**
+   起因是 E3b：`sentence_length` 上它与反馈臂分不开（[结果](core_closed_loop_results.md)）。没有它，`kompas` 胜过 `fixed_target` 时分不清是校准还是反馈的功劳。
+2. **预签读法 D-C4**（与 D-C1–D-C3 同口径，逐模型）：`kompas − calibrated` 的 Avg 区间含 0 → 增益归因于“辨识后校准命令”，不写“反馈有用”；区间 > 0 → 可写“反馈在校准之外还有增益”；区间 < 0 → 照实写反馈有害。
+3. **运行设置**（不改方法）：`max_model_len` 16384 → 24576，因为最长题 9,939 token，五轮后可能越界；RE-Control 按 token 预算分批，防爆显存。

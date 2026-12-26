@@ -35,6 +35,7 @@ VALUE_EPOCHS = 100
 ASCENT_STEPS = 30
 STEP_SIZES = (0.1, 0.3, 1.0, 3.0)
 VALIDATION_SHARE = 0.25
+BATCH_TOKENS = 150_000  # prompt + cap, padded; ~22 GB of KV cache on Qwen3-4B / 8B
 
 
 class ValueFunction(nn.Module):
@@ -106,12 +107,17 @@ def generate(model, tokenizer, conversations, decoding, rng, max_new_tokens=C.MA
     return results
 
 
-def in_batches(items: list[dict], size: int, fn) -> list[dict]:
-    """Longest prompts first so a batch pads little; results come back in input order."""
-    order = sorted(range(len(items)), key=lambda i: -sum(len(m["content"]) for m in items[i]["messages"]))
+def in_batches(items: list[dict], size: int, fn, length) -> list[dict]:
+    """Longest prompts first so a batch pads little; results come back in input order.
+
+    A batch holds at most `size` prompts and BATCH_TOKENS padded tokens.
+    """
+    lengths = [length(it["messages"]) for it in items]
+    order = sorted(range(len(items)), key=lambda i: -lengths[i])
     out: list = [None] * len(items)
-    for a in range(0, len(order), size):
-        chunk = order[a : a + size]
+    while order:
+        n = min(size, max(1, BATCH_TOKENS // (lengths[order[0]] + C.MAX_NEW_TOKENS)))
+        chunk, order = order[:n], order[n:]
         for i, r in zip(chunk, fn([items[i]["messages"] for i in chunk])):
             out[i] = r
     return out
@@ -179,9 +185,13 @@ def main() -> None:
     rng = torch.Generator("cuda").manual_seed(args.seed)
     decoding = C.DECODING[args.decoding]
 
+    def prompt_tokens(messages):
+        return len(tokenizer(tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True,
+                                                           enable_thinking=False))["input_ids"])
+
     def sample(batch_items, steer=None, keep_states=False):
         return in_batches(batch_items, args.batch_size, lambda chats: generate(
-            model, tokenizer, chats, decoding, rng, steer=steer, keep_states=keep_states))
+            model, tokenizer, chats, decoding, rng, steer=steer, keep_states=keep_states), prompt_tokens)
 
     replies = sample(train, keep_states=True)
     value, losses = train_value(replies, [reward(it, r["text"]) for it, r in zip(train, replies)], "cuda", args.seed)

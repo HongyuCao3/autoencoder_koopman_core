@@ -42,6 +42,7 @@
 | `base` | — | 无 | — | 是 |
 | `fixed_target` | 黑盒 | 1 条 | $c_t = r$ | 是 |
 | `random` | 黑盒 | 1 条 | 候选集均匀抽 | 是 |
+| `calibrated` | 黑盒 | 1 条 | 拟合模型给的固定命令，不看读数（协议 v2.1，2026-12-26 加） | 是 |
 | `greedy_h1` | 黑盒 | 1 条 | $H=1$ 的 argmin | 是 |
 | `kompas` | 黑盒 | 1 条 | $H=H^\*$ 的 argmin（协议 v1） | 是 |
 | `re_control` | 白盒（激活） | 按其方法 | — | 是 |
@@ -76,8 +77,9 @@ E0 之前估不准，缺三项：每基准 prompt 数、轮数 T、回复 cap。
 | D-C1 | `kompas − base` 的 Avg 在两个 Qwen 模型上区间都含 0 | Table 2 写成负结果；C3 删“提升满足率” |
 | D-C2 | `kompas − greedy_h1` 在 ≥2/3 个基准上区间含 0 | 删 key insight（“在预测轨迹上打分”）；写“本文任务上未观察到多步规划增益” |
 | D-C3 | `kompas − fixed_target` 的 Avg 区间含 0 | 增益归因改为“每轮重述指令”，不归因于预测 |
+| D-C4 | `kompas − calibrated` 的 Avg 区间含 0（E1 开跑前加，协议 v2.1 §四） | 增益归因于“辨识后校准命令”，不写“反馈有用” |
 
-三条都**只改主张，不改实验**：判了就按 [`../article/tmlr_claims_revision_2026-12-26.md`](../article/tmlr_claims_revision_2026-12-26.md) 改写，不加臂、不换指标重判。
+四条都**只改主张，不改实验**：判了就按 [`../article/tmlr_claims_revision_2026-12-26.md`](../article/tmlr_claims_revision_2026-12-26.md) 改写，判了之后不加臂、不换指标重判。
 
 ## 七、产物与谱系
 

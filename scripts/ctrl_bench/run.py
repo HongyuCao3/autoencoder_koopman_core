@@ -4,6 +4,8 @@
     base          one reply to the benchmark prompt
     fixed_target  turns 2..5 ask for the target
     random        turns 2..5 ask for a uniform draw from the candidate set
+    calibrated    one command per prompt, held over turns 2..5: the H = 1 argmin at a
+                  state already on the target. No reading moves it
     greedy_h1     argmin of the predicted cost, H = 1
     kompas        argmin of the predicted cost, H = 3
     excite        `random` on the fit prompts; K, B, b are fitted on it per (column, unit)
@@ -30,7 +32,7 @@ from checkers import measure, passed, reward  # noqa: E402
 from koopman_ae.command_mpc import (fit_command_model, lagged_state, model_from_dict,  # noqa: E402
                                     model_to_dict, one_step_residual_sd, select_command)
 
-BLACK_BOX = ("fixed_target", "random", "greedy_h1", "kompas")
+BLACK_BOX = ("fixed_target", "random", "calibrated", "greedy_h1", "kompas")
 ARMS = ("base", "excite", *BLACK_BOX, "tmpc", "tmpc5")
 TMPC_SCHEDULE = {"tmpc": [8, 4, 4, 4, 4], "tmpc5": [2, 1, 1, 1]}
 
@@ -59,8 +61,9 @@ def choose(item: dict, arm: str, seed: int, turn: int, ys: list[int], models: di
         rng = np.random.default_rng(C.request_seed(seed, item["item_id"], turn, "command"))
         return int(rng.choice(cand)), {}
     s = C.scale(item)
-    horizon = 1 if arm == "greedy_h1" else C.HORIZON
-    state = lagged_state([y / s for y in ys], C.LAG)
+    horizon = C.HORIZON if arm == "kompas" else 1
+    seen = [C.aim(item)] if arm == "calibrated" else ys
+    state = lagged_state([y / s for y in seen], C.LAG)
     i, costs = select_command(model_from_dict(models[group_of(item)]), state, [c / s for c in cand],
                               C.aim(item) / s, horizon)
     return cand[i], {"state": state.tolist(), "candidates": cand, "costs": costs, "horizon": horizon}

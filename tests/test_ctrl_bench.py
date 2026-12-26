@@ -108,6 +108,11 @@ def test_arm_loop_end_to_end(tmp_path):
     assert not {r["item_id"] for r in rows["excite"]} & set(first)
     assert all(r["command"] == r["target"] for r in rows["fixed_target"] if r["turn"] > 1)
     assert any(r["target"] != r["reference"] for r in rows["fixed_target"])
+    held = {}
+    for r in rows["calibrated"]:
+        if r["turn"] > 1:
+            held.setdefault(r["item_id"], set()).add(r["command"])
+    assert len(held) == n_eval and all(len(c) == 1 for c in held.values())
     targets = [{r["item_id"]: r["target"] for r in rows[a]} for a in runner.BLACK_BOX]
     assert all(t == targets[0] for t in targets)
     assert all(r["target"] == r["reference"] for r in rows["excite"])
@@ -168,6 +173,20 @@ def test_unsteered_generation_matches_transformers():
         assert r["states"].shape == (r["tokens"], 32)
 
 
+def test_batches_respect_the_token_budget_and_keep_the_order():
+    items = [{"messages": [{"role": "user", "content": str(n)}]} for n in (10, 9939, 50, 8320, *range(100, 140))]
+    seen = []
+
+    def fn(chats):
+        ns = [int(c[0]["content"]) for c in chats]
+        seen.append(ns)
+        return [{"n": n} for n in ns]
+    out = rc.in_batches(items, 32, fn, lambda m: int(m[0]["content"]))
+    assert [r["n"] for r in out] == [int(it["messages"][0]["content"]) for it in items]
+    assert all(len(b) <= 32 and len(b) * (max(b) + C.MAX_NEW_TOKENS) <= rc.BATCH_TOKENS for b in seen)
+    assert len(seen[0]) == 12 and max(map(len, seen)) == 32
+
+
 def test_value_training_and_ascent_raise_the_value():
     import torch
     torch.manual_seed(0)
@@ -193,7 +212,7 @@ def test_pilot_check_accepts_a_clean_run_and_catches_a_changed_command(tmp_path,
     path = REPO / "datasets/ctrl_bench/v1/items.jsonl"
     items = C.load_items(path, ["ifeval_WC"], 50)
     n = {s: sum(it["split"] == s for it in items) for s in ("fit", "eval")}
-    arms = ["base", "excite", "greedy_h1", "kompas"]
+    arms = ["base", "excite", "calibrated", "greedy_h1", "kompas"]
     runner.run(arms, items, 0, fake_llm, tmp_path, "p",
                {"items": str(path), "n_items": n, "provenance": {"protocol": C.PROTOCOL, "git_sha": "x"}})
     monkeypatch.setattr(sys, "argv", ["x", "--tag", "p", "--seed", "0", "--out-root", str(tmp_path), "--arms", *arms])
