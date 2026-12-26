@@ -35,6 +35,12 @@
 > （▶ 活跃）：谱饱和探针 / $B$ 可辨识性 / 证据③ controllability 改写 / proposal 修改 / 复现仓库。
 > 上一行「没有活跃计划」是 09-16 的正确记述，保留。
 
+> **2026-12-26 更新**：ICLR 2027 审稿 2/1/1，决定撤稿转投 TMLR。新的唯一活跃计划
+> [`experiments/tmlr_resubmission_2026-12-26_master_plan.md`](experiments/tmlr_resubmission_2026-12-26_master_plan.md)
+> （▶ 活跃）：控制线重跑与四臂等预算消融（新线 `ctrl_bench`，[`experiments/ctrl_bench_rerun_plan.md`](experiments/ctrl_bench_rerun_plan.md)）、
+> 命令通道 / 第二模型族 / 截距分解 / 反馈余量（[`experiments/tmlr_identifiability_robustness_plan.md`](experiments/tmlr_identifiability_robustness_plan.md)）、
+> 主张修改规则（[`article/tmlr_claims_revision_2026-12-26.md`](article/tmlr_claims_revision_2026-12-26.md)）。10-25 主计划已写收尾横幅。
+
 > **四条闭环列（`defense` / `constraint` / `gsm8k_sharded` / `tsar_cefr`）并排怎么读**——
 > 见 [`article/CLOSED_LOOP_SYNTHESIS.md`](article/CLOSED_LOOP_SYNTHESIS.md)。单列读会得出
 > 「baseline 太强」这个错误诊断。

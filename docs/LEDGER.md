@@ -1018,3 +1018,22 @@ Qwen 臂 `outputs/tsar_cefr_gpu1/` 一个字节不动；④ 见上表本行；�
 **顺带发现（不改任何已发表数字，待用户裁）**：09-17 的 `core` 第二 backbone Qwen 臂（16035914）runner 没关 thinking，
 `sentence_length_t10` 90.6% 行触顶 256 token、`character_length_t5` 100%，字数数进了 `<think>`（落盘语料 0/2520 行含 `<think>`）。
 该臂产物 `outputs/core_qwen3_4b_*/` **不是有效采集**；gemma 臂忽略该 kwarg、触顶 0%，不受影响。这两臂此前未分析，未进任何表。
+
+---
+
+## 十一、campaign：TMLR 转投（2026-12-26 开）
+
+主计划 [`experiments/tmlr_resubmission_2026-12-26_master_plan.md`](experiments/tmlr_resubmission_2026-12-26_master_plan.md)；
+子规格 [`experiments/ctrl_bench_rerun_plan.md`](experiments/ctrl_bench_rerun_plan.md)、[`experiments/tmlr_identifiability_robustness_plan.md`](experiments/tmlr_identifiability_robustness_plan.md)。
+新线 `ctrl_bench` 在本段开账（`.claude/experiments.md` *开一条新任务线* 第 4 步）。
+**开段时没有任何作业提交。** 提交前按 `.claude/experiments.md` 六条逐条核；`sequor_vllm` 须先确认可用（11-05 重建，`PYTHONNOUSERSITE=1`）。
+
+### 零 GPU 记录
+
+| 日期 | 件 | 判 | 产物 | 它改变了哪个决定 |
+|---|---|---|---|---|
+
+### 作业
+
+| 日期 | job id | sbatch / 作业名 | 仪器/方法 | 状态 | 它改变了哪个决定 |
+|---|---|---|---|---|---|

@@ -1,0 +1,78 @@
+# TMLR 转投主计划（2026-12-26）——主计划（▶ 活跃，唯一活跃计划）
+
+> **状态**：▶ 活跃。开于 2026-12-26，取代 [`post_meeting_2026-10-25_master_plan.md`](post_meeting_2026-10-25_master_plan.md)（已写收尾横幅）。
+> 规则不重抄：硬约束 `../../.claude/global.md`，实验 `../../.claude/experiments.md`，文档 `../../.claude/docs.md`，论文 `../../.claude/paper.md`。
+> 术语 [`../NAMING.md`](../NAMING.md)（本计划新登记 `ctrl_bench`）。账本 [`../LEDGER.md`](../LEDGER.md) §十一。
+> **偏离声明**：`.claude/docs.md` 要求 outline 由用户写。§零 是 agent 按用户 2026-12-25/26 的对话决定整理的，**请用户确认或改写**。
+
+## 零、outline（≤10 行）
+
+1. ICLR 2027 Submission 45409（评分 2/1/1）撤稿，转投 TMLR。TMLR 按“主张是否被证据支撑”录用，不比贡献大小。
+2. 走路线 A：用合作者的控制线代码（服务器上的 zip）重跑 Table 2。原始日志由我们重新产生。
+3. 代码缺的部分按论文补（A′）。协议先冻结、后运行，不为对齐旧 Table 2 调参。
+4. 兑现 2026-11-18 rebuttal 的四项公开承诺：四臂等预算消融、≥3 seed 加区间、跨模型族、逐子任务报配置。
+5. 主张按结果收窄，改写规则见 [`../article/tmlr_claims_revision_2026-12-26.md`](../article/tmlr_claims_revision_2026-12-26.md)。
+6. 各闸门的准入三行写在子规格里。
+
+## 一、任务与子规格
+
+| # | 任务 | 子规格 | 类型 | 前置 | 回应审稿 |
+|---|---|---|---|---|---|
+| E0 | 合作者控制线代码审计 | [`ctrl_bench_rerun_plan.md`](ctrl_bench_rerun_plan.md) §二 | 零 GPU，只读 | zip 放到服务器约定路径 | 5pUM Q3 |
+| E1 | 控制线多 seed 重跑（Table 2） | 同上 §四 | GPU（**不自行提交**） | E0、协议冻结、pilot | M9nu、5pUM Q2 |
+| E2 | 四臂等预算消融（与 E1 同批） | 同上 §四 | GPU（同上） | 同 E1 | 5pUM W2 / Q1 |
+| E5 | 控制轨迹上的预测精度 | 同上 §五 | 零 GPU | E1 产物 | 5pUM Q3 |
+| E3 | 命令通道：`core` 激励扩展 + `sentence_length` 闭环对固定日程 | [`tmlr_identifiability_robustness_plan.md`](tmlr_identifiability_robustness_plan.md) §二 | GPU（同上） | env 可用 | M9nu Q1、5pUM Q4 |
+| E4 | 第二模型族 / judge | 同上 §三 | 建模侧零 GPU 收尾；控制侧并入 E1 | `backbone2` 产物 | M9nu Q2（R5） |
+| E6 | 去题目截距分解扩到全部列 | 同上 §四 | 零 GPU | 无 | 5pUM W1（R2） |
+| E7 | 反馈余量汇总 + 合成正对照 | 同上 §五 | 零 GPU | 无 | 解释 E2 打平 |
+
+## 二、执行顺序（不并行开两条写 `outputs/` 的事）
+
+```
+W1  E0 审计 → 差异清单 → 用户裁决 → 冻结 ctrl_bench 协议 v1
+W1  并行零 GPU：E6；E4 建模侧（backbone2 收尾）；E7(a) 汇总
+W1  E3a 代码（sentiment 随机命令 builder）+ sbatch 干跑 → 停，等裁决
+W2  ctrl_bench pilot（1 子任务 × Qwen3-4B × seed 0 × 全部臂）sbatch 干跑 → 停，等裁决 → 跑 → 验收
+W2–4 E1/E2 全量（按模型分批）；E3a/E3b 作业
+W4–5 E5、E7(b)；按 claims 文档改写规则逐条判定 → 交写作
+```
+
+## 三、执行位置
+
+全部在服务器上做（`git pull` 后）。本地 Windows clone 只改文档。
+合作者 zip **不进 git**：默认解压到 `/home/hcao2/external/ctrl_bench_src/`，仓库内只提交 wrapper、补丁与 sbatch（路径与是否 vendor 待用户裁，§六.1）。
+
+## 四、agent 的硬边界（本计划内）
+
+1. **不提交任何 GPU 作业**。写 sbatch、用真实 argparse 干跑、给运行时估计，然后停。
+2. **不碰 `paper/`**。claim 改写只写在 `docs/article/tmlr_claims_revision_2026-12-26.md`。
+3. 新产物只写新目录（`outputs/ctrl_bench_*`、`results/<新目录>/`），存在即报错不覆盖。
+4. 每个作业或零 GPU 探针当天记 `LEDGER.md` §十一，“它改变了哪个决定”必须填得出来。
+5. 预签的死亡条件判了，就按预签执行，不改统计量重判。
+6. 计划外的判断题停下来问用户。合作者代码与论文描述不一致时，**不自行选一边**。
+
+## 五、与已有结论的衔接（防止重开已关的门）
+
+| 已有结论 | 出处 | 对本计划的约束 |
+|---|---|---|
+| `constraint`、`tsar_cefr` 的 $B$ 可辨识（随机动作），且等预算下与最佳固定日程打平 | `command_channel_identifiability_results.md`；论文 App. D | M9nu Q1 在这两列**已有答案**（打平），不重跑；E3b 只补 `core` 一列 |
+| `core` 八列 $B$ 在原数据上不可辨识；`sentence_length` 激励后 $CB$ = 0.734 ± 0.009 (n=3) | `core_excite_b_identifiability_results.md` | E3a 只扩到 `sentiment_t5`；`sentence_length` 不重采 |
+| `tsar_cefr` 规划余量 $G_{\text{plan}}$ = 0.0130，对 MDE 0.095；`defense` causal oracle +0.006 [−0.017, +0.029] | `tsar_cefr_postmortem…`；`adaptivity_ceiling_results.md` | E7(a) 汇总引用，不重算 |
+| `defense` ⛔ 已关闭；独立 rejudge 无量程，只能走自判具名例外 | `.claude/global.md` 具名例外 | **不再修 judge**（同一仪器只修一次）。去留见 §六.2 |
+| `backbone2`（gemma-4-E4B-it）已有 `tsar_cefr` / `constraint` / `gsm8k_sharded` 采集；Qwen `core` 臂 16035914 无效（thinking 未关） | `second_backbone_plan_2026-09-17.md`；LEDGER §六、§十 | E4 建模侧以收尾为主，不新开采集，除非 §三 盘点发现缺口 |
+| 谱分析 null；闭式解 vs 枚举判 future work | `spectral_saturation_probe.md`；`controllability_closed_form_evidence3.md` | 不进 TMLR 正文主张 |
+
+## 六、待用户裁决（agent 不得自行决定）
+
+1. 合作者 zip 的服务器路径；是否 vendor 进仓库（涉及合作者同意与许可）。默认不 vendor。
+2. `defense` 列：留在 Table 1（自判 + 局限句），还是移到附录。
+3. 控制侧第二模型族：默认 `google/gemma-4-E4B-it`（`backbone2` 已验 vLLM 可用），或换别的模型。
+4. 标题与方法名是否去掉或弱化 “Koopman”。
+5. ICLR 撤稿的时间点（TMLR 投稿前必须撤）。
+6. TMPC 的 Access 标签：以 E0 审计结果为准（按其论文是文本级、不碰激活）。
+7. E0 差异清单里每一条“代码 ≠ 论文”的处置。
+
+## 七、完成判据
+
+E0–E7 各自有结果文档或判词；claims 文档里每一条都标了“保留 / 收窄 / 删除”，并附证据出处。届时本横幅改 ✅，`../README.md` 顶部状态同步。
