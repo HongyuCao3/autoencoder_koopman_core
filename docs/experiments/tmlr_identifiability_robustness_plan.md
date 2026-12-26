@@ -18,7 +18,7 @@
 ### E3a `core` 激励扩展到 `sentiment_t5`（GPU，方法/辨识）
 
 - 代码：`scripts/run_core_collection_arm.py` 的 `RANDOM_BUILDERS` 加 `sentiment_t5`，命令范围写进同文件的范围表。按 `../../.claude/code.md`：只加条目，默认行为不变，新条目带单测（仿照 `sentence_length_t10`）。
-- 采集：与 4b 同协议（落盘的 turn-1 prompt、greedy、`--disable-thinking`、3 个 `--command-seed`）。sbatch 从 `slurm/run_core_excite_sentence_length.sbatch` 整段抄环境块（含 `PYTHONNOUSERSITE=1` 与两行 vLLM 变量）。
+- 采集：与 4b 同协议（落盘的 turn-1 prompt、`--disable-thinking`、3 个 `--command-seed`；解码按 2026-12-26 裁决改为采样 T=0.7 / top_p=0.8 / top_k=20）。sbatch 从 `slurm/run_core_excite_sentence_length.sbatch` 整段抄环境块（含 `PYTHONNOUSERSITE=1` 与两行 vLLM 变量）。
 - 分析：`scripts/core_excite_b_identifiability.py` 加 `--task`，产物写 `results/core_excite_b_identifiability_sentiment/`。
 - 运行时：同量级于 4b（4b 实测 6m11，3 seed）；`sentiment` 回复长度相近，估 0.25–1 h，干跑时按实际轨迹数重估。
 
@@ -32,10 +32,10 @@
 
 ### E3b `core` 闭环：命令可辨识后对固定日程（GPU，方法/闭环评测）
 
-- 对象：`sentence_length_t10`（必做）、`sentiment_t5`（E3a 过了才做）。$K,B,b$ 用激励数据拟合（`sentence_length` 用 4b v1，按 11-05 裁决）。
+- 对象：`sentence_length_t10`（必做）、`sentiment_t5`（E3a 过了才做）。$K,B,b$ 用**采样解码重采**的激励数据拟合（2026-12-26 裁决，取代 11-05“用 4b v1”）。
 - 臂：`fixed_target`（每轮问目标值）/ `error`（原采集协议：手写静态反馈）/ `greedy_h1` / `kompas`。指令模板相同，只有所问数值不同。评测用测试集 42 条 prompt，与拟合用的 prompt 不重叠。
 - runner：新写 `scripts/run_core_closed_loop.py`。**滚动打分优先复用 E0 审计后确认的同一份控制器实现**，两条线用同一个控制器；无法共用时先报告用户。
-- **待用户裁（开跑前必须定）**：辨识数据是 greedy 解码，greedy 下闭环多 seed 对确定性臂完全相同。可选：(a) 闭环用模型默认采样、seed 控制采样；(b) 保持 greedy，seed 只换 prompt 子集。agent 不自选。
+- **已裁（用户 2026-12-26）**：闭环用模型默认采样，seed 0/1/2 控制采样，辨识数据同口径重采。
 - 死亡条件（预签）：`kompas − fixed_target` 区间含 0 → 论文写“在三个命令可辨识的自建任务上（`constraint`、`tsar_cefr`、`sentence_length`），预测控制与固定日程打平”，不再加任务。
 - 产物 `outputs/core_closed_loop_<task>_<arm>_s<seed>/`；它填附录 D 的等预算表（新增一行）。
 
@@ -61,11 +61,14 @@
 
 | 闸门准入三行 | |
 |---|---|
-| 过了 →（`kompas` 显著优于 `greedy_h1`，`greedy_h1` 优于 `fixed_target`） | E2 / E3b 的打平可以读作“任务本身反馈余量小”，写进正文 |
+| 过了 →（`greedy_h1` 显著优于 `fixed_target`；`kompas` 减 `greedy_h1` 只如实报告，不设门槛） | E2 / E3b 的 `greedy_h1` 与 `fixed_target` 打平可以读作“任务本身反馈余量小”，写进正文 |
 | 不过 → | 控制器实现有误，**修控制器代码（换仪器）**，修好之前不解读 E2 / E3b |
 | 它填论文哪张图/表 | 附录新图：合成系统上三臂代价 |
 
 产物 `results/synthetic_positive_control/`。
+
+> **2026-12-26 用户重签**（上表为重签后的三行；原条件另要求 `kompas` 显著优于 `greedy_h1`）。重签发生在看过合成扫描**之后**，论文里不得写成事前预签。
+> 依据：用真实模型扫描 546 个系统，按本节参数（$B≈0.73$）`kompas` 不优于 `greedy_h1`，原因是命令直接作用在下一步读数上，不是控制器有误。见 [`ctrl_bench_protocol_v1.md`](ctrl_bench_protocol_v1.md) §六。
 
 ## 六、完成 = 什么
 

@@ -1,0 +1,37 @@
+{
+  "split_seed": 20261226,
+  "collie_cap": 150,
+  "n_items": 973,
+  "counts": {
+    "collie_Para / sentence / eval": 100,
+    "collie_Para / sentence / fit": 50,
+    "collie_Sent / character / eval": 27,
+    "collie_Sent / character / fit": 13,
+    "collie_Sent / word / eval": 73,
+    "collie_Sent / word / fit": 37,
+    "collie_Word / character / eval": 75,
+    "collie_Word / character / fit": 37,
+    "ifbench_NP / paragraph / eval": 89,
+    "ifbench_NP / paragraph / fit": 44,
+    "ifbench_NS / sentence / eval": 93,
+    "ifbench_NS / sentence / fit": 46,
+    "ifbench_UWC / unique word / eval": 39,
+    "ifbench_UWC / unique word / fit": 20,
+    "ifbench_WC / word / eval": 38,
+    "ifbench_WC / word / fit": 19,
+    "ifeval_KF / keyword / eval": 29,
+    "ifeval_KF / keyword / fit": 13,
+    "ifeval_NP / paragraph / eval": 18,
+    "ifeval_NP / paragraph / fit": 9,
+    "ifeval_NS / sentence / eval": 35,
+    "ifeval_NS / sentence / fit": 17,
+    "ifeval_WC / word / eval": 35,
+    "ifeval_WC / word / fit": 17
+  },
+  "source_sha256": {
+    "ifbench_constraints.parquet": "7dde40dd598101968ea839792192032dd2cee92e95a501ed182237b306c99bd1",
+    "ifeval_constraints.parquet": "60e5c7a4fcf57b4096297d07ac9ef8c295ba95a23c1255312196c01e2ee20b84",
+    "ifeval.jsonl": "6a85310ca8ce15eff755aa08a3a4ff931c7e273e7515ebb3c492ea85fd8288f2",
+    "all_data.dill": "d8cf6e5447eea9457d7691c89a773ce5b512f3da1417f3480497997cab541009"
+  }
+}

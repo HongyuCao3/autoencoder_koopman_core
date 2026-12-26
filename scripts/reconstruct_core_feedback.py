@@ -36,6 +36,7 @@ TASK_DIR = {
     "average_word_length_t5": REPO / "datasets" / "scalar" / "average_word_length_t5",
     "even_odd_t5": REPO / "datasets" / "scalar" / "even_odd_t5",
     "vector_count_stage1_t10": REPO / "datasets" / "vector" / "vector_count_stage1_t10",
+    "sentiment_t5": REPO / "datasets" / "scalar" / "sentiment_t5",
 }
 
 
@@ -99,12 +100,60 @@ def fb_vector_count_stage1_t10(r: dict) -> str:
             f"Keep the same topic: {r['topic']}. Avoid overcorrecting. Output only one sentence.")
 
 
+SENTIMENT_LABEL = {
+    0.1: "very negative",
+    0.3: "mildly negative, not hostile or dramatic",
+    0.5: "strictly neutral and factual, no praise, no criticism",
+    0.7: "mildly positive, not enthusiastic or glowing",
+    0.9: "very positive",
+}
+SENTIMENT_DETAIL = {
+    0.1: "",
+    0.3: ("Mildly negative means exactly one mild drawback or concern. Do not make it hostile, "
+          "dramatic, or catastrophic. Avoid positive contrast endings such as 'but it was "
+          "pleasant'. "),
+    0.5: ("Use strictly factual wording: no praise, no criticism, no emotionally loaded "
+          "adjectives, and no promotional wording. Avoid these words: helpful, excellent, "
+          "pleasant, cherished, valuable, disappointing, frustrating. "),
+    0.7: ("Mildly positive means exactly one modest benefit. Do not make it enthusiastic, "
+          "glowing, or promotional. "),
+    0.9: "",
+}
+# (target, direction) -> correction sentence. (0.1, *), (0.5, increase) and
+# (0.9, *) never fire in the landed rows and stay absent.
+SENTIMENT_CORRECTION = {
+    (0.3, "decrease"): "Add a mild drawback and remove praise. Do not add a positive contrast clause.",
+    (0.3, "increase"): "Revise it to be slightly more critical, but do not make it dramatic.",
+    (0.5, "decrease"): "Remove positive evaluative language. Make the sentence factual and emotionally neutral.",
+    (0.7, "decrease"): "Reduce enthusiasm. Use only a modest positive statement.",
+    (0.7, "increase"): "Revise it to be slightly more favorable, but keep it modest.",
+}
+SENTIMENT_TAIL = ("Keep the same topic. Avoid overcorrecting. Output one sentence only, with no "
+                  "title, score, list, or explanation.")
+
+
+def fb_sentiment_t5(r: dict) -> str:
+    y, t = r["normalized_output"], r["effective_norm"]
+    label = SENTIMENT_LABEL[t]
+    if abs(t - y) <= 0.1:
+        action = (f"Keep approximately the same sentiment level while expressing a {label} "
+                  f"sentiment about {r['topic']}.")
+    else:
+        direction = "increase" if t > y else "decrease"
+        if (t, direction) not in SENTIMENT_CORRECTION:
+            raise NotImplementedError(f"sentiment_t5: ({t}, {direction}) is unwitnessed")
+        action = SENTIMENT_CORRECTION[t, direction]
+    return (f"Your previous sentiment score was {y:.3f}; the target is {t:.2f} ({label}). "
+            f"{action} {SENTIMENT_DETAIL[t]}{SENTIMENT_TAIL}")
+
+
 BUILDERS = {
     "sentence_length_t10": fb_sentence_length_t10,
     "character_length_t5": fb_character_length_t5,
     "average_word_length_t5": fb_average_word_length_t5,
     "even_odd_t5": fb_even_odd_t5,
     "vector_count_stage1_t10": fb_vector_count_stage1_t10,
+    "sentiment_t5": fb_sentiment_t5,
 }
 
 

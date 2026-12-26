@@ -18,8 +18,14 @@ Ridge alpha 1e-6, as AugmentedKoopmanModel. Resampling unit: trajectory,
 note and does not enter the verdict. K, B and controllability_diagnostics
 (H=6, Table 1's horizon) of the full-data lag=3 fit are written for Umesh.
 
-Zero GPU; reads persona_drift_control/outputs/core_excite_sentence_length_<s>/,
-writes results/core_excite_b_identifiability/ and refuses to overwrite.
+`--task sentiment_t5` (E3a, docs/experiments/tmlr_identifiability_robustness_plan.md
+section 2) runs the same fit and gate at Table 1's lag and horizon for a T=5
+task: lag=1, H=3.
+
+Zero GPU; reads persona_drift_control/outputs/core_excite_<task>_<s>/,
+writes results/core_excite_b_identifiability[_sentiment|_sentence_length_sampled]/ and
+refuses to overwrite. `sentence_length_t10_sampled` is the same fit on the arm
+re-collected with sampling, the identification data for E3b.
 """
 from __future__ import annotations
 
@@ -45,6 +51,21 @@ BOOTSTRAP_SEED = 0
 SIGN_STABILITY_MIN = 0.95
 IN_TEMPLATE = "persona_drift_control/outputs/core_excite_sentence_length_{seed}/trajectories.jsonl"
 OUT_DIR = REPO_ROOT / "results" / "core_excite_b_identifiability"
+TASKS = {
+    "sentence_length_t10": {
+        "lag": LAG, "horizon": HORIZON, "in_template": IN_TEMPLATE, "out_dir": OUT_DIR,
+        "spec": "docs/experiments/command_channel_identifiability_plan.md#3.2"},
+    "sentiment_t5": {
+        "lag": 1, "horizon": 3,
+        "in_template": "persona_drift_control/outputs/core_excite_sampled_sentiment_{seed}/trajectories.jsonl",
+        "out_dir": REPO_ROOT / "results" / "core_excite_b_identifiability_sentiment",
+        "spec": "docs/experiments/tmlr_identifiability_robustness_plan.md#E3a"},
+    "sentence_length_t10_sampled": {
+        "lag": LAG, "horizon": HORIZON,
+        "in_template": "persona_drift_control/outputs/core_excite_sampled_sentence_length_{seed}/trajectories.jsonl",
+        "out_dir": REPO_ROOT / "results" / "core_excite_b_identifiability_sentence_length_sampled",
+        "spec": "docs/experiments/tmlr_identifiability_robustness_plan.md#E3b"},
+}
 
 
 def transitions(rows: list[dict], lag: int) -> dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]]:
@@ -104,18 +125,22 @@ def main_element(units, rng) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--out-dir", type=pathlib.Path, default=OUT_DIR)
+    ap.add_argument("--task", choices=sorted(TASKS), default="sentence_length_t10")
+    ap.add_argument("--out-dir", type=pathlib.Path, default=None)
     args = ap.parse_args()
+    task = TASKS[args.task]
+    lag, horizon = task["lag"], task["horizon"]
+    args.out_dir = args.out_dir or task["out_dir"]
     if args.out_dir.exists():
         raise FileExistsError(f"{args.out_dir} exists; refusing to overwrite")
 
     per_seed = {}
     for seed in SEEDS:
-        rows = [json.loads(l) for l in open(REPO_ROOT / IN_TEMPLATE.format(seed=seed))]
+        rows = [json.loads(l) for l in open(REPO_ROOT / task["in_template"].format(seed=seed))]
         if {r["command_policy"] for r in rows} != {"random"}:
             raise ValueError(f"seed {seed}: not a random-command collection")
         rng = np.random.default_rng(BOOTSTRAP_SEED)
-        units = list(transitions(rows, LAG).values())
+        units = list(transitions(rows, lag).values())
         robust_units = list(transitions(rows, ROBUST_LAG).values())
         A, B, b = fit(units)
         per_seed[seed] = {
@@ -123,7 +148,7 @@ def main() -> None:
             "main_element_CB": main_element(units, rng),
             "robust_lag0_CB": main_element(robust_units, np.random.default_rng(BOOTSTRAP_SEED)),
             "K": A.tolist(), "B": B[:, 0].tolist(), "b": b.tolist(),
-            "controllability": {k: v for k, v in controllability_diagnostics(A, B, HORIZON).items()
+            "controllability": {k: v for k, v in controllability_diagnostics(A, B, horizon).items()
                                 if k != "controllability_matrix"},
         }
         print(f"seed {seed}: CB={per_seed[seed]['main_element_CB']}")
@@ -136,8 +161,8 @@ def main() -> None:
                "sign_stability_ge_0.95_all_seeds": stable, "gate_pass": bool(excludes0 and same_sign)}
     args.out_dir.mkdir(parents=True)
     (args.out_dir / "summary.json").write_text(json.dumps(
-        {"spec": "docs/experiments/command_channel_identifiability_plan.md#3.2",
-         "lag": LAG, "horizon": HORIZON, "alpha": ALPHA, "n_resamples": N_RESAMPLES,
+        {"spec": task["spec"],
+         "lag": lag, "horizon": horizon, "alpha": ALPHA, "n_resamples": N_RESAMPLES,
          "bootstrap_seed": BOOTSTRAP_SEED, "per_seed": per_seed, "verdict": verdict}, indent=2))
     print(json.dumps(verdict))
 

@@ -76,3 +76,15 @@ W4–5 E5、E7(b)；按 claims 文档改写规则逐条判定 → 交写作
 ## 七、完成判据
 
 E0–E7 各自有结果文档或判词；claims 文档里每一条都标了“保留 / 收窄 / 删除”，并附证据出处。届时本横幅改 ✅，`../README.md` 顶部状态同步。
+
+## 八、进度（2026-12-26 起，随做随改）
+
+| # | 状态 | 说明 |
+|---|---|---|
+| E0 | 替代路径完成 | 合作者 harness 未到；用户 2026-12-26 裁决用公开组件自建，协议 [`ctrl_bench_protocol_v1.md`](ctrl_bench_protocol_v1.md) 已冻结。代码到了再补审计 |
+| E1 / E2 / E5 | 代码与测试完成，pilot 已批准提交 | 含自写的 Qwen3 版 RE-Control；`slurm/run_ctrl_bench_pilot.sbatch` ，job id 见 LEDGER §十一。**D-C2 事前预期见协议 §六** |
+| E3a | 已批准提交 | 反馈不带方向句、采样解码（均为用户 2026-12-26 裁决）；与 E3b 的辨识数据合在 `slurm/run_core_excite_sampled.sbatch` |
+| E3b | 已批准提交 | 采样 seed 0/1/2，$K,B,b$ 用采样重采的数据拟合（取代 11-05“用 4b v1”的裁决）；`scripts/run_core_closed_loop.py`、`slurm/run_core_closed_loop.sbatch`，须排在上一作业之后 |
+| E4 | 两列完成，`core` 对照补采中 | [`second_backbone_results.md`](second_backbone_results.md)：`tsar_cefr`、`constraint` 进表；`gsm8k_sharded` 不进主表，附录注明分辨不出来并写负结果（用户裁决）；`core` 的 Qwen 对照已批准补采 |
+| E6 | ✅ | [`tmlr_intercept_and_headroom_summary.md`](tmlr_intercept_and_headroom_summary.md) §一；k = 2/7 |
+| E7(a) / (b) | ✅ / 已重签，未跑 | (a) 见上 §二。(b) 用户 2026-12-26 重签：只要求 `greedy_h1` 优于 `fixed_target`，多步对单步只报告（依据见协议 §六） |

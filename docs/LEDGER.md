@@ -1032,8 +1032,26 @@ Qwen 臂 `outputs/tsar_cefr_gpu1/` 一个字节不动；④ 见上表本行；�
 
 | 日期 | 件 | 判 | 产物 | 它改变了哪个决定 |
 |---|---|---|---|---|
+| 2026-12-26 | **E0** 前置核查（只读） | **阻塞**：服务器上两个 zip 都不含 IFBench / IFEval / COLLIE harness。`KOMPAS-code-release.zip`（sha256 `073cbf1a…`）README *Not included* 明写排除 Table 2 harness 与 TMPC / RE-Control 复现；`autoencoder_koopman_core-main.zip`（`bc1356f2…`）只有八个 `core` 任务 | 无 | **E0 能否开审。已答：不能，等用户提供含 harness 的 zip。** E1 / E2 / E5 / E7(b) 与 E3b 的控制器复用随之等待 |
+| 2026-12-26 | **E6** 截距分解全列（方法） | 不设闸门。七列 9 月已全部落盘，规格「只有两列」有误，不重算；`core` 四列复现最大差 1.5e-13。去截距后剩余部分 **2/7** 列不含 0 | [`experiments/tmlr_intercept_and_headroom_summary.md`](experiments/tmlr_intercept_and_headroom_summary.md) §一 | **claims C1 的 k。已答：k = 2（Joint-3、`constraint`）** |
+| 2026-12-26 | **E7(a)** 余量汇总（方法） | 汇总完成；补列 `tsar_cefr` 等步数对开环 +0.2241 ★ | 同上 §二 | **「任务没有反馈余量」能写到什么程度。** 对 `tsar_cefr` 只能写「相对手写反应式规则」 |
+| 2026-12-26 | **E3a** 打分器与反馈规则核验（仪器；只读） | `sentiment_t5` 可由本仓库驱动：Cardiff 打分 300 行概率最大差 1.8e-6，反馈 240/240 逐字节复现 | 代码 `scripts/reconstruct_core_feedback.py`、`tests/test_core_sentiment_excitation.py` | **`sentiment` 能否进激励采集。已答：能**；随机命令的反馈不带方向句（用户裁决） |
+| 2026-12-26 | **E4** 建模侧盘点（只读） | 16035913（gemma `core`）COMPLETED，五任务触顶 0；同 harness 的 Qwen 对照无效 ⇒ `core` 列缺对照。`tsar_cefr` 重跑与 `constraint` 拟合从未落盘 | 无 | **要不要补采 Qwen 对照臂。已裁：补**（作业见下） |
+| 2026-12-26 | **E0 替代路径**：公开组件核对（只读，仓库外） | 可自建。IFBench / IFEval / COLLIE 的数据与检查器、TMPC（支持 Qwen3-4B）公开可用；RE-Control 只支持 LLaMA / Vicuna 且无许可文件 | [`experiments/ctrl_bench_protocol_v0_draft.md`](experiments/ctrl_bench_protocol_v0_draft.md) | **等合作者期间 E1 / E2 能否推进。已答：能**，待协议签字。E0 Q4：TMPC 按公开代码不读激活 |
+| 2026-12-26 | **E4** `tsar_cefr` / `constraint` gemma 六行拟合（方法；三行签于 `second_backbone_plan_2026-09-17.md` §九） | `tsar_cefr` ✅ **过**（最好 null 是 `stateless`）：延迟线性 +0.554 [+0.443, +0.642]；减无记忆 +0.375 [+0.289, +0.448]；减无命令 +0.004 [−0.003, +0.011]（3 seed，597 轨迹）。`constraint` ✅ **过**（最好 null 是 `stateless`）：延迟线性 +0.527 [+0.355, +0.654]；减无记忆 +0.254 [+0.173, +0.320]；减无命令 +0.001 [−0.001, +0.004]；减 LSTM −0.002 [−0.025, +0.017]（3 seed，238 轨迹）。汇总 [`experiments/second_backbone_results.md`](experiments/second_backbone_results.md) | `persona_drift_control/outputs/surrogate_rows_tsar_cefr_gemma4/`、`…/surrogate_rows_behavioral_gemma4/constraint_gemma4.json` | 两列进不进第二 backbone 表。**已答：都进**；“线性优于 LSTM”只能写在 `tsar_cefr` 上 |
+| 2026-12-26 | **`ctrl_bench` 协议 v1 冻结 + 代码**（零 GPU） | 解码、主指标、取值按草案建议，RE-Control 自写（用户裁决）。1 项数据缺陷：IFBench NP 133 题的分隔符写法官方检查器必判错，已改题面 | [`experiments/ctrl_bench_protocol_v1.md`](experiments/ctrl_bench_protocol_v1.md)、`datasets/ctrl_bench/v1/` | **E1 / E2 能否开跑。已答：代码侧能**，pilot 等批准 |
+| 2026-12-26 | **规划增益合成扫描**（方法；零 GPU，只写 `results/`；E7(b) 的前置探针） | 控制器拿真实模型时，546 个稳定系统中 H=3 显著优于 H=1 的 9 个（全在 $b=0.1$、强振荡），显著更差 529 个；$b=0.73$ 时 0/182 | `scripts/synthetic_planning_scan.py` → `results/synthetic_planning_scan/` | **E7(b) 的“不过 → 控制器有误”读法不成立，闸门须重签；D-C2 判负时不得归因于实现** |
+| 2026-12-26 | **用户裁决四项** | ① E7(b) 闸门重签：过了 → 打平可读作“任务反馈余量小”，写进正文；不过 → 修控制器代码；它填附录合成系统图。条件只要求 `greedy_h1` 优于 `fixed_target`，多步对单步只报告；重签在看过扫描之后，不得写成预签。② 协议 v1 的 ★ 细节全部同意。③ `gsm8k_sharded` 不进主表，附录注明分辨不出来，并写明输给无记忆模型。④ 补采 `core` 的 Qwen 对照 | 无 | E7(b) 可开；§六 `gsm8k_sharded` 判词了结；四个 GPU 作业获批 |
 
 ### 作业
 
 | 日期 | job id | sbatch / 作业名 | 仪器/方法 | 状态 | 它改变了哪个决定 |
 |---|---|---|---|---|---|
+| 2026-12-26 | 22554320 → **22554378** | `slurm/build_sequor_vllm_env.sbatch` / `pdc-build-sequor-vllm` | 基建（仅 CPU） | 第一次 FAILED 2m32（`ifbench` 不在 PyPI）；改从官方克隆安装后 COMPLETED 18m28，计算节点导入通过 | 无（重建被清空的环境） |
+| 2026-12-26 | **22555359** | `slurm/run_ctrl_bench_pilot.sbatch` / `pdc-ctrl-bench-pilot` | 基建（smoke） | 已提交（用户批准；首批 22555354–57 因 hold 后集群不许用户放行，未运行即取消重提）。IFEval-WC × Qwen3-4B × seed 0 × 八臂 + `tmpc5`，50 题，估 25–60 min | harness 能否用于 E1 全量；实测吞吐 → 全量估时 |
+| 2026-12-26 | **22555360** | `slurm/run_core_excite_sampled.sbatch` / `pdc-core-excite-sampled` | **方法**（辨识数据） | 已提交（用户批准），排在 pilot 之后。`sentence_length_t10` + `sentiment_t5`，各 3 seed，采样解码，8,460 次生成，估 10–30 min | `sentiment` 的 $CB$ 能否辨识：过 → 附录 F 表 + 进 E3b；不过 → 关闭该列。`sentence_length` 给 E3b 提供同解码的 $K,B,b$ |
+| 2026-12-26 | **22555361** | `slurm/run_core_closed_loop.sbatch` / `pdc-core-closed-loop` | **方法**（闭环评测） | 已提交（用户批准），上一行成功才启动。5,040 次生成，估 6–15 min | `kompas − fixed_target` 区间含 0 → 写“打平”，不再加任务 |
+| 2026-12-26 | **22555362** | `slurm/run_core_arms_qwen3_4b_nothink.sbatch` / `pdc-core-arms-qwen-nothink` | **方法**（baseline 对照） | 已提交（用户批准），排在最后。五任务 7,740 次生成，greedy，关 thinking，单卡 A100，估 10–20 min（16035914 开 thinking 实测 16m21） | gemma 的 `core` 列能不能进第二 backbone 表（比较只在同 harness 内做） |
+
+**环境（2026-12-26 重建）**：`sequor_vllm` 按 11-05 的版本重建（vllm 0.28.0 / torch 2.13.0 / transformers 5.16.1，另加 `ifbench`；清单 `slurm/logs/sequor_vllm_freeze_22554378.txt`），空壳改名 `sequor_vllm.broken-20261226`。
+Qwen3-4B、Cardiff 权重已重下，另下 Qwen3-Embedding-0.6B（TMPC 用）；Qwen3-8B 核对完整。外部仓库、NLTK 数据与原始题目在 `/home/hcao2/external/`。零 GPU 部分用 `dkvar`。

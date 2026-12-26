@@ -70,7 +70,12 @@ import numpy as np
 REPO = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
 
-from reconstruct_core_feedback import BUILDERS  # noqa: E402
+from reconstruct_core_feedback import (  # noqa: E402
+    BUILDERS,
+    SENTIMENT_DETAIL,
+    SENTIMENT_LABEL,
+    SENTIMENT_TAIL,
+)
 from verify_core_protocol_reconstruction import (  # noqa: E402
     average_word_length,
     character_count,
@@ -85,6 +90,24 @@ def _clip01(x: float) -> float:
 
 def _affine(lo: float, hi: float):
     return lambda v: _clip01((v - lo) / (hi - lo))
+
+
+SENTIMENT_MODEL = "cardiffnlp/twitter-roberta-base-sentiment-latest"
+_sentiment_scorer = None
+
+
+def sentiment_score(text: str) -> float:
+    """The landed scorer: Cardiff RoBERTa, P(positive) + 0.5 * P(neutral), on CPU."""
+    global _sentiment_scorer
+    import torch
+    if _sentiment_scorer is None:
+        from transformers import AutoModelForSequenceClassification, AutoTokenizer
+        _sentiment_scorer = (AutoTokenizer.from_pretrained(SENTIMENT_MODEL),
+                             AutoModelForSequenceClassification.from_pretrained(SENTIMENT_MODEL).eval())
+    tokenizer, model = _sentiment_scorer
+    with torch.no_grad():
+        p = model(**tokenizer(text, return_tensors="pt", truncation=True)).logits.softmax(-1)[0].tolist()
+    return p[2] + 0.5 * p[1]
 
 
 # (measure -> {field: value}) and (fields -> normalised outputs). The affine
@@ -127,14 +150,25 @@ TASK_SPEC = {
                  "avg_word_length_norm": ("average_word_length", _affine(3.0, 6.0))},
         "targets": ["target_word_count_norm", "target_avg_word_length_norm"],
     },
+    "sentiment_t5": {
+        "dir": "scalar/sentiment_t5", "turns": 5,
+        "measure": lambda t: {"primary_score": sentiment_score(t)},
+        "norm": {"normalized_output": ("primary_score", _clip01)},
+        "targets": ["effective_norm"],
+    },
 }
 
 # Command range per task under `--command-policy random`: the raw count the
-# feedback may ask for, and the normaliser that maps it onto the output scale.
-# Only the default 4b task is admitted; another task needs its own truthful
-# feedback template before it can be excited.
+# feedback may ask for, the normaliser that maps it onto the output scale, and
+# the raw command turn 1 already asked for. A task needs its own truthful
+# feedback template before it can be excited. sentiment_t5 draws the index of
+# one of the five landed target levels: only those have a landed description.
+SENTIMENT_LEVELS = tuple(sorted(SENTIMENT_LABEL))
 COMMAND_RANGE = {
-    "sentence_length_t10": {"lo": 5, "hi": 100, "norm": _affine(5.0, 100.0)},
+    "sentence_length_t10": {"lo": 5, "hi": 100, "norm": _affine(5.0, 100.0),
+                            "first": lambda r: int(r["target_raw_count"])},
+    "sentiment_t5": {"lo": 0, "hi": 4, "norm": lambda i: SENTIMENT_LEVELS[i],
+                     "first": lambda r: SENTIMENT_LEVELS.index(r["effective_norm"])},
 }
 
 
@@ -160,7 +194,21 @@ def random_feedback_sentence_length(r: dict, asked: int, command: int) -> str:
             f"exactly {command} words and no explanation.")
 
 
-RANDOM_BUILDERS = {"sentence_length_t10": random_feedback_sentence_length}
+def random_feedback_sentiment(r: dict, asked: int, command: int) -> str:
+    """Landed sentiment_t5 phrases with the direction-specific sentence replaced
+    by the turn-1 request. Under random commands the landed rule needs
+    (0.1, decrease), (0.5, increase) and (0.9, increase), which no landed row
+    witnesses; this form has no direction branch, so nothing is invented.
+    `asked` is unused: the landed template reports the previous score only."""
+    level = SENTIMENT_LEVELS[command]
+    label = SENTIMENT_LABEL[level]
+    return (f"Your previous sentiment score was {r['normalized_output']:.3f}; the target is "
+            f"{level:.2f} ({label}). Write one sentence expressing a {label} sentiment about "
+            f"{r['topic']}. {SENTIMENT_DETAIL[level]}{SENTIMENT_TAIL}")
+
+
+RANDOM_BUILDERS = {"sentence_length_t10": random_feedback_sentence_length,
+                   "sentiment_t5": random_feedback_sentiment}
 
 BRANCH_TURNS = (2, 4, 6)
 N_BRANCHES = 3
@@ -185,6 +233,16 @@ def branch_messages(task: str, seed_row: dict, history: list[tuple[str, str]],
     still reports the ask that reply k-1 answered (the target r)."""
     feedback = RANDOM_BUILDERS[task]({**seed_row, **prev_row}, int(seed_row["target_raw_count"]), command)
     return build_messages(seed_row, [*history[:-1], (history[-1][0], feedback)]), feedback
+
+
+# `--decoding sample` (user ruling 2026-12-26): Qwen3's non-thinking defaults, the
+# setting the closed loop runs under. Default stays the landed decoding_config.
+SAMPLE_DECODING = {"temperature": 0.7, "top_p": 0.8, "top_k": 20}
+
+
+def sampling_seeds(n_trajectories: int, turn: int, seed: int) -> list[int]:
+    """One vLLM request seed per trajectory at this turn."""
+    return [int(np.random.default_rng([seed, i, turn]).integers(2**31)) for i in range(n_trajectories)]
 
 
 # Fields the feedback builder for a task reads off the PREVIOUS row, beyond what
@@ -253,6 +311,9 @@ def main() -> None:
     ap.add_argument("--command-seed", type=int, default=None,
                     help="seed of the random command / branch schedule; required with "
                          "--command-policy random|branch")
+    ap.add_argument("--decoding", choices=("landed", "sample"), default="landed",
+                    help=f"landed: the landed decoding_config; sample: {SAMPLE_DECODING}")
+    ap.add_argument("--sampling-seed", type=int, default=None, help="required with --decoding sample")
     ap.add_argument("--disable-thinking", action="store_true",
                     help="pass enable_thinking=False to the chat template")
     ap.add_argument("--dry-run", action="store_true",
@@ -268,25 +329,34 @@ def main() -> None:
             ap.error(f"--command-policy {args.command_policy} requires --command-seed")
     elif args.command_seed is not None:
         ap.error("--command-seed only applies to --command-policy random|branch")
+    if args.command_policy == "branch" and args.task != "sentence_length_t10":
+        ap.error("--command-policy branch is defined for sentence_length_t10 only")
     if args.command_policy == "branch" and not args.disable_thinking:
         # 16035914: thinking on -> 90.6% of rows at the token cap, words counted in <think>.
         ap.error("--command-policy branch requires --disable-thinking")
+    if (args.decoding == "sample") != (args.sampling_seed is not None):
+        ap.error("--sampling-seed goes with --decoding sample, and only with it")
+    if args.decoding == "sample" and args.command_policy == "branch":
+        ap.error("--decoding sample is not defined for --command-policy branch")
     seeds = load_seed_rows(args.task)
     if args.limit_trajectories:
         seeds = seeds[: args.limit_trajectories]
     decoding = seeds[0]["decoding_config"]
     max_new = args.max_new_tokens or int(decoding["max_new_tokens"])
+    if args.decoding == "sample":
+        decoding = {**SAMPLE_DECODING, "max_new_tokens": max_new, "sampling_seed": args.sampling_seed}
     builder = BUILDERS[args.task]
     n_gen = len(seeds) * spec["turns"]
 
     print(f"[{args.task}] {len(seeds)} trajectories x {spec['turns']} turns = {n_gen} generations")
-    print(f"[{args.task}] decoding from landed rows: {decoding} -> max_new_tokens={max_new}")
+    print(f"[{args.task}] decoding from {'landed rows' if args.decoding == 'landed' else 'the sampling ruling'}: {decoding} -> max_new_tokens={max_new}")
     print(f"[{args.task}] command_policy={args.command_policy} command_seed={args.command_seed} "
           f"disable_thinking={args.disable_thinking}")
     excited = args.command_policy == "random"
     if excited:
         commands = draw_commands(len(seeds), spec["turns"], args.task, args.command_seed)
-        asks = {r["trajectory_id"]: [int(r["target_raw_count"]), *c] for r, c in zip(seeds, commands)}
+        first_ask = COMMAND_RANGE[args.task]["first"]
+        asks = {r["trajectory_id"]: [first_ask(r), *c] for r, c in zip(seeds, commands)}
         norm = COMMAND_RANGE[args.task]["norm"]
     branching = args.command_policy == "branch"
     if branching:
@@ -365,9 +435,10 @@ def main() -> None:
     llm = LLM(model=args.agent_model, dtype="bfloat16",
               gpu_memory_utilization=args.gpu_memory_utilization,
               max_model_len=args.max_model_len)
-    sampling = SamplingParams(
-        temperature=float(decoding["temperature"]), top_p=float(decoding["top_p"]),
-        max_tokens=max_new)
+    if args.decoding == "landed":
+        sampling = SamplingParams(
+            temperature=float(decoding["temperature"]), top_p=float(decoding["top_p"]),
+            max_tokens=max_new)
 
     histories: dict[str, list[tuple[str, str]]] = {r["trajectory_id"]: [] for r in seeds}
     written = []
@@ -375,6 +446,9 @@ def main() -> None:
     last_row: dict[str, dict] = {}
     for turn in range(1, spec["turns"] + 1):
         prompts = [build_messages(r, histories[r["trajectory_id"]]) for r in seeds]
+        if args.decoding == "sample":
+            sampling = [SamplingParams(**SAMPLE_DECODING, max_tokens=max_new, seed=s)
+                        for s in sampling_seeds(len(seeds), turn, args.sampling_seed)]
         siblings = []  # (seed_row, command, feedback, messages)
         if branching:
             for r in seeds:
