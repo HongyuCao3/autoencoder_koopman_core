@@ -4,6 +4,7 @@
 #SBATCH --mem 96G
 #SBATCH --time 10:00:00
 #SBATCH --gpus a100:1
+#SBATCH --constraint gpu_type_a100_80gb
 #SBATCH --output /home/hcao2/autoencoder_koopman_core/slurm/logs/ctrl-bench-rectl-%j.out
 
 # E1, THE re_control ARM ONLY, ONE (MODEL, SEED) PER JOB. Protocol v2.1 settings, same
@@ -14,6 +15,7 @@
 #
 # SCALE 1,936 training + 320 tuning + 651 eval replies, cap 2048, batch 32.
 # RUNTIME Qwen3-4B 2 h (measured, 22557254, 117 min). Qwen3-8B 2-4 h, a guess.
+# NEEDS the 80 GB card: 22573536 ran out of memory on a 40 GB one after 31 s.
 # QUOTA: method (baseline). ARTIFACTS outputs/ctrl_bench_<TAG>_re_control_s<SEED>/, written
 # at the end only; re_control.py refuses an existing directory. Transformers, no vLLM, no
 # pip install, so the jobs may run side by side.
