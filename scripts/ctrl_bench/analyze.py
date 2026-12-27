@@ -16,8 +16,9 @@ import common as C
 
 PAIRS = [("kompas", "base"), ("kompas", "fixed_target"), ("kompas", "calibrated"), ("kompas", "greedy_h1"),
          ("fixed_target", "base"), ("calibrated", "base"), ("calibrated", "fixed_target"),
-         ("greedy_h1", "calibrated"), ("kompas", "tmpc"), ("kompas", "tmpc5"), ("tmpc", "base")]
-ARMS = ("base", "fixed_target", "random", "calibrated", "greedy_h1", "kompas", "tmpc", "tmpc5")
+         ("greedy_h1", "calibrated"), ("kompas", "tmpc"), ("kompas", "tmpc5"), ("tmpc", "base"),
+         ("kompas", "re_control"), ("re_control", "base")]
+ARMS = ("base", "fixed_target", "random", "calibrated", "greedy_h1", "kompas", "tmpc", "tmpc5", "re_control")
 
 
 def load(tag: str, arm: str, seed: int) -> tuple[dict[str, dict], float]:
