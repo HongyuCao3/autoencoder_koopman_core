@@ -54,7 +54,7 @@
 | “命令可辨识后排名不变” | **收窄** | `constraint`、`tsar_cefr` 与最佳固定日程打平；`sentence_length` 上控制臂优于逐轮要目标值，但与校准后的固定命令分不开 | [E3b](../experiments/core_closed_loop_results.md)；论文 App. D |
 | 打平的解读 | **保留，带限定** | “任务本身反馈余量小”；注明控制器在有惯性的合成系统上能赢，且该检验只覆盖线性系统 | E7(b) 过；[汇总](../experiments/tmlr_intercept_and_headroom_summary.md) §三 |
 | C1 “history 改善预测，多半是每题常数” | **保留，补一句** | “去截距后剩余部分在 2/7 列非零” | E6；同上 §一 |
-| C2 “线性 4/7 第一，学到的 lifting 无一胜出” | **收窄** | 不写“线性普遍优于 AE-Koopman / LSTM”：gemma 六列中对 AE 2 列更好、2 列更差；LSTM 在 3 处显著更好 | [E4](../experiments/second_backbone_results.md) §三 |
+| C2 “线性 4/7 第一，学到的 lifting 无一胜出” | **收窄** | 不写“线性普遍优于 AE-Koopman / LSTM”：gemma 六列中对 AE 2 列更好、2 列更差；LSTM 在 3 处显著更好。大样本随机命令数据上，联合训练的 AE 在 `sentence_length` 上优于线性，故也不写“学习的提升没有用” | [E4](../experiments/second_backbone_results.md) §三；[上限检验](../experiments/lifting_ceiling_results.md) |
 | “不是单一模型的现象” | **收窄** | 建模侧：历史读数有用在 Qwen 5/6、gemma 3/6 列显著。控制侧只有两个 Qwen3 模型，写进局限 | E4；E1 |
 | 与基线的比较 | **新写法** | TMPC（24 次生成 + 检查器选优）高于 `kompas` 约 0.09–0.10，进正文；RE-Control 写“我们的重新实现没有测出效果”，不写“胜过” | [结果](../experiments/ctrl_bench_results.md) §八 |
 | 控制轨迹上的预测精度（5pUM Q3） | **新写法** | 控制轨迹上没有整体变差，但多数子任务上不优于只看轮次和命令的基线 | [E5](../experiments/ctrl_bench_prediction_results.md) |

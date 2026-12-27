@@ -1044,7 +1044,8 @@ Qwen 臂 `outputs/tsar_cefr_gpu1/` 一个字节不动；④ 见上表本行；�
 | 2026-12-26 | **用户裁决四项** | ① E7(b) 闸门重签：过了 → 打平可读作“任务反馈余量小”，写进正文；不过 → 修控制器代码；它填附录合成系统图。条件只要求 `greedy_h1` 优于 `fixed_target`，多步对单步只报告；重签在看过扫描之后，不得写成预签。② 协议 v1 的 ★ 细节全部同意。③ `gsm8k_sharded` 不进主表，附录注明分辨不出来，并写明输给无记忆模型。④ 补采 `core` 的 Qwen 对照 | 无 | E7(b) 可开；§六 `gsm8k_sharded` 判词了结；四个 GPU 作业获批 |
 | 2026-12-27 | **E7(b)** 合成正对照（方法；仅 CPU，22575464；三行签于规格 §五） | **过**：主判定档 `greedy_h1 − fixed_target` −0.0503 [−0.0539, −0.0467]；符号弄反的控制器 0.592 对 0.152 | [`experiments/tmlr_intercept_and_headroom_summary.md`](experiments/tmlr_intercept_and_headroom_summary.md) §三 | **E2 的打平能否读作“任务反馈余量小”。已答：能，带限定** |
 | 2026-12-27 | **E5** 控制轨迹上的预测精度（方法；零 GPU，只写 `results/`） | 显著为正的列：`excite` 留出 3/3，`fixed_target` 5/6，`greedy_h1` 3/3，`kompas` 4/4（4B/8B，共 11 列） | [`experiments/ctrl_bench_prediction_results.md`](experiments/ctrl_bench_prediction_results.md) | **5pUM Q3 后半句怎么答。已答：没有整体变差，但多数列不优于平凡基线** |
-| 2026-12-27 | **学习提升的上限检验**（方法；探索性，仅 CPU，22576173 / 22576326 / 22576327；规则运行前写定） | **不过**：相对线性显著更好的数据集，只用读数 2–6 / 26，加文本向量 0–2 / 26 | [`experiments/lifting_ceiling_results.md`](experiments/lifting_ceiling_results.md) | **AE-Koopman 能否做 TMLR 稿主线（用户 2026-12-27 提议）。证据不支持**；隐状态未测，去留由用户定 |
+| 2026-12-27 | **学习提升的上限检验**（方法；探索性，仅 CPU，22576173 / 22576326 / 22576327；规则运行前写定） | **不过**：相对线性显著更好的数据集，只用读数 2–6 / 26，加文本向量 0–2 / 26 | [`experiments/lifting_ceiling_results.md`](experiments/lifting_ceiling_results.md) | **AE-Koopman 能否做 TMLR 稿主线（用户 2026-12-27 提议）。** 上限检验不支持，但见下一行 |
+| 2026-12-27 | **AE-Koopman 直接检验**（方法；探索性，仅 CPU，22576472；规则运行前写定） | `sentence_length` **过**：联合训练 AE 的多步误差比线性低 11% [9%, 15%]，比线性加分段命令低 9% [6%, 13%]；`sentiment` 不过 | 同上文末 | **同一问题：1/2 任务支持，要看更多任务的大样本随机命令数据；待用户裁决是否采** |
 
 ### 作业
 
