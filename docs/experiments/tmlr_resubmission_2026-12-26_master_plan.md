@@ -82,7 +82,7 @@ E0–E7 各自有结果文档或判词；claims 文档里每一条都标了“�
 | # | 状态 | 说明 |
 |---|---|---|
 | E0 | 替代路径完成 | 合作者 harness 未到；用户 2026-12-26 裁决用公开组件自建，协议 [`ctrl_bench_protocol_v1.md`](ctrl_bench_protocol_v1.md) 已冻结。代码到了再补审计 |
-| E1 / E2 / E5 | v1 pilot 验收通过；[协议 v2](ctrl_bench_protocol_v2.md) 已冻结，v2 pilot 验收通过；E1 / E2 的 vLLM 臂 6 格全部完成，D-C1–D-C4 已判（[结果](ctrl_bench_results.md) §七；8B 触顶率超线待裁决）；`re_control` 只有 1 格，其余 5 格待批；E5 未做 | 含自写的 Qwen3 版 RE-Control；`slurm/run_ctrl_bench_pilot.sbatch` ，job id 见 LEDGER §十一。**D-C2 事前预期见协议 §六** |
+| E1 / E2 / E5 | v1 pilot 验收通过；[协议 v2](ctrl_bench_protocol_v2.md) 已冻结，v2 pilot 验收通过；E1 / E2 的 vLLM 臂 6 格全部完成，D-C1–D-C4 已判（[结果](ctrl_bench_results.md) §七；8B 触顶率略超验收线，用户裁决保留）；`re_control` 其余 5 格已获批提交，见 LEDGER §十一；E5 未做 | 含自写的 Qwen3 版 RE-Control；`slurm/run_ctrl_bench_pilot.sbatch` ，job id 见 LEDGER §十一。**D-C2 事前预期见协议 §六** |
 | E3a | ✅ 过 | 反馈不带方向句、采样解码（均为用户 2026-12-26 裁决）；与 E3b 的辨识数据合在 `slurm/run_core_excite_sampled.sbatch` |
 | E3b | ✅ [结果](core_closed_loop_results.md)：校准命令有用（`sentence_length`），反馈与多步规划没有测出额外收益 | 采样 seed 0/1/2，$K,B,b$ 用采样重采的数据拟合（取代 11-05“用 4b v1”的裁决）；`scripts/run_core_closed_loop.py`、`slurm/run_core_closed_loop.sbatch`，须排在上一作业之后 |
 | E4 | ✅ 六列完成 | [`second_backbone_results.md`](second_backbone_results.md)：`tsar_cefr`、`constraint` 进表；`gsm8k_sharded` 不进主表，附录注明分辨不出来并写负结果（用户裁决）；`core` 四任务两模型完成，`even_odd` 无定义 |
