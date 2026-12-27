@@ -57,7 +57,11 @@ def load() -> list[dict]:
 def embed(shard: int, shards: int, out: pathlib.Path) -> None:
     import torch
     from transformers import AutoModel, AutoTokenizer
-    texts = sorted({x for t in load() for x in t["text"][:-1]}, key=len)[shard::shards]
+    done = set()  # a rerun only fills gaps
+    for f in out.glob("*.npz"):
+        done |= set(np.load(f, allow_pickle=True)["texts"])
+    # ties in length broken by the text itself: set order differs between processes
+    texts = sorted({x for t in load() for x in t["text"][:-1]} - done, key=lambda x: (len(x), x))[shard::shards]
     tok = AutoTokenizer.from_pretrained("Qwen/Qwen3-Embedding-0.6B", padding_side="left")
     model = AutoModel.from_pretrained("Qwen/Qwen3-Embedding-0.6B", dtype=torch.float32).eval()
     vecs = []
@@ -69,7 +73,7 @@ def embed(shard: int, shards: int, out: pathlib.Path) -> None:
             if i % 320 == 0:
                 print(i, len(texts), flush=True)
     out.mkdir(parents=True, exist_ok=True)
-    np.savez(out / f"shard{shard}.npz", texts=np.array(texts, dtype=object), vecs=np.concatenate(vecs))
+    np.savez(out / f"shard{shard}_{len(done)}.npz", texts=np.array(texts, dtype=object), vecs=np.concatenate(vecs))
 
 
 def analyze(store: pathlib.Path, out: pathlib.Path) -> None:
