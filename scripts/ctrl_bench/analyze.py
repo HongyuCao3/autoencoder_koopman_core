@@ -62,13 +62,23 @@ def main() -> None:
         weights.append(w / w.sum(1, keepdims=True))
     for a, b in PAIRS:
         d = np.mean([hit[a, s] - hit[b, s] for s in args.seeds], 0)
-        boot = np.mean([w @ d[where[c]] for c, w in zip(columns, weights)], 0)
+        draws = {c: w @ d[where[c]] for c, w in zip(columns, weights)}
+        boot = np.mean(list(draws.values()), 0)
         report["pairs"][f"{a} - {b}"] = {"diff": avg(d), "ci95": np.percentile(boot, [2.5, 97.5]).tolist(),
-                                         "per_seed": [avg(hit[a, s] - hit[b, s]) for s in args.seeds]}
+                                         "per_seed": [avg(hit[a, s] - hit[b, s]) for s in args.seeds],
+                                         "benchmarks": {}}
+        for bench in sorted({c.split("_")[0] for c in columns}):
+            mine = [c for c in columns if c.startswith(bench + "_")]
+            report["pairs"][f"{a} - {b}"]["benchmarks"][bench] = {
+                "diff": float(np.mean([d[where[c]].mean() for c in mine])),
+                "ci95": np.percentile(np.mean([draws[c] for c in mine], 0), [2.5, 97.5]).tolist()}
     for a, v in report["arms"].items():
         print(f"{a:13s} {v['avg']:.3f} ± {v['sd'] or 0:.3f}  {np.round(v['per_seed'], 3)}  cap {np.round(v['cap_hit'], 3)}")
     for k, v in report["pairs"].items():
         print(f"{k:26s} {v['diff']:+.3f} [{v['ci95'][0]:+.3f}, {v['ci95'][1]:+.3f}]  {np.round(v['per_seed'], 3)}")
+        if k.startswith("kompas"):
+            print("    " + "  ".join(f"{n} {x['diff']:+.3f} [{x['ci95'][0]:+.3f}, {x['ci95'][1]:+.3f}]"
+                                     for n, x in v["benchmarks"].items()))
     print("columns", *ARMS)
     for c in columns:
         print(f"{c:13s}", *[f"{report['arms'][a]['columns'][c]:.3f}" for a in ARMS])
