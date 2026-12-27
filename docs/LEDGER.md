@@ -1042,6 +1042,8 @@ Qwen 臂 `outputs/tsar_cefr_gpu1/` 一个字节不动；④ 见上表本行；�
 | 2026-12-26 | **`ctrl_bench` 协议 v1 冻结 + 代码**（零 GPU） | 解码、主指标、取值按草案建议，RE-Control 自写（用户裁决）。1 项数据缺陷：IFBench NP 133 题的分隔符写法官方检查器必判错，已改题面 | [`experiments/ctrl_bench_protocol_v1.md`](experiments/ctrl_bench_protocol_v1.md)、`datasets/ctrl_bench/v1/` | **E1 / E2 能否开跑。已答：代码侧能**，pilot 等批准 |
 | 2026-12-26 | **规划增益合成扫描**（方法；零 GPU，只写 `results/`；E7(b) 的前置探针） | 控制器拿真实模型时，546 个稳定系统中 H=3 显著优于 H=1 的 9 个（全在 $b=0.1$、强振荡），显著更差 529 个；$b=0.73$ 时 0/182 | `scripts/synthetic_planning_scan.py` → `results/synthetic_planning_scan/` | **E7(b) 的“不过 → 控制器有误”读法不成立，闸门须重签；D-C2 判负时不得归因于实现** |
 | 2026-12-26 | **用户裁决四项** | ① E7(b) 闸门重签：过了 → 打平可读作“任务反馈余量小”，写进正文；不过 → 修控制器代码；它填附录合成系统图。条件只要求 `greedy_h1` 优于 `fixed_target`，多步对单步只报告；重签在看过扫描之后，不得写成预签。② 协议 v1 的 ★ 细节全部同意。③ `gsm8k_sharded` 不进主表，附录注明分辨不出来，并写明输给无记忆模型。④ 补采 `core` 的 Qwen 对照 | 无 | E7(b) 可开；§六 `gsm8k_sharded` 判词了结；四个 GPU 作业获批 |
+| 2026-12-27 | **E7(b)** 合成正对照（方法；仅 CPU，22575464；三行签于规格 §五） | **过**：主判定档 `greedy_h1 − fixed_target` −0.0503 [−0.0539, −0.0467]；符号弄反的控制器 0.592 对 0.152 | [`experiments/tmlr_intercept_and_headroom_summary.md`](experiments/tmlr_intercept_and_headroom_summary.md) §三 | **E2 的打平能否读作“任务反馈余量小”。已答：能，带限定** |
+| 2026-12-27 | **E5** 控制轨迹上的预测精度（方法；零 GPU，只写 `results/`） | 显著为正的列：`excite` 留出 3/3，`fixed_target` 5/6，`greedy_h1` 3/3，`kompas` 4/4（4B/8B，共 11 列） | [`experiments/ctrl_bench_prediction_results.md`](experiments/ctrl_bench_prediction_results.md) | **5pUM Q3 后半句怎么答。已答：没有整体变差，但多数列不优于平凡基线** |
 
 ### 作业
 
