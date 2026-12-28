@@ -1,0 +1,17 @@
+{
+  "seed": 20261228,
+  "pool": 753,
+  "n_items": 750,
+  "counts": {
+    "pairs_WS / dev": 75,
+    "pairs_WS / eval": 225,
+    "pairs_WS / fit": 75,
+    "pairs_WU / dev": 75,
+    "pairs_WU / eval": 225,
+    "pairs_WU / fit": 75
+  },
+  "source_sha256": {
+    "ifbench_constraints.parquet": "7dde40dd598101968ea839792192032dd2cee92e95a501ed182237b306c99bd1",
+    "ifeval_constraints.parquet": "60e5c7a4fcf57b4096297d07ac9ef8c295ba95a23c1255312196c01e2ee20b84"
+  }
+}

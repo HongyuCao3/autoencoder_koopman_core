@@ -107,7 +107,7 @@ def fit_models(rows: list[dict]) -> dict:
     return out
 
 
-def tmpc_arm(items: list[dict], arm: str, seed: int, generate) -> list[dict]:
+def tmpc_arm(items: list[dict], arm: str, seed: int, generate, reward_fn=reward, row_fn=make_row) -> list[dict]:
     """Released TMPC, unchanged, on our generator; reward = checker score. Reports its best generation."""
     sys.path.insert(0, str(C.EXTERNAL / "TMPC"))
     from tmpc.methods.tmpc import TMPC
@@ -128,7 +128,7 @@ def tmpc_arm(items: list[dict], arm: str, seed: int, generate) -> list[dict]:
 
     class Reward:
         def score(self, conversations, responses):
-            return [reward(owner[id(c)], r) for c, r in zip(conversations, responses, strict=True)]
+            return [reward_fn(owner[id(c)], r) for c, r in zip(conversations, responses, strict=True)]
 
     cfg = config("methods", "tmpc")
     cfg.pop("type")
@@ -138,7 +138,7 @@ def tmpc_arm(items: list[dict], arm: str, seed: int, generate) -> list[dict]:
     for it, rec in zip(items, records):
         best = max(rec["generations"], key=lambda g: g["score"])
         best = {**best, "cap_hit": best["tokens"] >= C.MAX_NEW_TOKENS}
-        rows.append({**make_row(it, arm, seed, 1, None, best), "n_generations": len(rec["generations"]),
+        rows.append({**row_fn(it, arm, seed, 1, None, best), "n_generations": len(rec["generations"]),
                      "generation_tokens": sum(g["tokens"] for g in rec["generations"]),
                      "aux_tokens": sum(rec["aux_tokens"].values()), "guidelines": rec["guidelines"]})
     return rows

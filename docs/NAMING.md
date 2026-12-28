@@ -16,6 +16,7 @@ keyword lattice）都以这份表为准。
 | `backbone2` | **第二 backbone 组** | second-backbone robustness arm for Table 1 | Table 1 的 backbone 轴：`google/gemma-4-E4B-it` 重跑算子质量六行，回答「延迟嵌入有用 / 非线性不额外买东西」是不是 Qwen3-4B 一个模型上的现象。**不是新任务线，不重开任何一条线的科学问题**；`defense` 列按 2026-09-17 用户裁决不进本组。计划 [`experiments/second_backbone_plan_2026-09-17.md`](experiments/second_backbone_plan_2026-09-17.md) | ▶ **计划稿（2026-09-17）**，零 GPU 的 core 协议重建闸门 B0 已判，GPU 作业未提交 |
 | `ctrl_bench` | **控制线基准重跑** | instruction-following control benchmarks (IFBench / IFEval / COLLIE) | 论文 Table 2 的控制线：11 个子任务、Qwen3-4B/8B（+第二模型族），七个评测臂 + `excite` 辨识臂，四臂等预算消融。代码来自合作者的独立管线（zip，不进 git），日志由本仓库重跑；**旧 Table 2 数字作废**。计划 [`experiments/ctrl_bench_rerun_plan.md`](experiments/ctrl_bench_rerun_plan.md) | ▶ **待执行（2026-12-26 立项）**，E0 代码审计未开始，GPU 作业未提交 |
 | `ctrl_bench` v3 臂 | 同上 | `switch_enum` / `switch_h1` / `linear_enum` / `dither` | 协议 v3 的四个新臂：照抄模式 Koopman + 全枚举 / 同模型只看一步 / 原仿射模型 + 全枚举 / 目标与相邻命令交替（无模型）。定义见 [`experiments/ctrl_bench_protocol_v3.md`](experiments/ctrl_bench_protocol_v3.md) | ▶ 开发阶段（2026-12-27） |
+| `ctrl_bench` v4 臂 | 同上 | `joint` / `decoupled` / `kompas2` | 协议 v4：一条回复同时满足两个数量约束。联合的照抄模式 Koopman / 两个一维模型各选各的 / 原控制器的二维版；`fixed_target`、`dither`、`tmpc5` 沿用旧名，改为两个目标。题目 `v4_pairs` 由我们构造。定义见 [`experiments/ctrl_bench_protocol_v4.md`](experiments/ctrl_bench_protocol_v4.md) | ▶ 待开发作业（2026-12-28） |
 | `persona_drift` | 人格漂移 | persona drift | 最初的任务线，screening 三问全挂后放弃 | **已放弃，仅作历史术语** |
 
 ## 四条消歧说明

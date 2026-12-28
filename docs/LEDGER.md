@@ -1048,6 +1048,7 @@ Qwen 臂 `outputs/tsar_cefr_gpu1/` 一个字节不动；④ 见上表本行；�
 | 2026-12-27 | **AE-Koopman 直接检验**（方法；探索性，仅 CPU，22576472；规则运行前写定） | `sentence_length` **过**：联合训练 AE 的多步误差比线性低 11% [9%, 15%]，比线性加分段命令低 9% [6%, 13%]；`sentiment` 不过 | 同上文末 | **同一问题：1/2 任务支持，要看更多任务的大样本随机命令数据；待用户裁决是否采** |
 | 2026-12-27 | **照抄诊断**（方法；探索性，零 GPU，只读；三行补写） | **过**：命令重复时逐字照抄上一轮 0.795 / 0.655（4B / 8B），命令改变时 0.193 / 0.146 | [`experiments/ctrl_bench_copying_diagnosis.md`](experiments/ctrl_bench_copying_diagnosis.md) | **打平后改什么（用户裁决：不写负结果或分析型论文，改进方法）。已答：控制器要表示照抄**；协议 v3 待用户批准 |
 | 2026-12-27 | **协议 v3 写定**（方法；用户裁决：加全枚举与照抄模型，保留 Koopman 建模，开跑） | 随机 Koopman 算子 = 恒等（照抄）与原仿射模型（重写）的混合。模拟（22580914，仅 CPU，非 LLM 证据）：`switch_enum` 比 `dither` 高约 0.07，与 `switch_h1` 相差约 0.01 | [`experiments/ctrl_bench_protocol_v3.md`](experiments/ctrl_bench_protocol_v3.md) | 开发阶段跑哪些臂、闸门怎么判 |
+| 2026-12-28 | **v4 前提核查**（方法；探索性，零 GPU，只读；三行补写：过了 → 写协议 v4 并做闭环评测；不过 → 关闭“加读数”；填论文图表：不填，只作设计依据，用户同日追认） | **过，但范围要改**：附加约束只在 COLLIE 造成失败，且多数没有可调的数；词数与句数互相牵动（词数命令对句数 +0.87 / +0.64，句数命令对词数 +0.49 / +0.46，区间都不含 0）；没用过的首轮问题筛后剩 753 道 | [`experiments/ctrl_bench_protocol_v4.md`](experiments/ctrl_bench_protocol_v4.md) §一、§四；`scripts/ctrl_bench/diagnose_coupling.py`、`count_fresh_prompts.py` | **v4 加什么读数、用什么题。已答：同时控制两个数量，不给 COLLIE 加读数**；协议同日冻结 |
 
 ### 作业
 
