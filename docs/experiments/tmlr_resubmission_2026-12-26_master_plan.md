@@ -89,5 +89,5 @@ E0–E7 各自有结果文档或判词；claims 文档里每一条都标了“�
 | E6 | ✅ | [`tmlr_intercept_and_headroom_summary.md`](tmlr_intercept_and_headroom_summary.md) §一；k = 2/7 |
 | E7(a) / (b) | ✅ / ✅ 过 | (a) 见上 §二。(b) 用户 2026-12-26 重签：只要求 `greedy_h1` 优于 `fixed_target`，多步对单步只报告（依据见协议 §六）。2026-12-27 判：过，见同文 §三。主张逐条判定见 [claims](../article/tmlr_claims_revision_2026-12-26.md) §四 |
 | 论文定位 | 用户 2026-12-27 裁决 | 不写负结果或分析型论文；打平就分析原因、改进方法 |
-| 方法改进（v3） | 诊断 ✅；开发阶段 ✅ 闸门过；**正式测试 ▶ 已提交，未出结果** | 诊断：重复命令会引发逐字照抄，原控制器没有表示（[诊断](ctrl_bench_copying_diagnosis.md)）。新方法：随机 Koopman 算子（照抄 = 恒等，重写 = 原仿射模型）+ 命令全枚举。拟合题上 `switch_enum` 减 `fixed_target` +0.033 [+0.014, +0.052]，减 `dither` +0.022 [+0.002, +0.043]，减 `kompas` +0.012 [−0.000, +0.025]，与只看一步的 `switch_h1` 分不开（[结果](ctrl_bench_v3_results.md)，不作论文结果）。正式测试 22581202：两模型 × 3 seed，651 道评测题 + 497 道 COLLIE 新题，方法冻结，读法见 [协议 v3](ctrl_bench_protocol_v3.md) §六 |
-| 下一步 | 等 22581202 | 核对产物 → `analyze_v3.py` → 按 V3-1 至 V3-4 判定 → 更新 [claims](../article/tmlr_claims_revision_2026-12-26.md) §四。AE-Koopman 暂不并入 |
+| 方法改进（v3） | 诊断 ✅；开发阶段 ✅ 闸门过；**正式测试 ✅：胜过重述目标与来回换命令；没有胜过原控制器，多步无用** | 诊断：重复命令会引发逐字照抄，原控制器没有表示（[诊断](ctrl_bench_copying_diagnosis.md)）。新方法：随机 Koopman 算子（照抄 = 恒等，重写 = 原仿射模型）+ 命令全枚举。拟合题上 `switch_enum` 减 `fixed_target` +0.033 [+0.014, +0.052]，减 `dither` +0.022 [+0.002, +0.043]，减 `kompas` +0.012 [−0.000, +0.025]，与只看一步的 `switch_h1` 分不开（[结果](ctrl_bench_v3_results.md)，不作论文结果）。正式测试 22581202：两模型 × 3 seed，651 道评测题 + 497 道 COLLIE 新题，方法冻结，读法见 [协议 v3](ctrl_bench_protocol_v3.md) §六 |
+| 下一步 | 待用户定 | 数量控制变准但没有变成通过率，瓶颈是读不到的附加约束。候选：把附加约束的读数加进 Koopman 状态（v4）。需要新题：651 道评测题已用过两轮 |
