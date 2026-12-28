@@ -51,3 +51,30 @@ Qwen3-4B，**只用 322 道拟合题**，采样 seed 0–5。模型按题 5 折�
 ## 五、代码
 
 `src/koopman_ae/switched_koopman.py`、`scripts/ctrl_bench/run_v3.py`、`analyze_v3.py`、`rehearse_v3.py`；测试 `tests/test_switched_koopman.py`、`tests/test_ctrl_bench_v3.py`；作业 `slurm/run_ctrl_bench_v3_dev.sbatch`。
+
+## 六、正式测试（2026-12-27 写定于开跑之前；用户同日批准）
+
+方法、六个臂、特征、超参与交付规则**全部冻结**，与开发阶段相同。主方法是 `switch_enum`（事前指定），`switch_h1` 是消融。
+
+| 项 | 主测试 | 独立验证 |
+|---|---|---|
+| 题目 | v1 的 651 道评测题 | COLLIE 剩余的全部 497 道新题（`datasets/ctrl_bench/v3_collie_new/`） |
+| 模型 × seed | Qwen3-4B、Qwen3-8B × 0 / 1 / 2 | 同左 |
+| 拟合 | 全部 322 道拟合题的 `excite`，每个 seed 用自己那份 | 同左 |
+| 主指标 | 交付回复的官方通过率，11 列等权 | `collie_Sent` 223 题的通过率；`collie_Para` 274 题句数几乎总达标，只报告、不判 |
+
+**必须写进论文的事实**：新方法没在这 651 题上跑过，但“照抄”现象是分析这些题的 v2.1 结果时发现的，所以主测试**不是完全独立的检验**；IFBench 与 IFEval 的可用题已用完，只有 COLLIE 有新题。
+
+**预定读法**（逐模型，主测试通过率，按题配对 bootstrap 95% 区间；“成立”= 下界 > 0；两个模型都成立才写一般性说法，只有一个成立就点名那个模型）：
+
+| 编号 | 对比 | 成立 → | 不成立 → |
+|---|---|---|---|
+| V3-1 | `switch_enum − fixed_target` | 写“优于每轮重述目标” | 不写 |
+| V3-2 | `switch_enum − dither` | 写“增益不只是来回换命令” | 写明换命令的简单规则与本方法分不开 |
+| V3-3 | `switch_enum − kompas` | 写“照抄模式改进了原控制器” | 只可报数量达标率，并注明是副指标 |
+| V3-4 | `switch_enum − switch_h1` | 写“多步规划有用” | 不写；增益归因于照抄模式 |
+
+独立验证只看 V3-1 至 V3-3 的方向与区间，照实报告，**不用来推翻或补救主测试**。不再改方法、不再加 seed。
+
+**与 v2.1 的关系**：`tmpc`、`tmpc5`、`re_control` 不受交付规则影响，题目与 seed 相同，可从 v2.1 产物直接并列（`tmpc` 24 次生成并查检查器选优，表注写明）。v2.1 的黑盒臂用第 5 轮交付，不得与 v3 混排。`first_reply`（第 1 轮回复）代替 `base`。
+8B 触顶率按 2026-12-27 裁决保留并报告。作业 `slurm/run_ctrl_bench_v3_confirm.sbatch`。

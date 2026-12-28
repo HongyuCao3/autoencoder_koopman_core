@@ -9,11 +9,12 @@ import pathlib
 import numpy as np
 
 import common as C
-from run_v3 import ARMS
+from run_v3 import ARMS as V3_ARMS, gap
 
 PAIRS = [("switch_enum", "fixed_target"), ("switch_enum", "dither"), ("switch_enum", "kompas"),
          ("switch_enum", "switch_h1"), ("switch_enum", "linear_enum"), ("switch_h1", "dither"),
-         ("linear_enum", "kompas"), ("kompas", "fixed_target"), ("dither", "fixed_target")]
+         ("linear_enum", "kompas"), ("kompas", "fixed_target"), ("dither", "fixed_target"),
+         ("switch_enum", "first_reply"), ("switch_enum", "tmpc"), ("switch_enum", "tmpc5"), ("switch_enum", "re_control")]
 GATE = PAIRS[:2]
 
 
@@ -21,10 +22,21 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--tag", required=True)
     ap.add_argument("--seeds", type=int, nargs="+", required=True)
+    ap.add_argument("--stored-tag", default=None, help="also load tmpc, tmpc5 and re_control of this v2.1 tag")
+    ap.add_argument("--columns", nargs="+", default=None)
     ap.add_argument("--out", type=pathlib.Path, required=True)
     args = ap.parse_args()
     shown, turns, copies, caps = {}, {}, {}, {}
-    for a in ARMS:
+    items = {it["item_id"]: it for it in C.load_items(C.REPO / "datasets/ctrl_bench/v1/items.jsonl", None, None)}
+    stored = ("tmpc", "tmpc5", "re_control") if args.stored_tag else ()
+    ARMS = ("first_reply", *V3_ARMS, *stored)
+    for a in stored:
+        for s in args.seeds:
+            rows = [json.loads(x) for x in (C.run_dir(C.OUT_ROOT, args.stored_tag, a, s) / "rows.jsonl").open()]
+            shown[a, s] = {r["item_id"]: {**r, "gap": gap(items[r["item_id"]], r["y"])} for r in rows}
+            turns[a, s], copies[a, s] = float(np.mean([r.get("n_generations", 1) for r in rows])), 0.0
+            caps[a, s] = float(np.mean([r["cap_hit"] for r in rows]))
+    for a in V3_ARMS:
         for s in args.seeds:
             rows = [json.loads(x) for x in (C.run_dir(C.OUT_ROOT, args.tag, a, s) / "rows.jsonl").open()]
             shown[a, s] = {r["item_id"]: r for r in rows if r["delivered"]}
@@ -32,6 +44,13 @@ def main() -> None:
             later = [text[i, t] == text[i, t - 1] for i, t in text if t > 1]
             turns[a, s], copies[a, s] = len(rows) / len(shown[a, s]), float(np.mean(later))
             caps[a, s] = float(np.mean([r["cap_hit"] for r in rows]))
+            if a == "switch_enum":
+                one = [r for r in rows if r["turn"] == 1]
+                shown["first_reply", s] = {r["item_id"]: r for r in one}
+                turns["first_reply", s], copies["first_reply", s] = 1.0, 0.0
+                caps["first_reply", s] = float(np.mean([r["cap_hit"] for r in one]))
+    if args.columns:
+        shown = {k: {i: r for i, r in d.items() if r["column"] in args.columns} for k, d in shown.items()}
     ref = shown[ARMS[0], args.seeds[0]]
     ids = sorted(ref)
     assert all(sorted(d) == ids for d in shown.values()), "arms or seeds cover different items"
@@ -60,6 +79,8 @@ def main() -> None:
             print(f"{metric:9s} {a:13s} {v['mean']:.3f} ± {v['sd']:.3f}  replies {v['replies_per_item']:.2f}  "
                   f"verbatim {v['verbatim_share']:.2f}  cap {v['cap_hit']:.3f}")
         for a, b in PAIRS:
+            if a not in ARMS or b not in ARMS:
+                continue
             d = np.mean([hit[a, s] - hit[b, s] for s in args.seeds], 0)
             ci = np.percentile(np.mean([weights[c] @ d[where[c]] for c in columns], 0), [2.5, 97.5]).tolist()
             out["pairs"][f"{a} - {b}"] = {"diff": avg(d), "ci95": ci}

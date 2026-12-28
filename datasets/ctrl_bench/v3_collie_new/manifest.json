@@ -1,0 +1,13 @@
+{
+  "n_items": 497,
+  "counts": {
+    "collie_Para / sentence / c09": 27,
+    "collie_Para / sentence / c10": 62,
+    "collie_Para / sentence / c12": 185,
+    "collie_Sent / word / c05": 222,
+    "collie_Sent / word / c06a": 1
+  },
+  "source_sha256": {
+    "all_data.dill": "d8cf6e5447eea9457d7691c89a773ce5b512f3da1417f3480497997cab541009"
+  }
+}

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""ctrl_bench protocol v3, development stage: closed loop on the FIT prompts, cross-fitted.
+"""ctrl_bench protocol v3. --stage dev: closed loop on the FIT prompts, cross-fitted.
+--stage confirm: held-out prompts, models fitted on all fit prompts.
 
     fixed_target  asks for the target every turn
     dither        target, neighbouring candidate, target, ...; no model
@@ -11,7 +12,7 @@
 Every arm stops at the first reading inside the allowed range and delivers it;
 with none, it delivers the reading closest to the range (earliest on ties).
 The official checker is never consulted. Models come from the stored excite
-runs, fitted without the prompts of the fold they control. Sampling seed s uses
+runs, never fitted on a prompt they control. Sampling seed s uses
 the excite run of seed s % 3.
 """
 from __future__ import annotations
@@ -35,7 +36,6 @@ from koopman_ae.switched_koopman import (affine_sequence_costs, first_of_best, f
 from run import fit_models, group_of, make_row, vllm_generator  # noqa: E402
 
 ARMS = ("fixed_target", "dither", "kompas", "linear_enum", "switch_h1", "switch_enum")
-PROTOCOL = "v3-dev"
 FOLDS = 5
 EXCITE_SEEDS = 3
 
@@ -145,12 +145,30 @@ def prepare(items: list[dict], seed: int, excite_tag: str) -> tuple[list[dict], 
     path = C.run_dir(C.OUT_ROOT, excite_tag, "excite", seed % EXCITE_SEEDS) / "rows.jsonl"
     fold_of = folds(items)
     models = fold_models([json.loads(x) for x in path.open()], fold_of)
-    aimed = [C.with_target(it, models[fold_of[it["prompt_key"]]]["affine"][group_of(it)]["residual_sd"]) for it in items]
-    return aimed, models, fold_of
+    return aim_all(items, models, fold_of), models, fold_of
+
+
+def prepare_confirm(items: list[dict], seed: int, excite_tag: str) -> tuple[list[dict], dict[int, dict], dict[str, int]]:
+    """One model fitted on every excite trajectory; refuses items that share a prompt with them."""
+    if seed >= EXCITE_SEEDS:
+        raise ValueError(f"the confirmation stage pairs seed {seed} with its own excite run; have 0..{EXCITE_SEEDS - 1}")
+    path = C.run_dir(C.OUT_ROOT, excite_tag, "excite", seed) / "rows.jsonl"
+    rows = [json.loads(x) for x in path.open()]
+    shared = {r["prompt_key"] for r in rows} & {it["prompt_key"] for it in items}
+    if shared:
+        raise ValueError(f"{len(shared)} prompts were used to fit the models")
+    models = {0: {"affine": fit_models(rows), "switched": fit_switched(switched_rows(rows))}}
+    fold_of = {it["prompt_key"]: 0 for it in items}
+    return aim_all(items, models, fold_of), models, fold_of
+
+
+def aim_all(items: list[dict], models: dict[int, dict], fold_of: dict[str, int]) -> list[dict]:
+    return [C.with_target(it, models[fold_of[it["prompt_key"]]]["affine"][group_of(it)]["residual_sd"]) for it in items]
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--stage", choices=["dev", "confirm"], default="dev")
     ap.add_argument("--agent-model", required=True)
     ap.add_argument("--excite-tag", required=True, help="tag of the stored v2.1 excite runs of the same model")
     ap.add_argument("--tag", required=True)
@@ -166,12 +184,17 @@ def main() -> None:
         out = C.run_dir(args.out_root, args.tag, arm, args.seed)
         if out.exists():
             raise FileExistsError(f"{out} exists; outputs are never overwritten")
-    items = [it for it in C.load_items(args.items, None, None) if it["split"] == "fit"]
-    aimed, models, fold_of = prepare(items, args.seed, args.excite_tag)
-    print(f"{len(items)} fit prompts, arms {args.arms}: at most {len(items) * (1 + 4 * len(args.arms))} generations")
+    split = "fit" if args.stage == "dev" else "eval"
+    items = [it for it in C.load_items(args.items, None, None) if it["split"] == split]
+    aimed, models, fold_of = (prepare if args.stage == "dev" else prepare_confirm)(items, args.seed, args.excite_tag)
+    print(f"{len(items)} {split} prompts, arms {args.arms}: at most {len(items) * (1 + 4 * len(args.arms))} generations")
     if args.dry_run:
-        path = C.run_dir(C.OUT_ROOT, args.excite_tag, "excite", args.seed % EXCITE_SEEDS) / "rows.jsonl"
-        first = {r["item_id"]: r for r in map(json.loads, path.open()) if r["turn"] == 1}
+        if args.stage == "dev":
+            path = C.run_dir(C.OUT_ROOT, args.excite_tag, "excite", args.seed % EXCITE_SEEDS) / "rows.jsonl"
+            first = {r["item_id"]: r for r in map(json.loads, path.open()) if r["turn"] == 1}
+        else:  # no stored replies: read the prompt itself as if it were turn 1
+            first = {it["item_id"]: make_row(it, "dry", args.seed, 1, it["reference"],
+                                             {"text": it["messages"][0]["content"], "tokens": 0, "cap_hit": False}) for it in aimed}
         active = [it for it in aimed if gap(it, first[it["item_id"]]["y"])]
         for arm in args.arms:
             t0 = time.time()
@@ -184,9 +207,9 @@ def main() -> None:
     gens = generate([it["messages"] for it in items], [C.request_seed(args.seed, it["item_id"], 1) for it in items])
     first = {it["item_id"]: g for it, g in zip(items, gens)}
     config = {"agent_model": args.agent_model, "decoding": C.DECODING[args.decoding], "turns": C.TURNS, "lag": C.LAG,
-              "max_new_tokens": C.MAX_NEW_TOKENS, "enable_thinking": False, "items": str(args.items), "split": "fit",
-              "folds": FOLDS, "excite_tag": args.excite_tag, "excite_seed": args.seed % EXCITE_SEEDS,
-              "provenance": {**C.provenance(), "protocol": PROTOCOL}}
+              "max_new_tokens": C.MAX_NEW_TOKENS, "enable_thinking": False, "items": str(args.items), "split": split,
+              "folds": FOLDS if args.stage == "dev" else None, "excite_tag": args.excite_tag, "excite_seed": args.seed % EXCITE_SEEDS,
+              "provenance": {**C.provenance(), "protocol": f"v3-{args.stage}"}}
     for arm in args.arms:
         rows = closed_loop(aimed, arm, args.seed, generate, first, models, fold_of)
         C.write_run(C.run_dir(args.out_root, args.tag, arm, args.seed), rows, {**config, "arm": arm, "seed": args.seed})

@@ -67,3 +67,21 @@ def test_copies_are_labelled_from_the_text():
     got = V.switched_rows(json.loads(json.dumps(rows)))
     assert [(r["copied"], r["mode"], r["first"]) for r in got] == [(False, False, True), (True, False, False), (False, True, False)]
     assert (got[1]["y"], got[1]["y_prev"], got[1]["c"], got[1]["c_prev"]) == (0.9, 0.8, 1.1, 1.2)
+
+
+def test_confirmation_refuses_prompts_the_models_were_fitted_on(setup):
+    items = C.load_items(C.REPO / "datasets/ctrl_bench/v1/items.jsonl", None, None)
+    held = [it for it in items if it["split"] == "eval"]
+    aimed, models, fold_of = V.prepare_confirm(held, 0, "qwen3_4b")
+    assert len(aimed) == len(held) == 651 and set(models) == {0} and all("target" in it for it in aimed)
+    with pytest.raises(ValueError, match="used to fit"):
+        V.prepare_confirm(held + [next(it for it in items if it["split"] == "fit")], 0, "qwen3_4b")
+    with pytest.raises(ValueError, match="own excite run"):
+        V.prepare_confirm(held, 3, "qwen3_4b")
+
+
+def test_the_new_collie_prompts_are_new():
+    path = C.REPO / "datasets/ctrl_bench/v3_collie_new/items.jsonl"
+    old = {it["prompt_key"] for it in C.load_items(C.REPO / "datasets/ctrl_bench/v1/items.jsonl", None, None)}
+    new = [it["prompt_key"] for it in C.load_items(path, None, None)]
+    assert len(new) == len(set(new)) and not old & set(new)
