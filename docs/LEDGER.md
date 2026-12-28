@@ -1046,6 +1046,7 @@ Qwen 臂 `outputs/tsar_cefr_gpu1/` 一个字节不动；④ 见上表本行；�
 | 2026-12-27 | **E5** 控制轨迹上的预测精度（方法；零 GPU，只写 `results/`） | 显著为正的列：`excite` 留出 3/3，`fixed_target` 5/6，`greedy_h1` 3/3，`kompas` 4/4（4B/8B，共 11 列） | [`experiments/ctrl_bench_prediction_results.md`](experiments/ctrl_bench_prediction_results.md) | **5pUM Q3 后半句怎么答。已答：没有整体变差，但多数列不优于平凡基线** |
 | 2026-12-27 | **学习提升的上限检验**（方法；探索性，仅 CPU，22576173 / 22576326 / 22576327；规则运行前写定） | **不过**：相对线性显著更好的数据集，只用读数 2–6 / 26，加文本向量 0–2 / 26 | [`experiments/lifting_ceiling_results.md`](experiments/lifting_ceiling_results.md) | **AE-Koopman 能否做 TMLR 稿主线（用户 2026-12-27 提议）。** 上限检验不支持，但见下一行 |
 | 2026-12-27 | **AE-Koopman 直接检验**（方法；探索性，仅 CPU，22576472；规则运行前写定） | `sentence_length` **过**：联合训练 AE 的多步误差比线性低 11% [9%, 15%]，比线性加分段命令低 9% [6%, 13%]；`sentiment` 不过 | 同上文末 | **同一问题：1/2 任务支持，要看更多任务的大样本随机命令数据；待用户裁决是否采** |
+| 2026-12-27 | **照抄诊断**（方法；探索性，零 GPU，只读；三行补写） | **过**：命令重复时逐字照抄上一轮 0.795 / 0.655（4B / 8B），命令改变时 0.193 / 0.146 | [`experiments/ctrl_bench_copying_diagnosis.md`](experiments/ctrl_bench_copying_diagnosis.md) | **打平后改什么（用户裁决：不写负结果或分析型论文，改进方法）。已答：控制器要表示照抄**；协议 v3 待用户批准 |
 
 ### 作业
 
