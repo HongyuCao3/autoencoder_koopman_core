@@ -8,7 +8,7 @@
 #SBATCH --output /home/hcao2/autoencoder_koopman_core/slurm/logs/activations-a1-%A-%a.out
 
 # A1 of docs/experiments/koopman_theory_activation_plan.md: states before the reply (gate written there first).
-# NOT YET APPROVED FOR SUBMISSION. Submit from a clean commit, then run_activations_a1_analyze.sbatch.
+# Approved by the user 2026-12-28. Submit from a clean commit, then run_activations_a1_analyze.sbatch.
 # Tasks 0-2: Qwen3-4B seeds 0-2; 3-5: Qwen3-8B seeds 0-2.
 #
 # SCALE per task: 3,292 forward passes on stored conversations (4.2-4.3 M tokens, longest about 11.6 k), no generation.
