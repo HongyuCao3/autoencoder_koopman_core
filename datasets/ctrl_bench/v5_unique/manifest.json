@@ -1,0 +1,12 @@
+{
+  "seed": 20261229,
+  "n_items": 750,
+  "counts": {
+    "fit": 100,
+    "dev": 200,
+    "eval": 450
+  },
+  "source_sha256": {
+    "v4_pairs/items.jsonl": "578ee425c55483223ea2c6aa71b2b056322cbf9c1a01ee1d26546a2869bf4299"
+  }
+}

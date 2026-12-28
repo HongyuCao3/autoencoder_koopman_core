@@ -1049,6 +1049,7 @@ Qwen 臂 `outputs/tsar_cefr_gpu1/` 一个字节不动；④ 见上表本行；�
 | 2026-12-27 | **照抄诊断**（方法；探索性，零 GPU，只读；三行补写） | **过**：命令重复时逐字照抄上一轮 0.795 / 0.655（4B / 8B），命令改变时 0.193 / 0.146 | [`experiments/ctrl_bench_copying_diagnosis.md`](experiments/ctrl_bench_copying_diagnosis.md) | **打平后改什么（用户裁决：不写负结果或分析型论文，改进方法）。已答：控制器要表示照抄**；协议 v3 待用户批准 |
 | 2026-12-27 | **协议 v3 写定**（方法；用户裁决：加全枚举与照抄模型，保留 Koopman 建模，开跑） | 随机 Koopman 算子 = 恒等（照抄）与原仿射模型（重写）的混合。模拟（22580914，仅 CPU，非 LLM 证据）：`switch_enum` 比 `dither` 高约 0.07，与 `switch_h1` 相差约 0.01 | [`experiments/ctrl_bench_protocol_v3.md`](experiments/ctrl_bench_protocol_v3.md) | 开发阶段跑哪些臂、闸门怎么判 |
 | 2026-12-28 | **v4 前提核查**（方法；探索性，零 GPU，只读；三行补写：过了 → 写协议 v4 并做闭环评测；不过 → 关闭“加读数”；填论文图表：不填，只作设计依据，用户同日追认） | **过，但范围要改**：附加约束只在 COLLIE 造成失败，且多数没有可调的数；词数与句数互相牵动（词数命令对句数 +0.87 / +0.64，句数命令对词数 +0.49 / +0.46，区间都不含 0）；没用过的首轮问题筛后剩 753 道 | [`experiments/ctrl_bench_protocol_v4.md`](experiments/ctrl_bench_protocol_v4.md) §一、§四；`scripts/ctrl_bench/diagnose_coupling.py`、`count_fresh_prompts.py` | **v4 加什么读数、用什么题。已答：同时控制两个数量，不给 COLLIE 加读数**；协议同日冻结 |
+| 2026-12-28 | **badcase 与 Koopman 矩阵分析**（方法；用户要求；探索性，零 GPU，只读；三行补写） | 一步模型对各列每次重写达标率的预测与实际相关 0.98 / 0.92；剩余失败多为噪声类，已接近上限；`ifbench_UWC` 是力度不足，换用总词数命令弹性 +0.39 对 +0.21。v4 `WU` 的 $B$ 第二奇异值仅 0.04 | [`experiments/ctrl_bench_koopman_diagnosis.md`](experiments/ctrl_bench_koopman_diagnosis.md) | **还有没有改控制器的空间。已答：只有换执行通道一处有依据**；是否做待用户定 |
 
 ### 作业
 
