@@ -1,6 +1,7 @@
 # TMLR 稿的主张修改规则（2026-12-26）
 
 > **状态**：▶ 活跃，随主计划 [`../experiments/tmlr_resubmission_2026-12-26_master_plan.md`](../experiments/tmlr_resubmission_2026-12-26_master_plan.md)。
+> 2026-12-28 按 v3 正式结果写成的主张稿（待审）：[`tmlr_claims_draft_2026-12-28.md`](tmlr_claims_draft_2026-12-28.md)，[中文译稿](tmlr_claims_draft_2026-12-28_zh.md)。
 > 本文只定“每条主张在什么证据下保留、收窄或删除”，**不改 `paper/`**（`../../.claude/paper.md`）。动 `paper/` 要等用户在会话里明确要求。
 > 依据：ICLR 投稿版（2026-09-24 PDF）摘要与 §1 三条贡献；OpenReview 三份审稿与 2026-11-18 作者回复。
 > 诚实性红线不变：负结果与“打不赢等代价固定日程”必须进正文。

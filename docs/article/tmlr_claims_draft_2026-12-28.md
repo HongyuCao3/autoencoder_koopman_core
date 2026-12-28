@@ -1,0 +1,80 @@
+# TMLR claims draft (2026-12-28)
+
+> **Status**: ▶ draft for the user's review; does not touch `paper/`. Chinese version for reading: [`tmlr_claims_draft_2026-12-28_zh.md`](tmlr_claims_draft_2026-12-28_zh.md). Claim-by-claim rulings it follows: [`tmlr_claims_revision_2026-12-26.md`](tmlr_claims_revision_2026-12-26.md) §四.
+> Here **KOMPAS** means the v3 method (`switch_enum`). The ICLR controller (`kompas` in the tables) becomes its ablation "without the copy branch". This naming needs the user's approval.
+
+## 1. The story in four sentences
+
+1. When a language model misses a requirement, we state the requirement again. This helps, and then it stalls: the model starts returning the same reply.
+2. The best request is therefore not always the target. A model may deliver less than it is asked for, and a request it has just seen tends to bring back a copy.
+3. Both habits can be learned from replies to randomly chosen requests, and one small model holds them: a reply is either a copy or a predictable rewrite.
+4. A controller that asks for whatever is most likely to land in range beats restating the target, with no access to weights or logits.
+
+**Key insight.** *What you ask for and what you want are two different numbers.* The gap between them can be measured, and it is what the controller uses.
+
+## 2. Title
+
+- Recommended: **Ask for Something Else: Koopman Control of Multi-Turn LLM Replies**
+- Alternative, closest to the submitted title: KOMPAS: Koopman Dynamics Modeling and Black-Box Control of Multi-Turn LLM Reply Attributes
+
+## 3. Abstract
+
+When a reply misses a requirement such as a word limit, the usual remedy is to state the requirement again.
+This helps at first and then stalls.
+When two Qwen3 models receive the same request twice in a row, they return their previous reply word for word 80% and 66% of the time.
+Changing the requested number lowers this to 19% and 15%.
+What to ask for is therefore a control problem, and the best request is not always the target.
+We present **KOMPAS**, which treats each request and reply as one step of a controlled system.
+At each step the model either copies its last reply or rewrites it, and a rewrite moves the measured attribute by an amount that a linear model predicts.
+One stochastic Koopman operator holds both cases, and we fit it from replies to randomly chosen requests, without weights or logits.
+KOMPAS then sends the request most likely to bring the reply into the allowed range.
+On 651 prompts from three public benchmarks, it raises the pass rate by 13 points over the first reply.
+It beats restating the target by 2.9 and 2.7 points, under the same stopping rule and the same limit of five replies.
+It also beats alternating between nearby requests without a model, by 1.5 and 2.0 points.
+
+## 4. Contributions
+
+1. **Repeating a request makes the model repeat its reply.** Requests in this test were drawn at random. An unchanged request brings back an identical reply with probability 0.795 ± 0.023 (Qwen3-4B) and 0.655 ± 0.011 (Qwen3-8B); a changed one, 0.193 ± 0.009 and 0.146 ± 0.009 (n = 3 seeds). Later correction turns are often spent on copies.
+2. **A model of the reply with two branches: copy or rewrite.** Copying is the identity on the reading. Rewriting is an affine Koopman model with the request as input. A logistic model gives the chance of each. With the copy branch removed, it reduces to a delay regression with an external input.
+3. **A black-box controller built on that model.** It picks the request with the highest predicted chance of landing in range. It beats restating the target on both models, +0.029 [+0.016, +0.042] and +0.027 [+0.013, +0.043], and beats model-free alternation, +0.015 [+0.003, +0.028] and +0.020 [+0.007, +0.036].
+
+## 5. What the experiments teach
+
+Each paragraph is a candidate lead sentence for the experiments section.
+
+- **Correcting at all gives most of the gain; choosing the request well gives the rest.** The pass rate goes 0.488 → 0.592 → 0.621 on Qwen3-4B and 0.511 → 0.616 → 0.643 on Qwen3-8B (first reply → restating → KOMPAS). Choosing the request accounts for about one fifth of the total.
+- **A model can deliver less than it is asked for, by a predictable amount.** On our sentence-length task, asking for the target leaves replies 12.1 ± 1.8 words short on average; the corrected number brings this to 0.8 ± 1.5. The tracking error falls from 12.5 ± 1.6 to 9.1 ± 1.4 words (n = 3).
+- **The copy branch does what it was built for, but does not raise the pass rate by itself.** Verbatim copies in later turns fall from 0.579 ± 0.026 to 0.293 ± 0.018 (4B) and from 0.497 ± 0.019 to 0.282 ± 0.028 (8B) against the version without it. The count lands in range more often, +0.020 [+0.010, +0.030] and +0.039 [+0.027, +0.051] (secondary metric). The pass rate does not separate: +0.003 [−0.005, +0.012] and +0.007 [−0.004, +0.017].
+- **We measured no gain from planning further ahead.** Looking one reply ahead does as well within error: +0.000 [−0.008, +0.008] and +0.004 [−0.005, +0.014].
+- **Past readings tell us more about the prompt than about momentum.** Adding history improves prediction on 4 of 7 attributes. Once each prompt has its own constant, the improvement stays clear of zero on 2 of 7. This fits the previous point, though we did not test the link.
+
+## 6. Limits stated in the main text
+
+- **More sampling wins on pass rate.** TMPC, with 24 generations and the official checker choosing among them, is ahead by 0.058 and 0.062. With five generations it does not separate from KOMPAS, which uses 2.26 and 2.18 replies on average.
+- **On fresh prompts the advantage did not show.** On 223 new COLLIE exact-count prompts, the in-range rate against restating is −0.009 [−0.042, +0.021] and −0.024 [−0.063, +0.015]. The pass rate there is at most 0.007 for every arm, since those prompts also fix word positions that the controller does not read.
+- **The main test is not fully independent.** We found the copying habit while analysing an earlier version on the same 651 prompts. The method was then developed on other prompts and frozen before the final run.
+- **A good fixed schedule can be enough.** On our constraint-retention and readability tasks, the earlier controller ties the best equal-budget schedule.
+- **Scope.** Attributes a program can count; two models of one family for control; 1,610 replies per model and seed to fit; requests limited to within 40% of the target.
+- **Two later extensions did not pass their development tests** (steering two counts jointly; letting the model choose which count to request). We report that they were tried and stopped.
+- Our RE-Control reimplementation had no measurable effect. We do not claim to beat RE-Control.
+
+## 7. What changes from the ICLR version
+
+| ICLR claim | Now |
+|---|---|
+| Existing remedies act a turn late or overshoot | Removed: no evidence. Replaced by the copying result |
+| Key insight: score the predicted trajectory while the attribute is still moving | Removed: no gain from looking ahead. Replaced by "the request and the target are two different numbers" |
+| +14.5 / +14.8 over no control; +5.3 / +5.7 over a latent controller | Removed with the old Table 2. Replaced by the numbers above |
+| A model that predicts well also selects well (selection bound) | **Does not cover the new method**: the bound is for a squared cost with one request held fixed, while KOMPAS now maximises the chance of landing in range. Keep it for the ablation only, or prove a new one |
+| Linear ranks first on 4 of 7; learned features win on none | Narrowed: a learned feature map gave no consistent gain; it did help on the largest dataset |
+
+## 8. Evidence
+
+| Numbers | Source |
+|---|---|
+| Pass rates, §4.3, §5 first and third to fourth points, §6 first two points | [`ctrl_bench_v3_results.md`](../experiments/ctrl_bench_v3_results.md) formal test; `results/ctrl_bench_v3/confirm_qwen3_{4b,8b}.json` |
+| +0.133 [+0.109, +0.159] / +0.132 [+0.107, +0.156] over the first reply | same JSON, `switch_enum - first_reply` |
+| Copy probabilities (turns 3–5, `collie_Para` excluded, 560 / 550 repeated and 6,017 / 6,033 changed requests) | [`ctrl_bench_copying_diagnosis.md`](../experiments/ctrl_bench_copying_diagnosis.md); per-seed values recomputed 2026-12-28 from the same runs. Within subtask and previous-copy status the difference is 0.540 / 0.471 |
+| Sentence length | [`core_closed_loop_results.md`](../experiments/core_closed_loop_results.md); 42 prompts, Qwen3-4B. On the public benchmarks a corrected but fixed request did not beat restating ([`ctrl_bench_results.md`](../experiments/ctrl_bench_results.md) §七) |
+| History and per-prompt constants; equal-budget ties | [`tmlr_intercept_and_headroom_summary.md`](../experiments/tmlr_intercept_and_headroom_summary.md) §一; paper App. D |
+| Learned features | [`lifting_ceiling_results.md`](../experiments/lifting_ceiling_results.md) |
