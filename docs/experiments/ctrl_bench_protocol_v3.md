@@ -1,6 +1,6 @@
 # `ctrl_bench` 协议 v3：带照抄模式的 Koopman 控制器（开发阶段）
 
-> **状态**：▶ 2026-12-27 写定，用户同日批准方案并要求开跑。依据 [照抄诊断](ctrl_bench_copying_diagnosis.md)。题目、解码、指令模板、目标值、候选集沿用 [v2.1](ctrl_bench_protocol_v2.md)；下面只写不同处。
+> **状态**：开发阶段 ✅ 过，见 [结果](ctrl_bench_v3_results.md)；新题确认待用户批准。2026-12-27 写定，用户同日批准方案并要求开跑。依据 [照抄诊断](ctrl_bench_copying_diagnosis.md)。题目、解码、指令模板、目标值、候选集沿用 [v2.1](ctrl_bench_protocol_v2.md)；下面只写不同处。
 > **这是看过 v2.1 结果之后的新方法**，论文必须写明。v2.1 的判定（D-C1–D-C4）不变，两版数字不得混排。
 
 ## 一、模型：随机 Koopman 算子
