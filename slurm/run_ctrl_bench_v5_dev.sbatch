@@ -8,7 +8,7 @@
 #SBATCH --output /home/hcao2/autoencoder_koopman_core/slurm/logs/ctrl-bench-v5dev-%A-%a.out
 
 # PROTOCOL v5, DEVELOPMENT STAGE: docs/experiments/ctrl_bench_protocol_v5.md (gate written there first).
-# NOT YET APPROVED: submit only after the user signs the protocol, from a clean commit.
+# Approved by the user 2026-12-28 (development stage only); submit from a clean commit.
 # Tasks 0-2: Qwen3-4B seeds 0-2; 3-5: Qwen3-8B seeds 0-2.
 #
 # SCALE per task: excite on 100 fit prompts (500 generations), then six arms on 200 dev prompts, T = 5 with
