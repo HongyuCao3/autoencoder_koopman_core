@@ -1047,6 +1047,7 @@ Qwen 臂 `outputs/tsar_cefr_gpu1/` 一个字节不动；④ 见上表本行；�
 | 2026-12-27 | **学习提升的上限检验**（方法；探索性，仅 CPU，22576173 / 22576326 / 22576327；规则运行前写定） | **不过**：相对线性显著更好的数据集，只用读数 2–6 / 26，加文本向量 0–2 / 26 | [`experiments/lifting_ceiling_results.md`](experiments/lifting_ceiling_results.md) | **AE-Koopman 能否做 TMLR 稿主线（用户 2026-12-27 提议）。** 上限检验不支持，但见下一行 |
 | 2026-12-27 | **AE-Koopman 直接检验**（方法；探索性，仅 CPU，22576472；规则运行前写定） | `sentence_length` **过**：联合训练 AE 的多步误差比线性低 11% [9%, 15%]，比线性加分段命令低 9% [6%, 13%]；`sentiment` 不过 | 同上文末 | **同一问题：1/2 任务支持，要看更多任务的大样本随机命令数据；待用户裁决是否采** |
 | 2026-12-27 | **照抄诊断**（方法；探索性，零 GPU，只读；三行补写） | **过**：命令重复时逐字照抄上一轮 0.795 / 0.655（4B / 8B），命令改变时 0.193 / 0.146 | [`experiments/ctrl_bench_copying_diagnosis.md`](experiments/ctrl_bench_copying_diagnosis.md) | **打平后改什么（用户裁决：不写负结果或分析型论文，改进方法）。已答：控制器要表示照抄**；协议 v3 待用户批准 |
+| 2026-12-27 | **协议 v3 写定**（方法；用户裁决：加全枚举与照抄模型，保留 Koopman 建模，开跑） | 随机 Koopman 算子 = 恒等（照抄）与原仿射模型（重写）的混合。模拟（22580914，仅 CPU，非 LLM 证据）：`switch_enum` 比 `dither` 高约 0.07，与 `switch_h1` 相差约 0.01 | [`experiments/ctrl_bench_protocol_v3.md`](experiments/ctrl_bench_protocol_v3.md) | 开发阶段跑哪些臂、闸门怎么判 |
 
 ### 作业
 
@@ -1065,6 +1066,7 @@ Qwen 臂 `outputs/tsar_cefr_gpu1/` 一个字节不动；④ 见上表本行；�
 | 2026-12-27 | **22570967**（4 分片） | `slurm/run_re_control_diagnosis.sbatch` / `pdc-re-control-diag` | 仪器（仅 CPU，不写 `outputs/`） | **COMPLETED，每片 4–5 min**（80 条回复）。选中的 0.1 档每 token 只把分布推动 TV 0.0003，等于没干预；价值网络在子任务内与奖励的相关 0.109 [−0.118, +0.360]。[结果](experiments/ctrl_bench_results.md) §四 | `re_control` 按现设置补跑，还是先改设置 |
 | 2026-12-27 | **22571452** | `slurm/run_re_control_step_trial.sbatch` / `pdc-re-control-steps` | 仪器 | 已提交（用户批准）。Qwen3-4B seed 0，80 道验证题 × 4 条 × 步长 0 / 3 / 10 / 30 = 1,280 条，估 25–60 min。**COMPLETED 1h30（超出估计）。判：不过**：平均奖励减不干预，10 档 +0.007 [−0.033, +0.058]，30 档 +0.018 [−0.034, +0.075]。不再调 RE-Control。判定规则运行前写定：[协议 §五](experiments/ctrl_bench_protocol_v2.md) | `re_control` 用新网格跑 6 格，还是按原设置补 5 格 |
 | 2026-12-27 | **22573532 / 22573533**（Qwen3-4B seed 1 / 2）、**22573534 / 22573535 / 22573536**（Qwen3-8B seed 0 / 1 / 2） | `slurm/run_ctrl_bench_re_control.sbatch` / `pdc-ctrl-bench-rectl` | **方法**（baseline） | **COMPLETED，六格齐**（4B 1h55 / 2h09，8B 2h16–2h28；8B 三格因触顶率 6.3% 记 FAILED，产物齐全，按裁决保留）。`re_control − base`：4B −0.002 [−0.016, +0.012]，8B −0.011 [−0.024, +0.001]。**22573536 FAILED 31 s**：分到 40 GB A100，显存不足，无产物；加 80 GB 约束后重提为 **22573635**，科学设置不变。v2.1 原设置，每格 2,907 条回复；4B 估 2 h（22557254 实测），8B 粗估 2–4 h（未实测） | Table 2 的 `re_control` 列；`kompas − re_control` 能写到什么程度 |
+| 2026-12-27 | **V3DEVJOB**（6 个任务，seed 0–5） | `slurm/run_ctrl_bench_v3_dev.sbatch` / `pdc-ctrl-bench-v3dev` | **方法**（闭环评测） | 已提交（用户 2026-12-27 要求开跑）。Qwen3-4B，322 道拟合题，六臂，每任务至多 8,050 次生成（预计约 2,600），估 10–20 min | `switch_enum` 对 `fixed_target` 与 `dither` 的区间下界都 > 0 → 新题 × 两模型 × 3 seed；否则不再改控制器，换读数 |
 
 **环境（2026-12-26 重建）**：`sequor_vllm` 按 11-05 的版本重建（vllm 0.28.0 / torch 2.13.0 / transformers 5.16.1，另加 `ifbench`；清单 `slurm/logs/sequor_vllm_freeze_22554378.txt`），空壳改名 `sequor_vllm.broken-20261226`。
 Qwen3-4B、Cardiff 权重已重下，另下 Qwen3-Embedding-0.6B（TMPC 用）；Qwen3-8B 核对完整。外部仓库、NLTK 数据与原始题目在 `/home/hcao2/external/`。零 GPU 部分用 `dkvar`。
