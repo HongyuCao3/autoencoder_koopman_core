@@ -6,15 +6,27 @@
 \label{sec:overview}
 
 A request does two jobs: it states the goal, and it drives the next reply.
-As an illustration, a reply has 139 words and the limit calls for 120.
-Asked again for 120, the model may return the same 139 words.
-Asked for 110, it is more likely to change something, and may land near 120.
+In Figure~\ref{fig:method}, a reply has 202 words, the limit is 200, and the controller aims for 157.
+Asked for 157 a second time, the model returns the same 202 words.
+Asked for 94, it writes a new reply of 105 words, which meets the limit.
 
 \textbf{KOMPAS} turns this observation into a controller in three steps: 1) model how a reply follows from a request; 2) fit that model; 3) choose the next request.
 In Step 1, we write one exchange as a step of a controlled system with two outcomes, a copy of the last reply or a rewrite.
 In Step 2, we fit both outcomes from conversations in which the requested number is drawn at random.
 In Step 3, we send the number with the best predicted chance of bringing a reply into range.
 The language model stays frozen, and choosing a request needs no extra call to it.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figs/fig_method.pdf}
+    \caption{\textbf{KOMPAS on one conversation.}
+    The prompt allows at most 200 words, the target is 157, and the second reply still has 202.
+    (a) The next reply is a copy or a rewrite.
+    (b) Replies to random requests on the fitting prompts of this subtask: copies stay where they were, and rewrites follow the request.
+    (c) The fitted chances for each candidate. Asking for 157 again makes a copy likely; the one-step rule of \S\ref{sec:control} picks 94.
+    (d) The two replies that Qwen3-4B gave. We picked this conversation for clarity; Section~\ref{sec:rq1} reports how often a changed number lands.}
+    \label{fig:method}
+\end{figure}
 
 \subsection{A Koopman Operator with a Copy Branch}
 \label{sec:operator}

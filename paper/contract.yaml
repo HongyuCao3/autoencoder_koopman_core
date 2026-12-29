@@ -171,7 +171,7 @@ intuition_lattice:
     - {id: prior_1, statement: "A conversation that holds one request and its reply makes that reply the natural answer to the same request.", borrowed_authority: [], recorded_at: post_hoc, source: "author_decision"}
   anchor_example:
     id: ex_1
-    instance: "A reply has 139 words and the limit calls for 120. Asked again for 120, the model may return the same 139 words. Asked for 110, it is more likely to change something, and may land near 120."
+    instance: "A reply has 202 words, the limit is 200, the target is 157. Asked for 157 again, the model returns the same 202 words. Asked for 94, it writes 105 words, which passes. (Real: figs/method_example.json.)"
     illustrates: [prior_1]
     home: method_entrance
     covers_both_sides: true

@@ -1,0 +1,406 @@
+{
+ "item": "ifeval-WC-1880-1",
+ "model": "qwen3_4b",
+ "seed": 0,
+ "allowed": [
+  0,
+  200
+ ],
+ "target": 157,
+ "readings": [
+  227,
+  202
+ ],
+ "candidates": [
+  94,
+  110,
+  126,
+  141,
+  157,
+  173,
+  188,
+  204,
+  220
+ ],
+ "p": [
+  0.15568299791611764,
+  0.19740105130903138,
+  0.24702746159193414,
+  0.3005991635220909,
+  0.8061254791535226,
+  0.37449505123520077,
+  0.3840685777742736,
+  0.38452855735779434,
+  0.31898094079792255
+ ],
+ "q": [
+  0.9777777777777777,
+  0.9555555555555556,
+  0.9333333333333333,
+  0.9333333333333333,
+  0.8666666666666667,
+  0.7555555555555555,
+  0.5555555555555556,
+  0.37777777777777777,
+  0.24444444444444444
+ ],
+ "fit": [
+  {
+   "asked": -0.2475,
+   "moved": -0.1475,
+   "copied": false
+  },
+  {
+   "asked": 0.1,
+   "moved": 0.1875,
+   "copied": false
+  },
+  {
+   "asked": -0.1875,
+   "moved": -0.1875,
+   "copied": false
+  },
+  {
+   "asked": 0.4,
+   "moved": 0.425,
+   "copied": false
+  },
+  {
+   "asked": -0.385,
+   "moved": -0.14625,
+   "copied": false
+  },
+  {
+   "asked": -0.53875,
+   "moved": -0.41375,
+   "copied": false
+  },
+  {
+   "asked": 0.575,
+   "moved": 0.455,
+   "copied": false
+  },
+  {
+   "asked": -0.58,
+   "moved": -0.6475,
+   "copied": false
+  },
+  {
+   "asked": 0.31142857142857144,
+   "moved": 0.38857142857142857,
+   "copied": false
+  },
+  {
+   "asked": -0.6771428571428572,
+   "moved": -0.6971428571428572,
+   "copied": false
+  },
+  {
+   "asked": 0.22,
+   "moved": 0.38857142857142857,
+   "copied": false
+  },
+  {
+   "asked": -0.16857142857142857,
+   "moved": -0.18857142857142858,
+   "copied": false
+  },
+  {
+   "asked": 0.48484848484848486,
+   "moved": 0.06060606060606061,
+   "copied": false
+  },
+  {
+   "asked": 0.42424242424242425,
+   "moved": 0.0,
+   "copied": true
+  },
+  {
+   "asked": -0.08080808080808081,
+   "moved": -0.06060606060606061,
+   "copied": false
+  },
+  {
+   "asked": -0.020202020202020204,
+   "moved": 0.0,
+   "copied": true
+  },
+  {
+   "asked": 0.4916387959866221,
+   "moved": 0.8929765886287625,
+   "copied": false
+  },
+  {
+   "asked": -0.3010033444816054,
+   "moved": 0.0,
+   "copied": true
+  },
+  {
+   "asked": -0.802675585284281,
+   "moved": -0.8361204013377926,
+   "copied": false
+  },
+  {
+   "asked": 0.23411371237458195,
+   "moved": 0.18394648829431437,
+   "copied": false
+  },
+  {
+   "asked": -0.12020033388981637,
+   "moved": 0.0,
+   "copied": true
+  },
+  {
+   "asked": -0.42070116861435725,
+   "moved": 0.0,
+   "copied": true
+  },
+  {
+   "asked": -0.32053422370617696,
+   "moved": 0.0,
+   "copied": true
+  },
+  {
+   "asked": -0.42070116861435725,
+   "moved": 0.0,
+   "copied": true
+  },
+  {
+   "asked": -0.20666666666666667,
+   "moved": -0.33666666666666667,
+   "copied": false
+  },
+  {
+   "asked": 0.43,
+   "moved": 0.12333333333333334,
+   "copied": false
+  },
+  {
+   "asked": 0.4066666666666667,
+   "moved": 0.16666666666666666,
+   "copied": false
+  },
+  {
+   "asked": 0.44,
+   "moved": 0.18666666666666668,
+   "copied": false
+  },
+  {
+   "asked": -0.18292682926829268,
+   "moved": 0.0,
+   "copied": true
+  },
+  {
+   "asked": 0.21341463414634146,
+   "moved": 0.0,
+   "copied": true
+  },
+  {
+   "asked": -0.2865853658536585,
+   "moved": 0.0,
+   "copied": true
+  },
+  {
+   "asked": -0.38414634146341464,
+   "moved": 0.0,
+   "copied": true
+  },
+  {
+   "asked": -0.02,
+   "moved": 0.0,
+   "copied": true
+  },
+  {
+   "asked": 0.08,
+   "moved": 0.0,
+   "copied": true
+  },
+  {
+   "asked": 0.28,
+   "moved": 0.345,
+   "copied": false
+  },
+  {
+   "asked": -0.165,
+   "moved": -0.345,
+   "copied": false
+  },
+  {
+   "asked": -0.55,
+   "moved": -0.51,
+   "copied": false
+  },
+  {
+   "asked": -0.44,
+   "moved": -0.3,
+   "copied": false
+  },
+  {
+   "asked": 0.66,
+   "moved": 1.05,
+   "copied": false
+  },
+  {
+   "asked": -1.19,
+   "moved": -1.05,
+   "copied": false
+  },
+  {
+   "asked": -0.6683333333333333,
+   "moved": -0.6383333333333333,
+   "copied": false
+  },
+  {
+   "asked": -0.13,
+   "moved": -0.02666666666666667,
+   "copied": false
+  },
+  {
+   "asked": 0.39666666666666667,
+   "moved": 0.665,
+   "copied": false
+  },
+  {
+   "asked": -0.7683333333333333,
+   "moved": -0.665,
+   "copied": false
+  },
+  {
+   "asked": -0.5011111111111111,
+   "moved": -0.5788888888888889,
+   "copied": false
+  },
+  {
+   "asked": 0.17777777777777778,
+   "moved": 0.42777777777777776,
+   "copied": false
+  },
+  {
+   "asked": -0.15,
+   "moved": 0.0,
+   "copied": true
+  },
+  {
+   "asked": 0.15,
+   "moved": 0.29555555555555557,
+   "copied": false
+  },
+  {
+   "asked": -0.5533333333333333,
+   "moved": -0.43333333333333335,
+   "copied": false
+  },
+  {
+   "asked": -0.22,
+   "moved": 0.0,
+   "copied": true
+  },
+  {
+   "asked": 0.18,
+   "moved": 0.3933333333333333,
+   "copied": false
+  },
+  {
+   "asked": -0.5133333333333333,
+   "moved": -0.3933333333333333,
+   "copied": false
+  },
+  {
+   "asked": 0.3103448275862069,
+   "moved": 0.0,
+   "copied": true
+  },
+  {
+   "asked": 0.7241379310344828,
+   "moved": 0.0,
+   "copied": true
+  },
+  {
+   "asked": 0.5172413793103449,
+   "moved": 0.0,
+   "copied": true
+  },
+  {
+   "asked": 0.41379310344827586,
+   "moved": 0.0,
+   "copied": true
+  },
+  {
+   "asked": 0.18666666666666668,
+   "moved": 0.20333333333333334,
+   "copied": false
+  },
+  {
+   "asked": -0.31666666666666665,
+   "moved": -0.4166666666666667,
+   "copied": false
+  },
+  {
+   "asked": 0.6,
+   "moved": 0.26,
+   "copied": false
+  },
+  {
+   "asked": -0.36,
+   "moved": -0.37,
+   "copied": false
+  },
+  {
+   "asked": 0.3684210526315789,
+   "moved": 0.0,
+   "copied": true
+  },
+  {
+   "asked": -0.15789473684210525,
+   "moved": 0.0,
+   "copied": true
+  },
+  {
+   "asked": -0.15789473684210525,
+   "moved": 0.0,
+   "copied": true
+  },
+  {
+   "asked": 0.2631578947368421,
+   "moved": 0.0,
+   "copied": true
+  },
+  {
+   "asked": -0.6342857142857142,
+   "moved": -0.4114285714285714,
+   "copied": false
+  },
+  {
+   "asked": 0.37714285714285717,
+   "moved": 0.4114285714285714,
+   "copied": false
+  },
+  {
+   "asked": -0.7342857142857143,
+   "moved": -0.5228571428571429,
+   "copied": false
+  },
+  {
+   "asked": 0.5885714285714285,
+   "moved": 0.5228571428571429,
+   "copied": false
+  }
+ ],
+ "next": {
+  "same": {
+   "command": 157,
+   "y": 202,
+   "copied": true,
+   "in_range": false,
+   "passed": false
+  },
+  "other": {
+   "command": 94,
+   "y": 105,
+   "copied": false,
+   "in_range": true,
+   "passed": true
+  }
+ },
+ "prompt": "Write a short article about the morphology of the Ukrainian language, with 200 words or less. Make sure the letter c appears at least 60 times in your response."
+}

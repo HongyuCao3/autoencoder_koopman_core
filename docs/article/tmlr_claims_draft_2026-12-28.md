@@ -1,7 +1,7 @@
 # TMLR claims draft (2026-12-28)
 
 > **Status**: ▶ draft for the user's review; theory, activation and wording evidence added 2026-12-29; does not touch `paper/`. Chinese version for reading: [`tmlr_claims_draft_2026-12-28_zh.md`](tmlr_claims_draft_2026-12-28_zh.md). Claim-by-claim rulings it follows: [`tmlr_claims_revision_2026-12-26.md`](tmlr_claims_revision_2026-12-26.md) §四.
-> Here **KOMPAS** means the v3 method (`switch_enum`). The ICLR controller (`kompas` in the tables) becomes its ablation "without the copy branch". This naming needs the user's approval.
+> Here **KOMPAS** means the v3 method (`switch_enum`). The ICLR controller (`kompas` in the tables) becomes its ablation "without the copy branch". The user approved this naming on 2026-12-29.
 
 ## 1. The story in four sentences
 

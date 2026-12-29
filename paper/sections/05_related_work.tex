@@ -5,24 +5,27 @@
 
 \textbf{Self-correction and repeated answers.}
 Studies of self-correction locate the bottleneck in the feedback.
-Most failures of iterative refinement trace back to it \citetodo{arXiv:2303.17651}, models judge their own reasoning poorly \citetodo{arXiv:2310.01798}, and they refine well when it is reliable \citetodo{arXiv:2406.01297}.
+In a manual analysis of refinement on code and math, most failures traced back to it \citetodo{arXiv:2303.17651}.
+Models judge their own reasoning poorly \citetodo{arXiv:2310.01798}, and a survey finds that correction works well with reliable external feedback \citetodo{arXiv:2406.01297}.
 Other accounts look beyond the feedback.
-Training on single-turn rewards makes models repeat their answers under ``try again'' prompts \citetodo{arXiv:2507.14295}.
-Errors that build up in the history make later feedback less effective \citetodo{arXiv:2510.00777}, and models rely too much on their own earlier attempts \citetodo{arXiv:2505.06120}.
+Training on single-turn rewards makes models more likely to repeat their answers under ``try again'' prompts \citetodo{arXiv:2507.14295}.
+Models take up feedback less well as a dialogue grows, and one study suspects the errors left in the history \citetodo{arXiv:2510.00777}.
+When a task is revealed over several turns, models rely too much on their own earlier attempts \citetodo{arXiv:2505.06120}.
 In these studies the goal stays the same across turns, and what to ask for is not studied as a separate choice.
 
 \textbf{Conversations as dynamical systems.}
 Several works take the turn as the time step.
 One models the presence of a behavior, such as refusal, as a two-state Markov chain and relates its persistence to hidden states \citetodo{arXiv:2603.03308}.
 Another fits a scalar recursion to drift from a reference model and studies its equilibrium under reminders \citep{dongre2025driftnomore}.
-Instruction following also decays over a dialogue \citep{li2024instability}, and attractor states have been reported \citep{ko2026attractor}.
+Adherence to a system prompt also decays over a dialogue \citep{li2024instability}, and debates between models settle into attractor states \citep{ko2026attractor}.
 In these models the request does not enter as an input.
 
 \textbf{Control of language models.}
 Latent controllers steer hidden states or logits during generation \citep{kong2024recontrol, cheng2024liseco, nguyen2026pidsteering, miyaoka2024cbfllm}, so they need access that an API does not give.
-Planning at inference time samples and scores whole replies \citep{wang2026tmpc}.
+Planning at inference time samples and scores whole replies over several rounds, and carries good segments forward \citep{wang2026tmpc}.
 Control theory has also been used to ask which outputs a prompt can reach \citep{bhargava2023magicword}.
-The closest work defines controllability for dialogue under a feedback template that restates the target, and leaves the design of the controller to future work \citep{cheng2026genctrl}.
+The closest work defines when a generative model is controllable and tests dialogue with a fixed template that restates the target.
+It leaves the design of the controller to future work \citep{cheng2026genctrl}.
 
 \textbf{Koopman models with inputs.}
 The Koopman operator describes nonlinear dynamics by a linear map on observables.
