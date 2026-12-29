@@ -1,6 +1,6 @@
 # 只换措辞，能不能打破照抄：规格草案
 
-> **状态**：✍️ 2026-12-29 起草，**待用户签字**；没有写代码，没有提交作业。来由：[五篇对照](../article/related_old_habits_2026-12-29.md) §六。解码、生成上限、题目沿用 [协议 v3](ctrl_bench_protocol_v3.md)。
+> **状态**：✅ 2026-12-29 用户签字（含“不要原样返回”一格、“一半”这条线、三种措辞）；代码、测试、作业脚本已写，六格干跑通过，**待批准提交**。来由：[五篇对照](../article/related_old_habits_2026-12-29.md) §六。解码、生成上限、题目沿用 [协议 v3](ctrl_bench_protocol_v3.md)。
 > 这是**消融**，不改控制器。即使某种措辞更好，也不在这批题上把它做成新方法。
 
 ## 一、问题
@@ -41,6 +41,7 @@
 | 不要原样返回 | W0，在 “Output only the response.” 之前加 “Do not return the previous response unchanged.” |
 
 - `keyword` 单位沿用 W0 现有的句式，三种措辞写成 “3 uses of the word "X"”。
+- 单位是字符时，W2 的读数后加一个逗号（“…, counting spaces, in what you just wrote”），签字后、运行前补的。
 - 三种措辞都**不含**“写个新的”“别重复”一类暗示；那是最后一列单独测的事。
 - 同一段对话的 9 个条件用同一个随机种子，且与已存的第 3 轮不同。
 
@@ -84,5 +85,5 @@ W-1 可能成立，但把握不大。支持：换数字时改动越大，照抄�
 
 - 2 模型 × 3 seed = 6 个任务，每个约 1,750–1,930 次生成，`max_new_tokens` 2048，单卡 A100。估 4B 10–20 min，8B 15–30 min，含加载模型。依据：v4 开发阶段每任务至多 3,900 次生成，实测 19–20 min（22587292，4B）；8B 按 v3 的耗时比放大，未实测。
 - 配额：方法（消融）。产物 `outputs/ctrl_bench_v3_<TAG>_wording_s<SEED>/`，目录已存在就拒绝运行。
-- 签字后要写：`scripts/ctrl_bench/run_wording.py`、`analyze_wording.py`、测试、sbatch；用真实参数干跑后停下来等批准提交。
+- 代码 `scripts/ctrl_bench/{run_wording,analyze_wording}.py`，测试 `tests/test_ctrl_bench_wording.py`，作业 `slurm/run_ctrl_bench_wording.sbatch`。干跑：六格 1,746–1,926 次生成，共 11,034 次。
 - **局限**：只看一轮，不能说整段对话里换措辞的累计效果；只选了会停滞的对话，照抄率高于全体；三种措辞由我们写，不代表所有说法；这批评测题已多次用于分析，所以只作机制证据。
