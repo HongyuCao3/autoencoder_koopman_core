@@ -62,6 +62,9 @@ def statistics(T: dict, W: np.ndarray) -> dict[str, np.ndarray]:
     out["W-3"], out["W-4"] = h("other W0") - h("same reworded"), h("other W0") - h("same nocopy")
     out["passed: W-3 contrast"] = out["passed other W0"] - out["passed same reworded"]
     out["passed: W-4 contrast"] = out["passed other W0"] - out["passed same nocopy"]
+    for w in REWORDED:  # post hoc, asked after W-1 to W-4 were seen; not a reading
+        for m in ("in_range", "passed"):
+            out[f"post hoc {m}: other W0 - same {w}"] = out[f"{m} other W0"] - out[f"{m} same {w}"]
     out["stored copy rate"] = mean(T["stored_copied"])
     out["self-check"] = c("same W0") - out["stored copy rate"]
     return out

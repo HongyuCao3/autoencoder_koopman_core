@@ -1,6 +1,6 @@
 # TMLR claims draft (2026-12-28)
 
-> **Status**: ▶ draft for the user's review; theory and activation evidence added 2026-12-29; does not touch `paper/`. Chinese version for reading: [`tmlr_claims_draft_2026-12-28_zh.md`](tmlr_claims_draft_2026-12-28_zh.md). Claim-by-claim rulings it follows: [`tmlr_claims_revision_2026-12-26.md`](tmlr_claims_revision_2026-12-26.md) §四.
+> **Status**: ▶ draft for the user's review; theory, activation and wording evidence added 2026-12-29; does not touch `paper/`. Chinese version for reading: [`tmlr_claims_draft_2026-12-28_zh.md`](tmlr_claims_draft_2026-12-28_zh.md). Claim-by-claim rulings it follows: [`tmlr_claims_revision_2026-12-26.md`](tmlr_claims_revision_2026-12-26.md) §四.
 > Here **KOMPAS** means the v3 method (`switch_enum`). The ICLR controller (`kompas` in the tables) becomes its ablation "without the copy branch". This naming needs the user's approval.
 
 ## 1. The story in four sentences
@@ -35,10 +35,10 @@ Inside the model, the hidden state just before a reply predicts copying better t
 
 ## 4. Contributions
 
-1. **Repeating a request makes the model repeat its reply.** Requests in this test were drawn at random. An unchanged request brings back an identical reply with probability 0.795 ± 0.023 (Qwen3-4B) and 0.655 ± 0.011 (Qwen3-8B); a changed one, 0.193 ± 0.009 and 0.146 ± 0.009 (n = 3 seeds). Later correction turns are often spent on copies.
+1. **Asking for the same number again makes the model repeat its reply; asking for another number largely breaks the repetition.** Requests in this test were drawn at random. An unchanged number brings back an identical reply with probability 0.795 ± 0.023 (Qwen3-4B) and 0.655 ± 0.011 (Qwen3-8B); a changed one, 0.193 ± 0.009 and 0.146 ± 0.009 (n = 3 seeds). The number matters more than the wording. In conversations that had stalled, the same number in three new wordings was still copied 0.702 ± 0.018 and 0.618 ± 0.015 of the time, against 0.735 ± 0.044 and 0.541 ± 0.010 in the original wording. Another number in the original wording gave 0.257 ± 0.030 and 0.173 ± 0.034. Later correction turns are often spent on copies.
 2. **A model of the reply with two branches: copy or rewrite.** Copying is the identity on the reading. Rewriting is an affine Koopman model with the request as input. A logistic model gives the chance of each. With the copy branch removed, it reduces to a delay regression with an external input.
 3. **A black-box controller built on that model.** It picks the request with the highest predicted chance of landing in range. It beats restating the target on both models, +0.029 [+0.016, +0.042] and +0.027 [+0.013, +0.043], and beats model-free alternation, +0.015 [+0.003, +0.028] and +0.020 [+0.007, +0.036].
-4. **An account of the stall, checked in behaviour and inside the model.** The operator says that copying leaves the resting point where it is and slows the approach to it (§5a). It foresees the stall better than a linear model does. The copying tendency can also be read from the hidden state before the reply starts, and putting that reading into the operator improves its predictions.
+4. **An account of the stall, checked in behaviour and inside the model.** Earlier work already models conversations turn by turn with linear or Markov dynamics. We add a copy branch and make the request an input. The operator says that copying leaves the resting point where it is and slows the approach to it (§5a). It foresees the stall better than a linear model does. The copying tendency can also be read from the hidden state before the reply starts, and putting that reading into the operator improves its predictions.
 
 ## 5. What the experiments teach
 
@@ -71,6 +71,8 @@ Let $p$ be the chance of a copy, and let a rewrite follow $y' = ay + Bc + b + \v
 - **The main test is not fully independent.** We found the copying habit while analysing an earlier version on the same 651 prompts. The method was then developed on other prompts and frozen before the final run.
 - **The two branches are an approximation.** Copying is graded: when copying is more likely, rewrites also keep more of the old text and respond about 12% (4B) and 14% (8B) less to the request.
 - **We do not claim a separable internal switch.** The preset test asked for two things: the copying direction beats a random one, and the rewrite response $B$ stays within ±20%. On 4B the first failed. On 8B the second was inconclusive, −0.121 [−0.204, −0.039], and broken replies rose from 0.004 to 0.020. Reporting the 8B effect despite the failed test was decided after seeing the results.
+- **Simple prompts can come close on the smaller model.** One turn after a stall, changing the number brings more replies into range than rewording does on average, +0.082 [+0.051, +0.115] (4B) and +0.179 [+0.137, +0.223] (8B). Adding "Do not return the previous response unchanged" does not separate from it on 4B, +0.032 [−0.005, +0.072], and does worse on 8B, where changing the number leads by +0.103 [+0.064, +0.146]. One of the three wordings also does not separate on 4B, +0.010 [−0.019, +0.042]; we computed this comparison after seeing the results.
+- **Wording has an effect of its own, in either direction.** One wording lowered copying on 4B to 0.563 ± 0.032; another raised it on both models, to 0.807 ± 0.041 and 0.727 ± 0.019. We wrote the wordings ourselves, tested one turn only, and used only conversations that had stalled, on prompts we had analysed before.
 - **The stall check is post hoc.** It was run after the main results were known.
 - **A good fixed schedule can be enough.** On our constraint-retention and readability tasks, the earlier controller ties the best equal-budget schedule.
 - **Scope.** Attributes a program can count; two models of one family for control; 1,610 replies per model and seed to fit; requests limited to within 40% of the target.
@@ -94,6 +96,7 @@ Let $p$ be the chance of a copy, and let a rewrite follow $y' = ay + Bc + b + \v
 | Pass rates, §4.3, §5 first and third to fourth points, §6 first two points | [`ctrl_bench_v3_results.md`](../experiments/ctrl_bench_v3_results.md) formal test; `results/ctrl_bench_v3/confirm_qwen3_{4b,8b}.json` |
 | +0.133 [+0.109, +0.159] / +0.132 [+0.107, +0.156] over the first reply | same JSON, `switch_enum - first_reply` |
 | Copy probabilities (turns 3–5, `collie_Para` excluded, 560 / 550 repeated and 6,017 / 6,033 changed requests) | [`ctrl_bench_copying_diagnosis.md`](../experiments/ctrl_bench_copying_diagnosis.md); per-seed values recomputed 2026-12-28 from the same runs. Within subtask and previous-copy status the difference is 0.540 / 0.471 |
+| Number against wording (§4.1, §6) | [`wording_ablation_results.md`](../experiments/wording_ablation_results.md); 616 / 610 stalled conversations; `results/ctrl_bench_wording/qwen3_{4b,8b}{,_posthoc}.json` |
 | Sentence length | [`core_closed_loop_results.md`](../experiments/core_closed_loop_results.md); 42 prompts, Qwen3-4B. On the public benchmarks a corrected but fixed request did not beat restating ([`ctrl_bench_results.md`](../experiments/ctrl_bench_results.md) §七) |
 | History and per-prompt constants; equal-budget ties | [`tmlr_intercept_and_headroom_summary.md`](../experiments/tmlr_intercept_and_headroom_summary.md) §一; paper App. D |
 | Learned features | [`lifting_ceiling_results.md`](../experiments/lifting_ceiling_results.md) |

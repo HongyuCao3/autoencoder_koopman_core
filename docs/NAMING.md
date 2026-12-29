@@ -19,7 +19,7 @@ keyword lattice）都以这份表为准。
 | `ctrl_bench` v4 臂 | 同上 | `joint` / `decoupled` / `kompas2` | 协议 v4：一条回复同时满足两个数量约束。联合的照抄模式 Koopman / 两个一维模型各选各的 / 原控制器的二维版；`fixed_target`、`dither`、`tmpc5` 沿用旧名，改为两个目标。题目 `v4_pairs` 由我们构造。定义见 [`experiments/ctrl_bench_protocol_v4.md`](experiments/ctrl_bench_protocol_v4.md) | ⛔ 开发闸门不过，关闭（2026-12-28） |
 | `ctrl_bench` v5 臂 | 同上 | `channel` / `wide` / `narrow` / `ratio` / `longer` | 协议 v5：由拟合的 $B$ 决定命令“不同词数”还是“总词数”（`channel`，完整方法）。`wide` / `narrow` 只命令不同词数（宽 / v3 范围）；`ratio` 按缺口等比加长、`longer` 每轮多写 50%，都不用模型；`fixed_target` 沿用旧名。题目 `v5_unique` 由我们构造。定义见 [`experiments/ctrl_bench_protocol_v5.md`](experiments/ctrl_bench_protocol_v5.md) | ⛔ 开发闸门不过，关闭（2026-12-28） |
 | A1 / A2 / A3（激活机制） | 同上 | 照抄开关：读出 / 接回算子 / 干预 | 在回复开始前的隐状态里读出“会不会照抄”，接回照抄–重写算子，再沿该方向干预。只作机制证据，控制器仍是黑盒。规格见 [`experiments/koopman_theory_activation_plan.md`](experiments/koopman_theory_activation_plan.md) | A1 过、A2 支持；A3 不过（2026-12-29） |
-| W-1 至 W-4（措辞消融） | 同上 | 只换措辞，能否打破照抄 | 同数字 / 换数字 × 原措辞 W0 / 新措辞 W1–W3，另加“不要原样返回”（`nocopy`）。规格见 [`experiments/wording_ablation_plan.md`](experiments/wording_ablation_plan.md) | ▶ 作业 22605716（2026-12-29） |
+| W-1 至 W-4（措辞消融） | 同上 | 只换措辞，能否打破照抄 | 同数字 / 换数字 × 原措辞 W0 / 新措辞 W1–W3，另加“不要原样返回”（`nocopy`）。规格见 [`experiments/wording_ablation_plan.md`](experiments/wording_ablation_plan.md) | ✅ 2026-12-29 判定：W-1、W-2、W-3 成立，W-4 只在 8B 成立；见 [结果](experiments/wording_ablation_results.md) |
 | `persona_drift` | 人格漂移 | persona drift | 最初的任务线，screening 三问全挂后放弃 | **已放弃，仅作历史术语** |
 
 ## 四条消歧说明
