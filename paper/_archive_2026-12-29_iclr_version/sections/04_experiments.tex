@@ -1,0 +1,21 @@
+% Phase 3 (CP3a-CP3d). Each subsection is a separate file so checkpoints stay independent.
+% Order set by D17 (2026-09-19): modeling before control, matching the claim ledger and the
+% narrative arc. The headline number therefore lands in 03c, not 03b.
+\section{Experiments}
+\label{sec:exp}
+% RQ lead added 2026-09-20. Two top-level questions, one per experiment line, each with named
+% sub-questions so that the subsection conclusions can answer them by label. Mapping to the
+% Introduction: contribution 1 <-> RQ1a, contribution 2 <-> RQ1b, contribution 3 <-> RQ2.
+% Sub-question glosses trimmed 2026-09-21 (experiments_trim_analysis): each subsection's Question restates them.
+The experiments answer two questions, one per experiment line.
+\textbf{RQ1 (modeling).} Does the learned operator predict a multi-turn attribute from observable readings alone?
+Its parts are (1a) history versus the current reading and (1b) the linear case versus a learned lifting or an LSTM (\S\ref{sec:exp_prediction}), and (1c) what the memory state carries (\S\ref{sec:exp_memory}).
+\textbf{RQ2 (control).} Does predictive control built on that operator raise constraint satisfaction on a frozen model?
+Its parts are (2a) against no control and (2b) against two white-box latent controllers, both in \S\ref{sec:exp_control}.
+\S\ref{sec:exp_mechanism} displays the mechanisms behind RQ1 on the raw readings, and \S\ref{sec:exp_analysis} states when a gain on RQ1 can become a gain on RQ2.
+\input{sections/04a_setup.tex}
+\input{sections/04b_prediction.tex}
+\input{sections/04b_ablation.tex}
+\input{sections/04b_mechanism.tex}
+\input{sections/04c_control.tex}
+\input{sections/04d_analysis.tex}

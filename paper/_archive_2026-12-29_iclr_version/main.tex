@@ -1,0 +1,68 @@
+% ICLR 2027 main file. Rebuilt 2026-09-18 for the positive-result draft.
+% Layout and phase plan: WRITING_PLAN_2026-09-18.md. Argument lattice: contract.yaml.
+% The negative-result draft this replaces is archived verbatim under
+% _archive_2026-09-18_negative_paper/ (user decision D1).
+\documentclass{article}
+\usepackage{iclr2027_conference,times}
+\input{math_commands.tex}
+
+% amsmath/amssymb dropped on purpose: math_commands.tex (dlbook_notation) already loads
+% amsmath/amsfonts and separately declares \triangleq; loading amssymb after it redefines the
+% same symbol and is a hard LaTeX error, not a style choice.
+\usepackage{graphicx}
+\usepackage{caption} % added to support side-by-side Figure 2 / Figure 3 (each keeps its own numbered caption via \captionof)
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{hyperref}
+\usepackage{url}
+% Rule 18's Q&A bookend underlines the answer; normalem keeps \emph italic rather than underlined.
+\usepackage[normalem]{ulem}
+
+% D34 (2026-09-19): Algorithm 1 in Method 3.3 and Proposition 1 in Method 3.4.
+% iclr2027_conference.sty declares no theorem environment, so amsthm supplies one here.
+% This TeX installation ships no algorithm.sty or algorithmic.sty, so the float is declared
+% here with float.sty and Algorithm 1's body is a numbered list. Nothing downstream depends on
+% the algorithmicx macros.
+\usepackage{float}
+\newfloat{algorithm}{tb}{loa}
+\floatname{algorithm}{Algorithm}
+\usepackage{amsthm}
+\newtheorem{proposition}{Proposition}
+
+% Authors must not appear in the submitted version (ICLR double-blind); keep hidden as long as
+% \iclrfinalcopy stays commented out.
+%\iclrfinalcopy
+
+% Title set by decision D10 (2026-09-18). It names the method and no result. CP4 may revise it,
+% but only to narrow, never to add a claim.
+\title{KOMPAS: Koopman Dynamics Modeling and Black-Box Predictive Control of Multi-Turn LLM Reply Attributes}
+
+\author{%
+  TODO: author list
+}
+
+\begin{document}
+
+\maketitle
+
+\input{sections/abstract.tex}
+\input{sections/01_introduction.tex}
+\input{sections/02_problem.tex}
+\input{sections/03_method.tex}
+\input{sections/04_experiments.tex}
+\input{sections/05_related_work.tex}   % order fixed 2026-09-23: Related Work before Conclusion (skill Rule 15)
+\input{sections/06_conclusion.tex}
+
+\bibliographystyle{iclr2027_conference}
+\bibliography{main}
+
+\appendix
+\input{sections/appendix/A1_estimator.tex}
+\input{sections/appendix/A2_small_columns.tex}
+\input{sections/appendix/A3_window.tex}
+\input{sections/appendix/A4_equal_cost.tex}
+% A5_onestep removed 2026-09-23 (D42): no Table-1-caliber one-step evidence; file archived in _archive_2026-09-22_plans/
+\input{sections/appendix/A6_selection_bound.tex}
+\input{sections/appendix/A7_command_channel.tex}
+
+\end{document}
