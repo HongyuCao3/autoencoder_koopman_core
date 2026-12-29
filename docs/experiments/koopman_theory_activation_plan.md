@@ -1,6 +1,6 @@
 # Koopman 理论验证与激活机制：规格草案
 
-> **状态**：✍️ 2026-12-28 用户同意：重开谱问题（只限照抄）、A3 的 ±20%、先只做 A1。**A1 过、A2 支持，见 [结果](koopman_activation_results.md)**；A3 待用户定细节。§三的零 GPU 检验已跑，探索性。主计划 [`tmlr_resubmission_2026-12-26_master_plan.md`](tmlr_resubmission_2026-12-26_master_plan.md)；主张 [`../article/tmlr_claims_draft_2026-12-28.md`](../article/tmlr_claims_draft_2026-12-28.md)。
+> **状态**：✍️ 2026-12-28 用户同意：重开谱问题（只限照抄）、A3 的 ±20%、先只做 A1。**A1 过、A2 支持，见 [结果](koopman_activation_results.md)**；**A3 不过**（2026-12-29，见结果 §五），本规格的实验已做完。§三的零 GPU 检验已跑，探索性。主计划 [`tmlr_resubmission_2026-12-26_master_plan.md`](tmlr_resubmission_2026-12-26_master_plan.md)；主张 [`../article/tmlr_claims_draft_2026-12-28.md`](../article/tmlr_claims_draft_2026-12-28.md)。
 > 目的：论文不靠通过率取胜，靠“理论预言 → 行为验证 → 模型内部找到同一机制”三处互相支撑。
 > **与旧规则的关系**：[`spectral_saturation_probe.md`](spectral_saturation_probe.md) 判过“不再设计第二个谱闸门”，那问的是历史深度。这里问的是照抄如何改变谱，属另一问题，用户 2026-12-28 同意重开，只限照抄。
 

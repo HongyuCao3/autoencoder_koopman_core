@@ -1,6 +1,6 @@
 # TMLR claims draft (2026-12-28)
 
-> **Status**: ▶ draft for the user's review; does not touch `paper/`. Chinese version for reading: [`tmlr_claims_draft_2026-12-28_zh.md`](tmlr_claims_draft_2026-12-28_zh.md). Claim-by-claim rulings it follows: [`tmlr_claims_revision_2026-12-26.md`](tmlr_claims_revision_2026-12-26.md) §四.
+> **Status**: ▶ draft for the user's review; theory and activation evidence added 2026-12-29; does not touch `paper/`. Chinese version for reading: [`tmlr_claims_draft_2026-12-28_zh.md`](tmlr_claims_draft_2026-12-28_zh.md). Claim-by-claim rulings it follows: [`tmlr_claims_revision_2026-12-26.md`](tmlr_claims_revision_2026-12-26.md) §四.
 > Here **KOMPAS** means the v3 method (`switch_enum`). The ICLR controller (`kompas` in the tables) becomes its ablation "without the copy branch". This naming needs the user's approval.
 
 ## 1. The story in four sentences
@@ -31,12 +31,14 @@ KOMPAS then sends the request most likely to bring the reply into the allowed ra
 On 651 prompts from three public benchmarks, it raises the pass rate by 13 points over the first reply.
 It beats restating the target by 2.9 and 2.7 points, under the same stopping rule and the same limit of five replies.
 It also beats alternating between nearby requests without a model, by 1.5 and 2.0 points.
+Inside the model, the hidden state just before a reply predicts copying better than the features the controller uses.
 
 ## 4. Contributions
 
 1. **Repeating a request makes the model repeat its reply.** Requests in this test were drawn at random. An unchanged request brings back an identical reply with probability 0.795 ± 0.023 (Qwen3-4B) and 0.655 ± 0.011 (Qwen3-8B); a changed one, 0.193 ± 0.009 and 0.146 ± 0.009 (n = 3 seeds). Later correction turns are often spent on copies.
 2. **A model of the reply with two branches: copy or rewrite.** Copying is the identity on the reading. Rewriting is an affine Koopman model with the request as input. A logistic model gives the chance of each. With the copy branch removed, it reduces to a delay regression with an external input.
 3. **A black-box controller built on that model.** It picks the request with the highest predicted chance of landing in range. It beats restating the target on both models, +0.029 [+0.016, +0.042] and +0.027 [+0.013, +0.043], and beats model-free alternation, +0.015 [+0.003, +0.028] and +0.020 [+0.007, +0.036].
+4. **An account of the stall, checked in behaviour and inside the model.** The operator says that copying leaves the resting point where it is and slows the approach to it (§5a). It foresees the stall better than a linear model does. The copying tendency can also be read from the hidden state before the reply starts, and putting that reading into the operator improves its predictions.
 
 ## 5. What the experiments teach
 
@@ -47,12 +49,29 @@ Each paragraph is a candidate lead sentence for the experiments section.
 - **The copy branch does what it was built for, but does not raise the pass rate by itself.** Verbatim copies in later turns fall from 0.579 ± 0.026 to 0.293 ± 0.018 (4B) and from 0.497 ± 0.019 to 0.282 ± 0.028 (8B) against the version without it. The count lands in range more often, +0.020 [+0.010, +0.030] and +0.039 [+0.027, +0.051] (secondary metric). The pass rate does not separate: +0.003 [−0.005, +0.012] and +0.007 [−0.004, +0.017].
 - **We measured no gain from planning further ahead.** Looking one reply ahead does as well within error: +0.000 [−0.008, +0.008] and +0.004 [−0.005, +0.014].
 - **Past readings tell us more about the prompt than about momentum.** Adding history improves prediction on 4 of 7 attributes. Once each prompt has its own constant, the improvement stays clear of zero on 2 of 7. This fits the previous point, though we did not test the link.
+- **The model's hidden state carries part of the copying tendency before the first word.** Adding it to the controller's features lowers the log loss for copying by 0.075 [0.061, 0.091] (4B) and 0.059 [0.047, 0.071] (8B). AUC rises from 0.869 to 0.916 and from 0.878 to 0.922.
+- **Putting that reading into the operator makes it more accurate.** With the rewrite branch unchanged, the log loss for landing in range falls from 0.228 ± 0.011 to 0.212 ± 0.013 (4B) and from 0.244 ± 0.036 to 0.230 ± 0.030 (8B), n = 3 seeds. The controller itself stays black-box.
+- **Pushing the hidden state along the copying direction changes copying on 8B; we did not detect this on 4B.** Against a random direction of the same length, the effect on the copy rate is +0.241 [+0.193, +0.287] (8B) and +0.022 [−0.001, +0.046] (4B). The 8B push was stronger and applied to every generated token. Our preset test for a separable switch failed on both models (§6).
+
+## 5a. The theory behind the stall
+
+Let $p$ be the chance of a copy, and let a rewrite follow $y' = ay + Bc + b + \varepsilon$. These are statements about the fitted model, not about the LLM. The proofs are short and still to be written up and checked.
+
+- **Copying slows every mode and moves no resting point.** With the request fixed, $p$ constant and $|a|<1$, the eigenvalues on polynomials are $p + (1-p)a^n$, and the stationary mean does not depend on $p$.
+- **A linear model with the same mean misses the stall.** Its eigenvalues are $(p+(1-p)a)^n$, which are smaller for $n \ge 2$ when $0 \le a < 1$ and $0<p<1$. It can match the average reading but not the chance of landing in range.
+- **A good request must avoid a copy and land well.** From a reply that is out of range, the chance of success is $(1-p)q$, where $q$ is the chance that a rewrite lands in range. Choosing by estimates loses at most $2\max_c(|\hat p-p|+|\hat q-q|)$.
+- **One step ahead is enough when every state has a similar best chance.** If the best one-step chance differs by at most $\eta$ across states, planning $H$ steps gains at most $H\eta$. We have not yet computed $\eta$ on the fitted models.
+
+**Check, from the first reading only (post hoc).** By turn 5, restating the target brings 0.370 ± 0.032 (4B) and 0.504 ± 0.026 (8B) of the missed prompts into range. The operator predicts 0.310 ± 0.008 and 0.417 ± 0.023; a linear model predicts 0.535 ± 0.011 and 0.601 ± 0.020. The operator is too pessimistic, and on 8B its error is nearly as large as the linear model's. The clearer difference is the stall itself: new successes at turn 5 are 0.004 / 0.040, against 0.017 / 0.042 from the operator and 0.112 / 0.136 from the linear model.
 
 ## 6. Limits stated in the main text
 
 - **More sampling wins on pass rate.** TMPC, with 24 generations and the official checker choosing among them, is ahead by 0.058 and 0.062. With five generations it does not separate from KOMPAS, which uses 2.26 and 2.18 replies on average.
 - **On fresh prompts the advantage did not show.** On 223 new COLLIE exact-count prompts, the in-range rate against restating is −0.009 [−0.042, +0.021] and −0.024 [−0.063, +0.015]. The pass rate there is at most 0.007 for every arm, since those prompts also fix word positions that the controller does not read.
 - **The main test is not fully independent.** We found the copying habit while analysing an earlier version on the same 651 prompts. The method was then developed on other prompts and frozen before the final run.
+- **The two branches are an approximation.** Copying is graded: when copying is more likely, rewrites also keep more of the old text and respond about 12% (4B) and 14% (8B) less to the request.
+- **We do not claim a separable internal switch.** The preset test asked for two things: the copying direction beats a random one, and the rewrite response $B$ stays within ±20%. On 4B the first failed. On 8B the second was inconclusive, −0.121 [−0.204, −0.039], and broken replies rose from 0.004 to 0.020. Reporting the 8B effect despite the failed test was decided after seeing the results.
+- **The stall check is post hoc.** It was run after the main results were known.
 - **A good fixed schedule can be enough.** On our constraint-retention and readability tasks, the earlier controller ties the best equal-budget schedule.
 - **Scope.** Attributes a program can count; two models of one family for control; 1,610 replies per model and seed to fit; requests limited to within 40% of the target.
 - **Two later extensions did not pass their development tests** (steering two counts jointly; letting the model choose which count to request). We report that they were tried and stopped.
@@ -65,7 +84,7 @@ Each paragraph is a candidate lead sentence for the experiments section.
 | Existing remedies act a turn late or overshoot | Removed: no evidence. Replaced by the copying result |
 | Key insight: score the predicted trajectory while the attribute is still moving | Removed: no gain from looking ahead. Replaced by "the request and the target are two different numbers" |
 | +14.5 / +14.8 over no control; +5.3 / +5.7 over a latent controller | Removed with the old Table 2. Replaced by the numbers above |
-| A model that predicts well also selects well (selection bound) | **Does not cover the new method**: the bound is for a squared cost with one request held fixed, while KOMPAS now maximises the chance of landing in range. Keep it for the ablation only, or prove a new one |
+| A model that predicts well also selects well (selection bound) | **Does not cover the new method**: the bound is for a squared cost with one request held fixed, while KOMPAS now maximises the chance of landing in range. Keep it for the ablation only. The bound in §5a replaces it for KOMPAS, once its proof is checked |
 | Linear ranks first on 4 of 7; learned features win on none | Narrowed: a learned feature map gave no consistent gain; it did help on the largest dataset |
 
 ## 8. Evidence
@@ -78,3 +97,5 @@ Each paragraph is a candidate lead sentence for the experiments section.
 | Sentence length | [`core_closed_loop_results.md`](../experiments/core_closed_loop_results.md); 42 prompts, Qwen3-4B. On the public benchmarks a corrected but fixed request did not beat restating ([`ctrl_bench_results.md`](../experiments/ctrl_bench_results.md) §七) |
 | History and per-prompt constants; equal-budget ties | [`tmlr_intercept_and_headroom_summary.md`](../experiments/tmlr_intercept_and_headroom_summary.md) §一; paper App. D |
 | Learned features | [`lifting_ceiling_results.md`](../experiments/lifting_ceiling_results.md) |
+| Theory and the stall check | [`koopman_theory_activation_plan.md`](../experiments/koopman_theory_activation_plan.md) §二, §三; `results/koopman_theory/open_loop_qwen3_{4b,8b}.json` |
+| Activation reading, operator with that reading, graded copying, intervention | [`koopman_activation_results.md`](../experiments/koopman_activation_results.md) §一, §二, §三, §五; `results/koopman_theory/{a1,a2,soft_copy,a3}_qwen3_{4b,8b}.json` |
