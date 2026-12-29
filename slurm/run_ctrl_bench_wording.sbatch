@@ -8,7 +8,7 @@
 #SBATCH --output /home/hcao2/autoencoder_koopman_core/slurm/logs/ctrl-wording-%A-%a.out
 
 # WORDING ABLATION: docs/experiments/wording_ablation_plan.md (readings signed by the user 2026-12-29, before any run).
-# NOT YET APPROVED FOR SUBMISSION. Submit from a clean commit.
+# Submission approved by the user 2026-12-29. Submit from a clean commit.
 # Tasks 0-2: Qwen3-4B seeds 0-2; 3-5: Qwen3-8B seeds 0-2.
 #
 # SCALE per task: 194-214 stored conversations x 9 messages = 1,746-1,926 generations of one reply, cap 2048.
