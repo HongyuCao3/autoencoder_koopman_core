@@ -92,4 +92,20 @@ E0–E7 各自有结果文档或判词；claims 文档里每一条都标了“�
 | 方法改进（v3） | 诊断 ✅；开发阶段 ✅ 闸门过；**正式测试 ✅：胜过重述目标与来回换命令；没有胜过原控制器，多步无用** | 诊断：重复命令会引发逐字照抄，原控制器没有表示（[诊断](ctrl_bench_copying_diagnosis.md)）。新方法：随机 Koopman 算子（照抄 = 恒等，重写 = 原仿射模型）+ 命令全枚举。拟合题上 `switch_enum` 减 `fixed_target` +0.033 [+0.014, +0.052]，减 `dither` +0.022 [+0.002, +0.043]，减 `kompas` +0.012 [−0.000, +0.025]，与只看一步的 `switch_h1` 分不开（[结果](ctrl_bench_v3_results.md)，不作论文结果）。正式测试 22581202：两模型 × 3 seed，651 道评测题 + 497 道 COLLIE 新题，方法冻结，读法见 [协议 v3](ctrl_bench_protocol_v3.md) §六 |
 | 方法改进（v4） | ⛔ 开发闸门不过，已关闭 | 同时控制两个数量：`joint` 胜过重述目标，但没有测出比各控各的更好，见 [结果](ctrl_bench_v4_results.md) |
 | 方法改进（v5） | ⛔ 开发闸门不过，已关闭 | 由 $B$ 选命令哪个量：远胜重述目标，但与只放宽命令范围、与每次多要 50% 都分不开，见 [结果](ctrl_bench_v5_results.md) |
-| 下一步 | 停止改控制器，用 v3 写作 | [主张稿](../article/tmlr_claims_draft_2026-12-28.md)与[中文译稿](../article/tmlr_claims_draft_2026-12-28_zh.md)已写，用户 2026-12-28 认可故事，要求加深 Koopman 理论与激活证据；[规格](koopman_theory_activation_plan.md)的实验已做完：A1 过、A2 支持、**A3 不过**（[结果](koopman_activation_results.md)），已并入主张稿；[措辞消融](wording_ablation_results.md)过（主要是换数字打破照抄），第一、第四条贡献已改；待用户审阅 |
+| 下一步 | 停止改控制器，用 v3 写作 | [主张稿](../article/tmlr_claims_draft_2026-12-28.md)与[中文译稿](../article/tmlr_claims_draft_2026-12-28_zh.md)已写，用户 2026-12-28 认可故事，要求加深 Koopman 理论与激活证据；[规格](koopman_theory_activation_plan.md)的实验已做完：A1 过、A2 支持、**A3 不过**（[结果](koopman_activation_results.md)），已并入主张稿；[措辞消融](wording_ablation_results.md)过（主要是换数字打破照抄），第一、第四条贡献已改。不再做实验（用户裁决） |
+| 论文初稿 | ✅ 2026-12-29 写完，**待用户审阅** | `paper/`（TMLR 模板，15 页），旧 ICLR 版备份在 `paper/_archive_2026-12-29_iclr_version/`。论文里的 KOMPAS 指 v3 `switch_enum`（用户同意）。独立审查 0 个阻断问题，记录在 `paper/audit/`。[中文译稿](../article/译稿/)每章一个文件 |
+
+### 待办（2026-12-29 记，用户之后处理）
+
+1. 审阅译稿。改英文时同步对应译稿和文件头日期。
+2. 把 `paper/bib_candidates_2026-12-29.bib` 的 11 条合入 `main.bib`；之后 agent 把红色的 `\citetodo` 换成正式引用。
+3. 定作者名单；请第二个人核对附录 A 的证明。
+4. 引言和结论里“胜过来回换”是否写明只指通过率（数量达标率分不开，目前只在 §4.3 说明）。
+5. 是否在 §4.3 写明 4B 的收益集中（agent 建议写）。依据是论文表 3 的逐子任务通过率，事后计算，只有点估计，没有区间：
+
+| KOMPAS 减对照，通过率 | 全部 11 个子任务 | 去掉 IFBench 不同词数 |
+|---|---|---|
+| 4B，减重述目标 | +0.0288 | +0.0154 |
+| 4B，减来回换 | +0.0154 | +0.0032 |
+| 8B，减重述目标 | +0.0268 | +0.0218 |
+| 8B，减来回换 | +0.020 | +0.0197 |

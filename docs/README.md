@@ -41,6 +41,9 @@
 > 命令通道 / 第二模型族 / 截距分解 / 反馈余量（[`experiments/tmlr_identifiability_robustness_plan.md`](experiments/tmlr_identifiability_robustness_plan.md)）、
 > 主张修改规则（[`article/tmlr_claims_revision_2026-12-26.md`](article/tmlr_claims_revision_2026-12-26.md)）。10-25 主计划已写收尾横幅。
 
+> **2026-12-29 更新**：实验全部结束，TMLR 论文初稿和中文译稿已写完，等用户审阅。进度与待办见
+> [主计划](experiments/tmlr_resubmission_2026-12-26_master_plan.md) §八。
+
 > **四条闭环列（`defense` / `constraint` / `gsm8k_sharded` / `tsar_cefr`）并排怎么读**——
 > 见 [`article/CLOSED_LOOP_SYNTHESIS.md`](article/CLOSED_LOOP_SYNTHESIS.md)。单列读会得出
 > 「baseline 太强」这个错误诊断。
