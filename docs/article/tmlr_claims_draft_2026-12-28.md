@@ -55,12 +55,12 @@ Each paragraph is a candidate lead sentence for the experiments section.
 
 ## 5a. The theory behind the stall
 
-Let $p$ be the chance of a copy, and let a rewrite follow $y' = ay + Bc + b + \varepsilon$. These are statements about the fitted model, not about the LLM. The proofs are short and still to be written up and checked.
+Let $p$ be the chance of a copy, and let a rewrite follow $y' = ay + Bc + b + \varepsilon$. These are statements about the fitted model, not about the LLM. Proofs are in [`tmlr_theory_appendix_2026-12-29.md`](tmlr_theory_appendix_2026-12-29.md), checked numerically.
 
-- **Copying slows every mode and moves no resting point.** With the request fixed, $p$ constant and $|a|<1$, the eigenvalues on polynomials are $p + (1-p)a^n$, and the stationary mean does not depend on $p$.
-- **A linear model with the same mean misses the stall.** Its eigenvalues are $(p+(1-p)a)^n$, which are smaller for $n \ge 2$ when $0 \le a < 1$ and $0<p<1$. It can match the average reading but not the chance of landing in range.
-- **A good request must avoid a copy and land well.** From a reply that is out of range, the chance of success is $(1-p)q$, where $q$ is the chance that a rewrite lands in range. Choosing by estimates loses at most $2\max_c(|\hat p-p|+|\hat q-q|)$.
-- **One step ahead is enough when every state has a similar best chance.** If the best one-step chance differs by at most $\eta$ across states, planning $H$ steps gains at most $H\eta$. We have not yet computed $\eta$ on the fitted models.
+- **Copying slows the approach and moves no resting point.** With the request fixed, $p$ constant and $|a|<1$, the eigenvalues on polynomials are $p + (1-p)a^n$, and the stationary mean does not depend on $p$. Every mode slows down when $a\ge0$; a negative mode can speed up. The mean and the slowdown of the largest positive root carry over to the two-reading model we fit.
+- **A linear model with the same mean misses the stall.** Its eigenvalues are $(p+(1-p)a)^n$, which are smaller for $n \ge 2$ when $0 \le a < 1$ and $0<p<1$. It can match the average next reading but never the full distribution, because a copy leaves a spike at the old reading.
+- **A good request must avoid a copy and land well.** From a reply that is out of range, the chance of success is $(1-p)q$, where $q$ is the chance that a rewrite lands in range. Choosing by estimates loses, in one step, at most $2\max_c(|\hat p-p|+|\hat q-q|)$.
+- **Inside the fitted model, planning has almost nothing to gain.** Dynamic programming gives the best possible policy only +0.008 ± 0.003 (4B) and +0.004 ± 0.001 (8B) in-range rate over looking one step ahead (n = 3 seeds). This matches the measured tie in §5. We do not have a simple reason for it: our general bound, based on how similar the states are, allows 0.10 to 0.12. The model is also optimistic about control: it expects one-step control to beat restating by 0.12, and we measured 0.03.
 
 **Check, from the first reading only (post hoc).** By turn 5, restating the target brings 0.370 ± 0.032 (4B) and 0.504 ± 0.026 (8B) of the missed prompts into range. The operator predicts 0.310 ± 0.008 and 0.417 ± 0.023; a linear model predicts 0.535 ± 0.011 and 0.601 ± 0.020. The operator is too pessimistic, and on 8B its error is nearly as large as the linear model's. The clearer difference is the stall itself: new successes at turn 5 are 0.004 / 0.040, against 0.017 / 0.042 from the operator and 0.112 / 0.136 from the linear model.
 
@@ -84,7 +84,7 @@ Let $p$ be the chance of a copy, and let a rewrite follow $y' = ay + Bc + b + \v
 | Existing remedies act a turn late or overshoot | Removed: no evidence. Replaced by the copying result |
 | Key insight: score the predicted trajectory while the attribute is still moving | Removed: no gain from looking ahead. Replaced by "the request and the target are two different numbers" |
 | +14.5 / +14.8 over no control; +5.3 / +5.7 over a latent controller | Removed with the old Table 2. Replaced by the numbers above |
-| A model that predicts well also selects well (selection bound) | **Does not cover the new method**: the bound is for a squared cost with one request held fixed, while KOMPAS now maximises the chance of landing in range. Keep it for the ablation only. The bound in §5a replaces it for KOMPAS, once its proof is checked |
+| A model that predicts well also selects well (selection bound) | **Does not cover the new method**: the bound is for a squared cost with one request held fixed, while KOMPAS now maximises the chance of landing in range. Keep it for the ablation only. The one-step bound in §5a replaces it for KOMPAS |
 | Linear ranks first on 4 of 7; learned features win on none | Narrowed: a learned feature map gave no consistent gain; it did help on the largest dataset |
 
 ## 8. Evidence
@@ -99,3 +99,4 @@ Let $p$ be the chance of a copy, and let a rewrite follow $y' = ay + Bc + b + \v
 | Learned features | [`lifting_ceiling_results.md`](../experiments/lifting_ceiling_results.md) |
 | Theory and the stall check | [`koopman_theory_activation_plan.md`](../experiments/koopman_theory_activation_plan.md) §二, §三; `results/koopman_theory/open_loop_qwen3_{4b,8b}.json` |
 | Activation reading, operator with that reading, graded copying, intervention | [`koopman_activation_results.md`](../experiments/koopman_activation_results.md) §一, §二, §三, §五; `results/koopman_theory/{a1,a2,soft_copy,a3}_qwen3_{4b,8b}.json` |
+| Proofs; planning gain inside the fitted model | [`tmlr_theory_appendix_2026-12-29.md`](tmlr_theory_appendix_2026-12-29.md); `results/koopman_theory/planning_gain_qwen3_{4b,8b}.json` |
