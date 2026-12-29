@@ -1,6 +1,6 @@
 # 激活机制结果：A1 读出、A2 接回算子
 
-> **状态**：A1 ✅ 过（2026-12-28）；A2 ✅ 支持；**“重写时 $B$ 不变”只近似成立**（§三）。A3 未写。规格 [`koopman_theory_activation_plan.md`](koopman_theory_activation_plan.md)。
+> **状态**：A1 ✅ 过（2026-12-28）；A2 ✅ 支持；**“重写时 $B$ 不变”只近似成立**（§三）。A3 ⏳ 评测在跑，**还没有结果**（§五）。规格 [`koopman_theory_activation_plan.md`](koopman_theory_activation_plan.md)。
 > 作业 22594814（取激活，6 个任务 COMPLETED，6–9 min）、22594815（分析，2 个任务 COMPLETED，7–9 min）；都记 `547bba0`、`git_dirty=false`。自检：真实回复的第一个 token 100% 在前 20 名内。
 
 读出器在拟合题（3,264 次纠正）上训练和选层，在 532 道评测题（6,612 次纠正，3 seed）上评测；不含 `collie_Para`。方括号为按题 bootstrap 95% 区间。对数损失越低越好。
@@ -62,3 +62,31 @@ mean ± std，n = 3 seed。
 - T1 的公式在 $a$、$B$ 随状态变时不再精确，只能作近似解释。
 
 产物 `results/koopman_theory/{a1,a2,soft_copy}_qwen3_{4b,8b}.json`；代码 `scripts/ctrl_bench/{extract_activations,analyze_activations,plug_in_activations,check_soft_copy}.py`。激活在 `/scratch/hcao2/ctrl_bench_activations/`，会被定期清理。
+
+## 五、A3 干预：进展（2026-12-28 晚，评测未完成，不下判断）
+
+判据在看到任何干预结果之前写进[规格](koopman_theory_activation_plan.md) §八（commit `f5ddaea`）。
+
+| 作业 | 内容 | 记录时的状态 |
+|---|---|---|
+| 22596633_0 | 4B 选择 | COMPLETED，15 min |
+| 22596633_1 | 8B 选择 | **FAILED**，24 min：最长的几十条对话使 40 GB 显卡显存不足；无产物。依赖它的评测 22596634 自动取消 |
+| 22597028 | 4B 评测，3 seed | 运行中，已生成约 82%–97% |
+| 22597029 | 8B 选择（重提） | 运行中，约 45% |
+| 22597030 | 8B 评测，3 seed | 等 22597029 成功 |
+
+重提只把每批 token 上限由 12 万减到 6 万，抽样方式与判据不变。4B 的选择用旧上限跑完，没有重跑。
+
+**4B 的选择（40 道拟合题 × 3 种要求，只用来选强度，不是论文数字）**：只改提示最后一个 token。
+
+| 强度 | 照抄率：推向照抄 | 照抄率：推离照抄 | 差 |
+|---|---|---|---|
+| 1 | 0.442 | 0.425 | 0.017 |
+| 2 | 0.458 | 0.383 | 0.075 |
+| **4（冻结）** | 0.492 | 0.367 | 0.125 |
+| 8 | 0.492 | 0.367 | 0.125 |
+
+- 没有写坏的回复。差刚过事先定的 0.10，所以没有试“从该处起每个 token 都改”。强度 4 与 8 并列，按规则取小的。
+- 作用不大，且这一步没有随机方向作对照，**不能说是照抄方向特有的作用**；要看评测。
+
+**下一步**：核对 `sacct` → 每个模型跑 `analyze_steering.py --tag <TAG> --out results/koopman_theory/a3_<TAG>.json` → 结果填回本节，与用户一起判断过不过 → 再把理论与激活证据写进主张稿。
