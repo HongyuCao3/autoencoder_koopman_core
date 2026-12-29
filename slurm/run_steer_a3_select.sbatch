@@ -12,8 +12,8 @@
 # Task 0: Qwen3-4B; 1: Qwen3-8B.
 #
 # SCALE per task: 40 prompts x 3 requests x 9 settings = 1,080 generations; 960 more only if pushing the last prompt
-#   token moves the copy rate by less than 0.10. max_new_tokens 2048, HF generation with batches of about 30.
-# RUNTIME 1-3 h per task on an A100, a guess: not measured. The log prints the time after every batch.
+#   token moves the copy rate by less than 0.10. max_new_tokens 2048, HF generation with batches of 8 to 28.
+# RUNTIME 1-3 h per task on an A100; measured with double batches: selection 15 min (4B), over 24 min (8B). The log prints the time after every batch.
 # QUOTA: method (mechanism evidence).
 # ARTIFACTS persona_drift_control/outputs/ctrl_bench_<TAG>_steer_select_s0/; an existing directory is refused.
 # Reads the activations of job 22594814 on scratch. NO pip install.
@@ -24,6 +24,7 @@ module load anaconda3
 source activate /scratch/hcao2/envs/sequor_vllm
 export HF_HOME=/scratch/hcao2/hf_cache HF_HUB_OFFLINE=1 NLTK_DATA=/home/hcao2/external/nltk_data
 export PYTHONNOUSERSITE=1 PYTHONPATH=/home/hcao2/external/Collie
+export PYTORCH_ALLOC_CONF=expandable_segments:True PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 cd /home/hcao2/autoencoder_koopman_core
 nvidia-smi -L || true
 time python scripts/ctrl_bench/steer_activations.py --stage select --agent-model "$MODEL" --tag "$TAG" --n-prompts 40

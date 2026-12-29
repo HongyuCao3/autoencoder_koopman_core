@@ -13,7 +13,7 @@
 # Tasks 0-2: Qwen3-4B seeds 0-2; 3-5: Qwen3-8B seeds 0-2.
 #
 # SCALE per task: 100 prompts x 3 requests x 5 conditions = 1,500 generations, max_new_tokens 2048.
-# RUNTIME 1.5-3 h per task on an A100, a guess: not measured.
+# RUNTIME 1.5-3 h per task on an A100; measured with double batches: selection 15 min (4B), over 24 min (8B).
 # QUOTA: method (mechanism evidence).
 # ARTIFACTS persona_drift_control/outputs/ctrl_bench_<TAG>_steer_s<SEED>/; an existing directory is refused.
 # Then, on a CPU: scripts/ctrl_bench/analyze_steering.py --tag <TAG> --out results/koopman_theory/a3_<TAG>.json
@@ -26,6 +26,7 @@ module load anaconda3
 source activate /scratch/hcao2/envs/sequor_vllm
 export HF_HOME=/scratch/hcao2/hf_cache HF_HUB_OFFLINE=1 NLTK_DATA=/home/hcao2/external/nltk_data
 export PYTHONNOUSERSITE=1 PYTHONPATH=/home/hcao2/external/Collie
+export PYTORCH_ALLOC_CONF=expandable_segments:True PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 cd /home/hcao2/autoencoder_koopman_core
 nvidia-smi -L || true
 time python scripts/ctrl_bench/steer_activations.py --stage eval --agent-model "$MODEL" --tag "$TAG" --seed "$SEED" --n-prompts 100

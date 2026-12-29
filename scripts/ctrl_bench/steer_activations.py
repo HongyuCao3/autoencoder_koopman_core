@@ -26,7 +26,7 @@ from extract_activations import transitions
 REQUESTS = ("repeat", "lower", "higher")
 CONDITIONS = {"none": (None, 0), "copy+": ("copy", 1), "copy-": ("copy", -1), "random+": ("random", 1), "random-": ("random", -1)}
 STRENGTHS, POSITIONS = (1.0, 2.0, 4.0, 8.0), ("last", "all")
-MAX_PREV_TOKENS, TOKEN_BUDGET, SHIFT = 1024, 120_000, 0.3
+MAX_PREV_TOKENS, TOKEN_BUDGET, SHIFT = 1024, 60_000, 0.3
 MIN_EFFECT, MAX_DAMAGE = 0.10, 0.05
 
 
