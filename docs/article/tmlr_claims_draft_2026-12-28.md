@@ -14,7 +14,7 @@
 
 ## 2. Title
 
-- Recommended: **Ask for Something Else: Koopman Control of Multi-Turn LLM Replies**
+- Title: **Ask for the Number That Works, Not the Number You Want: Koopman Control of Multi-Turn LLM Replies** (chosen by the user, 2026-12-29)
 - Alternative, closest to the submitted title: KOMPAS: Koopman Dynamics Modeling and Black-Box Control of Multi-Turn LLM Reply Attributes
 
 ## 3. Abstract
@@ -64,18 +64,25 @@ Let $p$ be the chance of a copy, and let a rewrite follow $y' = ay + Bc + b + \v
 
 **Check, from the first reading only (post hoc).** By turn 5, restating the target brings 0.370 ± 0.032 (4B) and 0.504 ± 0.026 (8B) of the missed prompts into range. The operator predicts 0.310 ± 0.008 and 0.417 ± 0.023; a linear model predicts 0.535 ± 0.011 and 0.601 ± 0.020. The operator is too pessimistic, and on 8B its error is nearly as large as the linear model's. The clearer difference is the stall itself: new successes at turn 5 are 0.004 / 0.040, against 0.017 / 0.042 from the operator and 0.112 / 0.136 from the linear model.
 
-## 6. Limits stated in the main text
+## 6. Limits, and where each one goes
 
-- **More sampling wins on pass rate.** TMPC, with 24 generations and the official checker choosing among them, is ahead by 0.058 and 0.062. With five generations it does not separate from KOMPAS, which uses 2.26 and 2.18 replies on average.
-- **On fresh prompts the advantage did not show.** On 223 new COLLIE exact-count prompts, the in-range rate against restating is −0.009 [−0.042, +0.021] and −0.024 [−0.063, +0.015]. The pass rate there is at most 0.007 for every arm, since those prompts also fix word positions that the controller does not read.
-- **The main test is not fully independent.** We found the copying habit while analysing an earlier version on the same 651 prompts. The method was then developed on other prompts and frozen before the final run.
-- **The two branches are an approximation.** Copying is graded: when copying is more likely, rewrites also keep more of the old text and respond about 12% (4B) and 14% (8B) less to the request.
-- **We do not claim a separable internal switch.** The preset test asked for two things: the copying direction beats a random one, and the rewrite response $B$ stays within ±20%. On 4B the first failed. On 8B the second was inconclusive, −0.121 [−0.204, −0.039], and broken replies rose from 0.004 to 0.020. Reporting the 8B effect despite the failed test was decided after seeing the results.
-- **Simple prompts can come close on the smaller model.** One turn after a stall, changing the number brings more replies into range than rewording does on average, +0.082 [+0.051, +0.115] (4B) and +0.179 [+0.137, +0.223] (8B). Adding "Do not return the previous response unchanged" does not separate from it on 4B, +0.032 [−0.005, +0.072], and does worse on 8B, where changing the number leads by +0.103 [+0.064, +0.146]. One of the three wordings also does not separate on 4B, +0.010 [−0.019, +0.042]; we computed this comparison after seeing the results.
-- **Wording has an effect of its own, in either direction.** One wording lowered copying on 4B to 0.563 ± 0.032; another raised it on both models, to 0.807 ± 0.041 and 0.727 ± 0.019. We wrote the wordings ourselves, tested one turn only, and used only conversations that had stalled, on prompts we had analysed before.
-- **The stall check is post hoc.** It was run after the main results were known.
+Rule (user, 2026-12-29): the main text follows the argument. A limit appears there only when a claim reaches it.
+
+**6a. Main text, one sentence beside the claim it qualifies.** Without it, a reader would take the claim too far.
+
+- **More sampling wins on pass rate.** TMPC, with 24 generations and the official checker choosing among them, is ahead by 0.058 and 0.062. With five generations it does not separate from KOMPAS, which uses 2.26 and 2.18 replies on average. → *Beside the main table.*
+- **On fresh prompts the advantage did not show.** On 223 new COLLIE exact-count prompts, the in-range rate against restating is −0.009 [−0.042, +0.021] and −0.024 [−0.063, +0.015]. The pass rate there is at most 0.007 for every arm, since those prompts also fix word positions that the controller does not read. → *Beside the main table.*
+- **The main test is not fully independent.** We found the copying habit while analysing an earlier version on the same 651 prompts. The method was then developed on other prompts and frozen before the final run. → *Experimental setup.*
+- **Simple prompts can come close on the smaller model.** One turn after a stall, changing the number brings more replies into range than rewording does on average, +0.082 [+0.051, +0.115] (4B) and +0.179 [+0.137, +0.223] (8B). Adding "Do not return the previous response unchanged" does not separate from it on 4B, +0.032 [−0.005, +0.072], and does worse on 8B, where changing the number leads by +0.103 [+0.064, +0.146]. One of the three wordings also does not separate on 4B, +0.010 [−0.019, +0.042]; we computed this comparison after seeing the results. → *Beside the copy-rate figure, one sentence: on 4B, telling the model not to return the same reply does not separate from ours on the in-range rate. The rest goes to the appendix.*
+- **We do not claim a separable internal switch.** The preset test asked for two things: the copying direction beats a random one, and the rewrite response $B$ stays within ±20%. On 4B the first failed. On 8B the second was inconclusive, −0.121 [−0.204, −0.039], and broken replies rose from 0.004 to 0.020. Reporting the 8B effect despite the failed test was decided after seeing the results. → *In the same sentence as the 8B intervention. If the intervention moves to the appendix, this goes with it.*
+- **The stall check is post hoc.** It was run after the main results were known. → *Two words where the check is reported.*
+- **Scope.** Attributes a program can count; two models of one family for control; 1,610 replies per model and seed to fit; requests limited to within 40% of the target. → *Setup and conclusion.*
+
+**6b. Appendix only.** No claim in the main text reaches these points. If a later draft extends a claim to one of them, the limit moves back beside it.
+
+- **The two branches are an approximation.** Copying is graded: when copying is more likely, rewrites also keep more of the old text and respond about 12% (4B) and 14% (8B) less to the request. → *The method section calls the model an approximation.*
+- **Wording has an effect of its own, in either direction.** One wording lowered copying on 4B to 0.563 ± 0.032; another raised it on both models, to 0.807 ± 0.041 and 0.727 ± 0.019. We wrote the wordings ourselves, tested one turn only, and used only conversations that had stalled, on prompts we had analysed before. → *We never write that wording does not matter.*
 - **A good fixed schedule can be enough.** On our constraint-retention and readability tasks, the earlier controller ties the best equal-budget schedule.
-- **Scope.** Attributes a program can count; two models of one family for control; 1,610 replies per model and seed to fit; requests limited to within 40% of the target.
 - **Two later extensions did not pass their development tests** (steering two counts jointly; letting the model choose which count to request). We report that they were tried and stopped.
 - Our RE-Control reimplementation had no measurable effect. We do not claim to beat RE-Control.
 
