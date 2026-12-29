@@ -1,6 +1,6 @@
-# 与 arXiv 2603.03308 的异同（2026-12-29）
+# 五篇最接近的论文与我们的异同（2026-12-29）
 
-> **状态**：▶ 待用户审阅。由子代理读完 v2（2026-05-17）的网页全文（正文 + 附录）后汇总；没看图、v1 和代码。**引用前请核对原文**。不加 bib，不改 `paper/`。
+> **状态**：▶ 待用户审阅。五篇都由子代理读网页全文（正文 + 附录）后汇总；没看图和代码。§一至§四讲 2603.03308（v2，2026-05-17），§五讲另外四篇，**§六是合起来的结论**。**引用前请核对原文**。不加 bib，不改 `paper/`。
 > 论文：Simhi, Barez, Tutek, Belinkov, Cohen, *Old Habits Die Hard: How Conversational History Geometrically Traps LLMs*，arXiv 注明 ICML 2026 接收。
 
 ## 一、它做了什么
@@ -37,7 +37,7 @@
 2. 把要求作为输入，同时预测连续读数，并用来选要求。
 3. 激活在单条回复层面、开口之前就能预测照抄，而且接回算子后预测更准。
 
-“首次”一律不写：我们没有系统检索。可写“据我们所知未见报道”，前提是先读完 §五的论文。
+“首次”一律不写：我们没有系统检索。合并另外四篇后的最终说法见 §六。
 
 ## 四、它对我们的提醒
 
@@ -46,15 +46,44 @@
 - **审稿人可能问的**：为什么只有 Qwen。它的覆盖面更广，这是我们的弱点。
 - **引用时**：它的表 4 有几格与表 1 的行像是对调了（NQ、TriviaQA、S-neg），不要引单格数字。
 
-## 五、还应读的（只看了检索摘要，按重要性排）
+## 五、另外四篇
 
-| 论文 | 为什么 |
+| 论文 | 它已经说了什么 | 它没有做什么 |
+|---|---|---|
+| **2507.14295** *A Simple "Try Again"…*（v2，2025-08） | 反复说“再试一次”时模型会重复答案：连错五轮的题里，70% 五轮答案完全相同（单轮 RL 训练后的模型）。没做 RL 的模型也重复，RL 使之加重。用训练来缓解 | 没说清按全文还是按最终答案判“相同”；没比较“同一反馈”与“换反馈”；理论假设各轮独立，不含历史；无预测、控制、激活分析 |
+| **2510.00777** *In-Place Feedback*（v3，2026-10；注明 EMNLP 2026 杰出论文） | 把“忽略反馈、重现旧错误”列为三种失败之一；轮数越多，被指出的错误越难改掉；猜测与归纳头式的照抄有关 | 没有量照抄率；猜测没有检验；没比较重复与改变要求；无动力模型、无自动选择反馈 |
+| **2601.05637** *GenCtrl*（v1，2026-01） | 把对话写成随机控制系统，定义可达与可控，并给估计保证；报告冲过头、偏差和校准差；用过 Qwen3-4B | 明说不研究怎么选输入，控制器留给以后；不拟合响应模型；没试过“要一个不等于目标的值”；没有把停滞作为发现 |
+| **2510.07777** *Drift No More?*（v2，2025-11，workshop） | 以轮为时间步，对“与参考模型的 KL”拟合一维线性递推并求平衡点；在固定轮次重申目标，KL 降 6%–12%，评分升 | 提醒没有作为输入项进模型；不选时机和内容；没有误差棒；没分析重复提醒是否失效；没提照抄 |
+
+**两点对我们有利**
+- GenCtrl 的反馈模板每轮重申原目标，并附上一轮的实测值，与我们的 `fixed_target` 是同一种做法。所以这个基线代表已发表的常见做法，不是我们立的靶子。
+- GenCtrl 附录的一段示例对话里，读数停在 99.6 左右，后几条只改结尾几个字，且第 5 条与第 2 条相同。作者没有讨论。这是旁证，只能说“一例”。
+
+**与“重申目标有用”不矛盾**：*Drift No More?* 只提醒两次，量的是漂移；我们看连续四次纠正。我们也测出重述有用（+0.10 左右），之后才停滞。
+
+**引用 *Drift No More?* 要小心**：由它的表算，六个拟合里五个记忆很弱或振荡，一个（Llama-8B 加提醒）斜率绝对值超过 1，不稳定；正文与表也有几处对不上。引它的思路，不引它的平衡值。
+
+## 六、合起来：主张该怎么写
+
+| 说法 | 判 |
 |---|---|
-| arXiv 2510.00777 *In-Place Feedback* | 摘要称模型会忽略反馈、重现先前错误；**最可能影响“照抄”的新意** |
-| arXiv 2507.14295 *A Simple "Try Again"…* | 摘要提到多轮修改时出现重复回答 |
-| arXiv 2601.05637 *GenCtrl* | 用控制论定义对话的可达与可控；**最可能影响“控制”的新意** |
-| arXiv 2510.07777 *Drift No More?* | 把多轮漂移建成动力过程，重申目标可降低漂移；与我们“重述会停滞”要对得上 |
+| 多轮纠正时，模型会重复旧答案、忽略反馈 | **已知**，要引 2507.14295、2510.00777 |
+| 以轮为时间步的线性动力模型、特征值或平衡点 | **已知**，要引 2603.03308、2510.07777 |
+| 用控制论看对话；要的值与得到的值有偏差 | **已知**，要引 2601.05637 |
+| **随机改变要求，测出“同一要求”使逐字照抄率由约 0.15–0.19 升到 0.66–0.80** | 五篇都没有，可作主要发现 |
+| **把“照抄 / 重写”和要求输入放进同一个算子，解释停滞** | 五篇都没有 |
+| **用拟合的模型主动选一个不等于目标的要求** | 五篇都没有；GenCtrl 明说留给以后 |
+| 单条回复层面、开口之前从激活预测照抄 | 五篇都没有；归纳头照抄的猜测与此相关，但我们也没有证明机制 |
 
-## 六、建议的相关工作段落（英文草稿，供用户取用）
+- 这里的“五篇都没有”不等于没人做过。正文写“we are not aware of”，投稿前再补一次系统检索。
+- **建议改主张稿第一条贡献的侧重**：不是“模型会重复回复”，而是“**是同一个要求引起了重复，换个数字就能打破**”。随机抽取要求是这条能成立的关键，应放在第一句。
+- **建议改第四条贡献**：写明沿用已有的“轮次动力学”视角，新增的是照抄分支与要求输入。
+- 审稿人可能问的消融：换数字之外，**只换措辞、不换数字**能否同样打破照抄。我们没有做，五篇也没有。这决定“换要求”与“换字面”哪个是原因，目前正文只能说“换数字”。
 
-> Simhi et al. (2026) model a conversation as a two-state Markov chain over the presence of a behaviour such as refusal, and find that its persistence correlates with the separation of the two states in hidden space. We share the turn-level view and the use of an eigenvalue to measure persistence. Our setting differs in three ways: the user's request enters the model as an input, the state is a measured quantity together with whether the reply was copied, and the model is used to choose the next request. The persistence we study is also more literal: the model returns the same text.
+## 七、建议的相关工作段落（英文草稿，供用户取用；引用键由用户填）
+
+> **Repetition under feedback.** Models asked to try again often return the same answer, and training on single-turn rewards makes this worse (Liu et al., 2025). Choi et al. (2025) list ignored feedback among the main failures of multi-turn refinement and conjecture that copying from the history plays a part. We measure copying directly and vary the request at random, which shows how much of it comes from repeating the request.
+>
+> **Conversations as dynamical systems.** Simhi et al. (2026) model a conversation as a two-state Markov chain over the presence of a behaviour such as refusal, and relate its persistence to the geometry of hidden states. Dongre et al. (2025) fit a scalar recursion to drift from a reference model and study its equilibrium under goal reminders. We share the turn-level view. In our model the request is an input, and the state is a measured quantity together with whether the reply was copied.
+>
+> **Control of conversations.** Cheng et al. (2026) define reachability and controllability for dialogue and estimate which attribute values a model can reach when the target is restated each turn; they leave controller design to future work. We address that next step for countable attributes: a fitted model chooses what to ask for, and the best request is often not the target.
