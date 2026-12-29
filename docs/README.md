@@ -70,6 +70,8 @@
 
 ## 论文写作（`article/`）
 
+- **[article/译稿/](article/译稿/) — TMLR 版论文的中文译稿，供审阅**（2026-12-29）。每章一个文件，00 标题与摘要到 07 附录，
+  逐段对应 `paper/sections/`；英文改了要跟着更新。
 - **[article/PAPER_EXECUTION_PLAN.md](article/PAPER_EXECUTION_PLAN.md) — ★ 跨会话施工图。**
   主线锁定 positive / `prior_injection`（Koopman 先验作归纳偏置，再用算子做控制与安全干预）；
   覆盖叙事弧、诚实性红线、Step 0–7 与 I1–I4 的目标/产物/出口闸门、智能体分层、启动语。
