@@ -5,12 +5,14 @@
 
 ## 1. The story in four sentences
 
-1. When a language model misses a requirement, we state the requirement again. This helps, and then it stalls: the model starts returning the same reply.
-2. The best request is therefore not always the target. A model may deliver less than it is asked for, and a request it has just seen tends to bring back a copy.
-3. Both habits can be learned from replies to randomly chosen requests, and one small model holds them: a reply is either a copy or a predictable rewrite.
-4. A controller that asks for whatever is most likely to land in range beats restating the target, with no access to weights or logits.
+1. Work on multi-turn correction mostly blames failure on inaccurate feedback, on training, or on accumulated history. Yet correction stalls even when the feedback is exact.
+2. What this leaves out is that a request does two jobs: it states the goal, and it drives the next reply. Restating the goal every turn holds that drive fixed, and the model often hands back the reply it already gave. Ask for another number, and it moves again.
+3. What to ask for should therefore be chosen separately from what we want. That takes a prediction of what each request will bring: a copy, or a rewrite of predictable size. One small Koopman model holds both.
+4. A controller that asks for whatever is most likely to land in range beats restating the target, and beats alternating requests without a model, with no access to weights or logits.
 
-**Key insight.** *What you ask for and what you want are two different numbers.* The gap between them can be measured, and it is what the controller uses.
+**Key insight.** *A request is an input, not only a statement of the goal.* While the input is held fixed, a model that cannot comply and an input that no longer moves it look the same. Varying the input tells them apart. The goal stays fixed; the number we ask for is ours to choose.
+
+**How far this goes.** Most of the earlier findings come from reasoning tasks, and we test attributes a program can count. So we write "exact feedback is not enough here", not "earlier work is wrong". Changing the number breaks the copying but does not ensure success: one turn after a stall, 0.179 ± 0.010 (4B) and 0.334 ± 0.022 (8B) of the replies land in range. Hence the third sentence: the change has to be chosen. Sources: [`related_old_habits_2026-12-29.md`](related_old_habits_2026-12-29.md) §八.
 
 ## 2. Title
 
@@ -19,11 +21,13 @@
 
 ## 3. Abstract
 
-When a reply misses a requirement such as a word limit, the usual remedy is to state the requirement again.
-This helps at first and then stalls.
-When two Qwen3 models receive the same request twice in a row, they return their previous reply word for word 80% and 66% of the time.
-Changing the requested number lowers this to 19% and 15%.
-What to ask for is therefore a control problem, and the best request is not always the target.
+Work on multi-turn correction mostly blames failure on inaccurate feedback, on training, or on accumulated history.
+We find that correction stalls even when the feedback is exact.
+A request does two jobs: it states the goal, and it drives the next reply.
+Restating the goal every turn holds that drive fixed.
+When two Qwen3 models are asked for the same number twice in a row, they return their previous reply word for word 80% and 66% of the time.
+Asking for a different number lowers this to 19% and 15%.
+What to ask for is therefore a control problem, separate from the goal, and the best request is not always the target.
 We present **KOMPAS**, which treats each request and reply as one step of a controlled system.
 At each step the model either copies its last reply or rewrites it, and a rewrite moves the measured attribute by an amount that a linear model predicts.
 One stochastic Koopman operator holds both cases, and we fit it from replies to randomly chosen requests, without weights or logits.
@@ -44,6 +48,7 @@ Inside the model, the hidden state just before a reply predicts copying better t
 
 Each paragraph is a candidate lead sentence for the experiments section.
 
+- **Exact feedback is not enough.** Every correction gives the true count and the exact target. After four such corrections, 0.630 ± 0.032 (4B) and 0.496 ± 0.026 (8B) of the prompts missed at first are still out of range (n = 3 seeds).
 - **Correcting at all gives most of the gain; choosing the request well gives the rest.** The pass rate goes 0.488 → 0.592 → 0.621 on Qwen3-4B and 0.511 → 0.616 → 0.643 on Qwen3-8B (first reply → restating → KOMPAS). Choosing the request accounts for about one fifth of the total.
 - **A model can deliver less than it is asked for, by a predictable amount.** On our sentence-length task, asking for the target leaves replies 12.1 ± 1.8 words short on average; the corrected number brings this to 0.8 ± 1.5. The tracking error falls from 12.5 ± 1.6 to 9.1 ± 1.4 words (n = 3).
 - **The copy branch does what it was built for, but does not raise the pass rate by itself.** Verbatim copies in later turns fall from 0.579 ± 0.026 to 0.293 ± 0.018 (4B) and from 0.497 ± 0.019 to 0.282 ± 0.028 (8B) against the version without it. The count lands in range more often, +0.020 [+0.010, +0.030] and +0.039 [+0.027, +0.051] (secondary metric). The pass rate does not separate: +0.003 [−0.005, +0.012] and +0.007 [−0.004, +0.017].
@@ -91,7 +96,7 @@ Rule (user, 2026-12-29): the main text follows the argument. A limit appears the
 | ICLR claim | Now |
 |---|---|
 | Existing remedies act a turn late or overshoot | Removed: no evidence. Replaced by the copying result |
-| Key insight: score the predicted trajectory while the attribute is still moving | Removed: no gain from looking ahead. Replaced by "the request and the target are two different numbers" |
+| Key insight: score the predicted trajectory while the attribute is still moving | Removed: no gain from looking ahead. Replaced by "a request is an input, not only a statement of the goal" |
 | +14.5 / +14.8 over no control; +5.3 / +5.7 over a latent controller | Removed with the old Table 2. Replaced by the numbers above |
 | A model that predicts well also selects well (selection bound) | **Does not cover the new method**: the bound is for a squared cost with one request held fixed, while KOMPAS now maximises the chance of landing in range. Keep it for the ablation only. The one-step bound in §5a replaces it for KOMPAS |
 | Linear ranks first on 4 of 7; learned features win on none | Narrowed: a learned feature map gave no consistent gain; it did help on the largest dataset |
@@ -104,6 +109,7 @@ Rule (user, 2026-12-29): the main text follows the argument. A limit appears the
 | +0.133 [+0.109, +0.159] / +0.132 [+0.107, +0.156] over the first reply | same JSON, `switch_enum - first_reply` |
 | Copy probabilities (turns 3–5, `collie_Para` excluded, 560 / 550 repeated and 6,017 / 6,033 changed requests) | [`ctrl_bench_copying_diagnosis.md`](../experiments/ctrl_bench_copying_diagnosis.md); per-seed values recomputed 2026-12-28 from the same runs. Within subtask and previous-copy status the difference is 0.540 / 0.471 |
 | Number against wording (§4.1, §6) | [`wording_ablation_results.md`](../experiments/wording_ablation_results.md); 616 / 610 stalled conversations; `results/ctrl_bench_wording/qwen3_{4b,8b}{,_posthoc}.json` |
+| Exact feedback is not enough (§5) | one minus the `fixed_target/observed` cumulative rate at turn 5, `results/koopman_theory/open_loop_qwen3_{4b,8b}.json`; prior work in [`related_old_habits_2026-12-29.md`](related_old_habits_2026-12-29.md) §八 |
 | Sentence length | [`core_closed_loop_results.md`](../experiments/core_closed_loop_results.md); 42 prompts, Qwen3-4B. On the public benchmarks a corrected but fixed request did not beat restating ([`ctrl_bench_results.md`](../experiments/ctrl_bench_results.md) §七) |
 | History and per-prompt constants; equal-budget ties | [`tmlr_intercept_and_headroom_summary.md`](../experiments/tmlr_intercept_and_headroom_summary.md) §一; paper App. D |
 | Learned features | [`lifting_ceiling_results.md`](../experiments/lifting_ceiling_results.md) |

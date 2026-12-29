@@ -87,3 +87,24 @@
 > **Conversations as dynamical systems.** Simhi et al. (2026) model a conversation as a two-state Markov chain over the presence of a behaviour such as refusal, and relate its persistence to the geometry of hidden states. Dongre et al. (2025) fit a scalar recursion to drift from a reference model and study its equilibrium under goal reminders. We share the turn-level view. In our model the request is an input, and the state is a measured quantity together with whether the reply was copied.
 >
 > **Control of conversations.** Cheng et al. (2026) define reachability and controllability for dialogue and estimate which attribute values a model can reach when the target is restated each turn; they leave controller design to future work. We address that next step for countable attributes: a fitted model chooses what to ask for, and the best request is often not the target.
+
+## 八、前人把失败归因到哪里（2026-12-29，用户认可，作故事第一、二句的依据）
+
+七篇由子代理读 arXiv 网页全文后汇总，**引用前核对原句**。Self-Refine 附录末尾几张提示词图，以及另两篇的部分附录没有逐字读到。
+
+| 归因 | 论文 | 原文要点 | 对策 |
+|---|---|---|---|
+| 反馈不准 | 2303.17651 *Self-Refine* §4 | 失败例中 33% 是反馈找错位置，61% 是反馈给错改法，只有 6% 是改的一步没做好 | 更具体的反馈 |
+| 反馈不准 | 2406.01297 综述 §7 | “LLMs can refine their responses given reliable feedback” | 可靠的外部反馈、微调 |
+| 不会判断对错 | 2310.01798 §3.3 | “LLMs cannot properly judge the correctness of their reasoning” | 外部反馈；首轮提示写全 |
+| 训练 | 2507.14295 §2.3、附录 B | 单轮强化学习使输出分布变尖，因而重复 | 多轮强化学习加重复惩罚 |
+| 历史 | 2510.00777 §1、§5.3 | 错误的上下文逐轮累积（作者称为假设） | 直接改上下文 |
+| 历史 | 2505.06120 §6.2 | 过度依赖自己之前的错误回答 | 汇总后重开对话 |
+| 不归因 | 2601.05637 §3.2、§6 | 明说不研究怎么选输入 | 留给以后 |
+
+- **共同的空缺**：七篇都没有把“这一轮要什么”当作与目标分开的选择，也没有比较“重复同一要求”和“换一个要求”。这是读过的范围内的说法，正文写 “we are not aware of”。
+- **不要写过头**：2510.00777 与 Self-Refine 的反馈内容会随上一条回复变化，所以不能说“前人的反馈都一字不变”；不变的是目标。2507.14295 比过几种措辞，结果一致，但没有说在同一段对话里换。2505.06120 不是纠错循环，要求是分批透露的。
+- **我们补上的**：读数由程序数出，反馈完全准确，仍然停滞；随机改变要求后，照抄大减。所以在可数的属性上，瓶颈不只是反馈质量。
+- §七第一段前可加的英文：
+
+> **Why correction fails.** Studies of self-correction locate the bottleneck in the feedback: most failures trace back to it (Madaan et al., 2023), models judge their own reasoning poorly (Huang et al., 2024), and they refine well when it is reliable (Kamoi et al., 2024). Others point to single-turn training (Liu et al., 2025) or to errors that build up in the history (Choi et al., 2025; Laban et al., 2025). In these studies the goal also serves as the request. We separate the two. With exact feedback on countable attributes, correction still stalls while the request stays the same, and copying drops sharply once the request changes.
