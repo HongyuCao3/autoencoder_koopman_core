@@ -1,0 +1,78 @@
+\section{Experimental Details}
+\label{app:details}
+
+\textbf{Prompts.}
+IFBench gives subtasks on words (WC), distinct words (UWC), sentences (NS), and paragraphs (NP); IFEval gives keyword frequency (KF), WC, NS, and NP.
+COLLIE gives words, sentences, and paragraphs with counts of characters, words, or sentences; we keep its structures that have a numeric target.
+Prompts are split by their first user message, so no prompt appears on both sides.
+The separator in the IFBench NP prompts is changed from ``* * *'' to ``***'', because the official checker accepts only the latter.
+
+\textbf{Requests.}
+The first turn is the benchmark prompt and is the same for every controller.
+Each correction reads: ``Your previous response had $\{y\}$. Rewrite it so that it has exactly $\{c\}$. Keep following every other requirement of the original request. Output only the response.'' % GATE-EXEMPT: adverb exactly -- quoted prompt
+The placeholders are counts with units, such as ``139 words''.
+The candidate set holds nine evenly spaced integers within 40\% of the number stated in the prompt or, for the controllers, of the target.
+When this gives fewer than five distinct integers, we add the neighbors at distance one and two.
+
+\textbf{Targets.}
+For an exact requirement the target is that number, and for a two-sided range it is the midpoint.
+For a one-sided limit (286 of 651 evaluation prompts) the target sits inside the range by a margin.
+The margin is one residual standard deviation of the affine model on fitting prompts, capped at 40\% of the limit.
+We added it after a pilot on 34 evaluation prompts of IFEval WC (Qwen3-4B, one seed) showed that aiming at the limit itself makes accurate control fail the check.
+All multi-turn controllers use the same target, so Restate and Alternate also gain from this margin.
+
+\textbf{Fitting.}
+The rewrite branch uses a Huber regression and the copy branch a ridge logistic regression, one pair per seed.
+There are 12 groups for the rewrite branch, since COLLIE sentences are counted in words or characters.
+Planning enumerates all request sequences and averages over 256 shared scenarios; the last turn is computed in closed form.
+
+\textbf{Generation.}
+We sample with top-$p$ 0.8 and top-$k$ 20, and allow 2,048 new tokens per reply.
+Random seeds depend on the seed, the prompt, and the turn, and not on the controller.
+For KOMPAS, 1.6\% (4B) and 2.8\% (8B) of the replies reach the token limit; for first replies the shares are 2.1\% and 5.7\%.  % confirm json cap_hit
+
+\begin{table}[h]
+    \centering
+    \caption{Pass rate by subtask, mean over three seeds. IFEval subtasks hold 18 to 35 evaluation prompts each, so single rows should not be compared.}
+    \label{tab:columns}
+    \resizebox{\textwidth}{!}{\input{tables/tab_columns}}
+\end{table}
+
+\textbf{A self-built task on sentence length.}
+On 42 prompts with Qwen3-4B, asking for the target leaves sentences 12.1 $\pm$ 1.8 words short on average.
+One corrected number, chosen by the fitted model and held fixed, brings this to 0.8 $\pm$ 1.5 words short.
+The tracking error falls from 12.5 $\pm$ 1.6 to 9.1 $\pm$ 1.4 words (three seeds).
+Two controllers that also read each reply did not separate from this fixed number, with differences in error of $-$0.2 [$-$1.0, 0.8] and 0.1 [$-$0.9, 1.2] words.
+This corrected and fixed request was added after the other results on this task were seen.
+On the public benchmarks, a corrected but fixed request did not beat restating.
+
+\section{Number against Wording}
+\label{app:wording}
+
+\textbf{Design.}
+We take Restate conversations that are out of range after turn two and generate turn three in nine ways, with the same random seed.
+There are 616 conversations on 250 prompts (4B) and 610 on 254 prompts (8B); COLLIE paragraphs are left out, because their count is almost always met.
+The other number is chosen by the one-step rule of \S\ref{sec:control}, from the candidates that are neither the target nor the current reading.
+The readings and the criteria were fixed before the run.
+As a check, the original condition copies at a rate within 0.011 (4B) and 0.008 (8B) of the stored conversations.
+
+\textbf{Wordings.}
+W0 is the template of Appendix~\ref{app:details}.
+W1: ``The last version came to $\{y\}$. Please revise it to contain exactly $\{c\}$. All other requirements in the original request still apply. Reply with the response alone.'' % GATE-EXEMPT: adverb exactly -- quoted prompt
+W2: ``I counted $\{y\}$ in what you just wrote. It needs to be exactly $\{c\}$, so please change it accordingly. Stick to everything else I originally asked for, and send only the finished text.'' % GATE-EXEMPT: adverb exactly -- quoted prompt
+W3: ``Exactly $\{c\}$: that is what the response must have. The one above has $\{y\}$. Edit it to match, leave the other original requirements satisfied, and give nothing but the response.'' % GATE-EXEMPT: adverb exactly -- quoted prompt
+The no-copy sentence is ``Do not return the previous response unchanged.'', added to W0.
+
+\begin{table}[h]
+    \centering
+    \caption{The next reply in stalled conversations, by request. Mean $\pm$ standard deviation over three seeds.}
+    \label{tab:wording}
+    \resizebox{\textwidth}{!}{\input{tables/tab_wording}}
+\end{table}
+
+\textbf{Wording has an effect of its own, in either direction.}
+W2 lowers copying on 4B, and W3 raises it on both models.
+Averaged over the three wordings, changing the number brings more replies into range, by 0.082 [0.051, 0.115] (4B) and 0.179 [0.137, 0.223] (8B).
+Against W2 alone, the 4B difference is 0.010 [$-$0.019, 0.042] and does not separate; on 8B it is 0.152 [0.110, 0.195].
+We computed the comparison with single wordings after seeing the results.
+We wrote the wordings ourselves, and the test covers one turn on prompts analyzed before.

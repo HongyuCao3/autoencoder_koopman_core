@@ -1,32 +1,30 @@
-% Phase 5. DRAFT 2026-09-23 (fable session) per claude/intro_and_related_work_plan_2026-09-21.md sec. 4.
-% Four categories by literature thread (Intro P2 splits by gap: access / statefulness / model).
-% Rules: third person, no we/our; \textbf only on category labels; per category 1-2 sentences of
-% description + 1 gap sentence; <=30 words per sentence; D29 term gate applies.
-% Keys renamed 2026-09-23; new/renamed entries live in bib_additions_2026-09-23.bib until the user merges them into main.bib.
-% Gate 5 (D7 no-\cite) fires here by design: this is the section where citations open.
+% TMLR version, Tier 3 of semantic.md section 5 (2026-12-29). Third person; bold on category labels only.
+% \citetodo marks works missing from main.bib, which the user maintains. Check each sentence against the paper before citing.
 \section{Related Work}
 \label{sec:related}
 
-\textbf{Multi-turn drift and instability.}
-Instruction following is measured to decay over a dialogue, and later work characterizes the turn-level signal: context equilibria, attractor states, and persona drift detectable from text alone \citep{li2024instability, dongre2025driftnomore, ko2026attractor, wang2026nautilus, luo2026spasm}.
-One reading of these results is that an instruction given once competes with every later turn.
-The proposed remedies stop at a decoder-side correction or a reminder; the instruction is not an input to a model that predicts the next reading.
+\textbf{Self-correction and repeated answers.}
+Studies of self-correction locate the bottleneck in the feedback.
+Most failures of iterative refinement trace back to it \citetodo{arXiv:2303.17651}, models judge their own reasoning poorly \citetodo{arXiv:2310.01798}, and they refine well when it is reliable \citetodo{arXiv:2406.01297}.
+Other accounts look beyond the feedback.
+Training on single-turn rewards makes models repeat their answers under ``try again'' prompts \citetodo{arXiv:2507.14295}.
+Errors that build up in the history make later feedback less effective \citetodo{arXiv:2510.00777}, and models rely too much on their own earlier attempts \citetodo{arXiv:2505.06120}.
+In these studies the goal stays the same across turns, and what to ask for is not studied as a separate choice.
 
-\textbf{Steering and control in the latent space.}
-Activation steering edits hidden states or logits during generation \citep{allbert2024personality, yang2025lfsteering, shi2026unisteer}; feedback variants close the loop with PID control \citep{nguyen2026pidsteering, bharadwaj2025pidreasoning}, barrier functions \citep{miyaoka2024cbfllm, miyaoka2025cbfllm2, tran2026barriersteer, hu2025nbfllm}, or linear optimal and predictive control \citep{cheng2024liseco, skifstad2026alqr, kong2024recontrol}.
-% TODO(user) 2026-09-23: wang2026tmpc (Textual MPC paper, ICLR 2026) is NOT cited here on purpose.
-% Its abstract describes response-level planning over text outputs with no activation or gradient access,
-% which contradicts the "white-box latent controller" label Table 2 / 04a give it. Decide the label first,
-% then cite it either here (if the reproduction did use activations) or in a text-level sentence.
-These controllers take the token as clock and a hidden state as state, so they need white-box access; a caller who can change only the next prompt cannot run them.
+\textbf{Conversations as dynamical systems.}
+Several works take the turn as the time step.
+One models the presence of a behavior, such as refusal, as a two-state Markov chain and relates its persistence to hidden states \citetodo{arXiv:2603.03308}.
+Another fits a scalar recursion to drift from a reference model and studies its equilibrium under reminders \citep{dongre2025driftnomore}.
+Instruction following also decays over a dialogue \citep{li2024instability}, and attractor states have been reported \citep{ko2026attractor}.
+In these models the request does not enter as an input.
 
-\textbf{Control-theoretic views of language models.}
-A third line writes prompting as a control problem: reachability of target outputs \citep{bhargava2023magicword}, a controllability toolkit \citep{cheng2026genctrl}, conditions for steerability \citep{fan2026steerable}, and linear dynamics fit to token or embedding trajectories \citep{akrout2026distinguishability, akrout2026dmdsafety, nosrati2026controlmeetsllm}.
-The object is a token or embedding sequence and the output is a reachability statement, a bound, or a classifier.
-No model with the instruction as input is identified at the level of one exchange.
+\textbf{Control of language models.}
+Latent controllers steer hidden states or logits during generation \citep{kong2024recontrol, cheng2024liseco, nguyen2026pidsteering, miyaoka2024cbfllm}, so they need access that an API does not give.
+Planning at inference time samples and scores whole replies \citep{wang2026tmpc}.
+Control theory has also been used to ask which outputs a prompt can reach \citep{bhargava2023magicword}.
+The closest work defines controllability for dialogue under a feedback template that restates the target, and leaves the design of the controller to future work \citep{cheng2026genctrl}.
 
-\textbf{Koopman predictors with inputs.}
-The Koopman operator represents nonlinear dynamics as a linear operator on observables.
-Linear predictors with inputs, fit by least squares, plug into model predictive control \citep{proctor2016dmdc, korda2018koopman}; delay coordinates supply observables under partial observation \citep{arbabi2017hankel, brunton2017havok}; autoencoders learn the dictionary \citep{lusch2018deepkoopman, enyeart2024koopmanae}.
-There the inputs are actuator signals and the observables are sensor readings.
-An instruction as input, a verifier score as observable, and a black-box text generator as plant have not been reported.
+\textbf{Koopman models with inputs.}
+The Koopman operator describes nonlinear dynamics by a linear map on observables.
+Linear predictors with inputs, fitted by least squares, support predictive control \citep{proctor2016dmdc, korda2018koopman}, and delayed readings supply the state under partial observation \citep{arbabi2017hankel, brunton2017havok}.
+Their inputs are actuator signals, and their next state follows one rule rather than a choice between keeping the old value and moving.

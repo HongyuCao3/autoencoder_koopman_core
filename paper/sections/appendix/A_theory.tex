@@ -1,0 +1,121 @@
+% From docs/article/tmlr_theory_appendix_2026-12-29.md. Proofs checked numerically (tests/test_copy_spectrum_theory.py).
+\section{Theory of the Copy--Rewrite Operator}
+\label{app:theory}
+
+All statements concern the fitted model, not the language model.
+The mathematics is elementary.
+
+\subsection{Setting}
+A reply is a copy with probability $p$, and otherwise a rewrite:
+\begin{equation*}
+    y'=y\ \text{ with probability } p,\qquad
+    y'=ay+u+\varepsilon\ \text{ with probability } 1-p,\qquad u=Bc+b.
+\end{equation*}
+The noise $\varepsilon$ is independent of the past and has mean zero.
+On functions of the reading, the operator is $(\mathcal{P}g)(y)=p\,g(y)+(1-p)(\mathcal{Q}g)(y)$ with $(\mathcal{Q}g)(y)=\mathbb{E}\,g(ay+u+\varepsilon)$.
+Propositions~\ref{prop:spectrum} to \ref{prop:linear} hold $c$ fixed and take $p<1$ constant, $|a|<1$, and all moments of $\varepsilon$ finite.
+The fitted $p$ depends on the state and the request, so these propositions describe a stretch of repeated requests only approximately. % GATE-EXEMPT: adverb approximately -- states the status of the assumption
+Propositions~\ref{prop:choice} and \ref{prop:planning} need none of this.
+
+\subsection{Copying Moves the Spectrum toward One and Keeps the Resting Point}
+
+\begin{proposition}\label{prop:spectrum}
+(i) On polynomials of degree at most $N$, the eigenvalues of $\mathcal{P}$ are $\lambda_n=p+(1-p)a^n$ for $n=0,\dots,N$.
+(ii) $\mathcal{P}$ and $\mathcal{Q}$ have the same stationary laws; in particular, the stationary mean $u/(1-a)$ does not depend on $p$.
+(iii) In stationarity, with positive variance, the lag-one autocorrelation is $p+(1-p)a$.
+(iv) $1-\lambda_n=(1-p)(1-a^n)$. If $a\geq0$, then $\lambda_n>a^n$ for every $n\geq1$ and $p>0$.
+\end{proposition}
+\begin{proof}
+(i) Expanding, $\mathcal{Q}y^n=a^ny^n$ plus terms of lower degree.
+In the basis $1,y,\dots,y^N$ the matrix of $\mathcal{Q}$ is triangular with diagonal $a^n$, so that of $\mathcal{P}=pI+(1-p)\mathcal{Q}$ is triangular with diagonal $p+(1-p)a^n$.
+(ii) $\pi\mathcal{P}=p\,\pi+(1-p)\,\pi\mathcal{Q}$, which equals $\pi$ if and only if $\pi\mathcal{Q}=\pi$, since $p<1$.
+Taking means in $\pi\mathcal{Q}=\pi$ gives $\mu=a\mu+u$.
+(iii) $\mathbb{E}[y'\mid y]=(p+(1-p)a)y+(1-p)u$, and in stationarity the slope of this line is the autocorrelation.
+(iv) is algebra; for $a\geq0$, $0\leq a^n<1$.
+\end{proof}
+
+The condition $a\geq0$ matters.
+Eigenvalues always move toward one, but a negative mode can become faster on the way: $a=-0.5$ and $p=0.3$ give $\lambda_1=-0.05$.
+
+\textbf{Two readings of history.}
+The fitted model uses $y'=a_1y+a_2y_{-}+u+\varepsilon$ for a rewrite, where $y_{-}$ is the reading before $y$.
+Its mean follows the polynomial $f_p(\lambda)=\lambda^2-(p+(1-p)a_1)\lambda-(1-p)a_2$.
+
+\begin{proposition}\label{prop:twolag}
+Any stationary law with finite mean has mean $u/(1-a_1-a_2)$ for every $p<1$, provided $a_1+a_2\neq1$.
+If $f_0$ has both roots inside the unit circle and its largest root $\lambda_0$ is real with $0<\lambda_0<1$, then for $0<p<1$ the largest real root of $f_p$ lies in $(\lambda_0,1)$.
+\end{proposition}
+\begin{proof}
+Stationarity gives $\mu=p\mu+(1-p)((a_1+a_2)\mu+u)$; cancel $1-p$.
+For the root, $f_p(\lambda)=(1-p)f_0(\lambda)+p\lambda(\lambda-1)$, so $f_p(\lambda_0)=p\lambda_0(\lambda_0-1)<0$.
+Both roots of $f_0$ lie below one, so $f_0(1)>0$ and $f_p(1)=(1-p)f_0(1)>0$: there is a root in $(\lambda_0,1)$.
+For $\lambda\geq1$ both terms are nonnegative and the first is positive.
+Hence no root lies at or beyond one.
+\end{proof}
+
+With two lags only the mean is preserved, not the whole law.
+Of the 72 fits (12 groups, two models, three seeds), 71 are stable; the exception has largest root 1.005.
+The largest real root is positive in 54 fits.
+In 9 fits the roots are complex, where the proposition is silent, and in the other 9 both roots are at most 0.02 in size.
+
+\subsection{A Linear Model with Independent Noise Cannot Reproduce This}
+Let $\ell=p+(1-p)a$ and take $y'=\ell y+(1-p)u+e$ with mean-zero $e$ independent of $y$.
+This linear model has the same conditional mean as the copy--rewrite model.
+
+\begin{proposition}\label{prop:linear}
+(i) Its eigenvalues are $\ell^n$. If $a\geq0$ and $0<p<1$, then $p+(1-p)a^n>\ell^n$ for all $n\geq2$.
+(ii) For $0<p<1$, no choice of the law of $e$ gives the copy--rewrite model's next-reading distribution at every $y$.
+\end{proposition}
+\begin{proof}
+(i) The first part is Proposition~\ref{prop:spectrum} with $p=0$ and $a=\ell$.
+Let $X$ be $1$ with probability $p$ and $a$ otherwise.
+The map $x\mapsto x^n$ is strictly convex on $[0,\infty)$ for $n\geq2$ and $X$ is not constant, so $\mathbb{E}X^n>(\mathbb{E}X)^n$.
+(ii) Otherwise the law of $y'-\ell y$ under the copy--rewrite model would be the same for every $y$.
+A copy puts mass at least $p$ on the point $(1-\ell)y$.
+Since $\ell<1$, these points differ for different $y$.
+One law would then carry mass at least $p$ on infinitely many points, which is impossible.
+\end{proof}
+
+This does not prove that a linear model always overrates restating the target.
+That it does so in our data is a measurement (\S\ref{sec:rq3}).
+
+\subsection{Choosing One Request}
+
+\begin{proposition}\label{prop:choice}
+Let the current reading be out of range. For request $c$, let $p_c$ be the chance of a copy and $q_c$ the chance that a rewrite lands in range, so that success has chance $h_c=(1-p_c)q_c$.
+If $\hat c$ maximizes $\hat h_c=(1-\hat p_c)\hat q_c$ over a finite set, then
+\begin{equation*}
+    \max_c h_c-h_{\hat c}\ \leq\ 2\max_c\bigl(|\hat p_c-p_c|+|\hat q_c-q_c|\bigr).
+\end{equation*}
+\end{proposition}
+\begin{proof}
+A copy keeps the reading out of range, so only a rewrite can succeed.
+Since $1-p_c$ and $\hat q_c$ lie in $[0,1]$, $|h_c-\hat h_c|=|(1-p_c)(q_c-\hat q_c)+\hat q_c(\hat p_c-p_c)|\leq|q_c-\hat q_c|+|p_c-\hat p_c|=:\delta_c$.
+With $c^\star$ the true best, $h_{c^\star}-h_{\hat c}\leq(\hat h_{c^\star}+\delta_{c^\star})-(\hat h_{\hat c}-\delta_{\hat c})\leq2\max_c\delta_c$.
+\end{proof}
+
+\subsection{How Much Planning Can Gain}
+\label{app:planning}
+
+\begin{proposition}\label{prop:planning}
+Suppose the process stops at the first success and $H$ requests remain.
+Let $h^\star(x)=\max_ch_c(x)$, let $x_1$ be the current state, and for $t=2,\dots,H$ let $M_t$ and $m_t$ be the supremum and infimum of $h^\star$ over the states reachable at step $t$ without success.
+Let $V^\star$ be the best chance of success within $H$ requests, and $V^{g}$ that of the greedy rule, which maximizes $h_c$ at each step. Then
+\begin{equation*}
+    0\leq V^\star-V^{g}\leq(1-h^\star(x_1))\Bigl[\prod_{t=2}^{H}(1-m_t)-\prod_{t=2}^{H}(1-M_t)\Bigr]\leq(1-h^\star(x_1))\sum_{t=2}^{H}(M_t-m_t).
+\end{equation*}
+\end{proposition}
+\begin{proof}
+The chance of failing throughout is the product of the conditional chances of failing at each step.
+Under any policy, step $t$ fails with conditional chance at least $1-M_t$, and step one with at least $1-h^\star(x_1)$.
+Under the greedy rule, step one fails with chance $1-h^\star(x_1)$, and step $t$ with at most $1-m_t$.
+Subtracting gives the first bound.
+The last inequality is the telescoping bound for products of numbers between zero and one.
+\end{proof}
+
+On the fitted models this bound is 0.125 $\pm$ 0.011 (4B) and 0.101 $\pm$ 0.027 (8B), too loose to explain the measured tie.
+We therefore solved the planning problem by dynamic programming, for every evaluation prompt whose first reply missed.
+Inside the fitted model, the best possible policy exceeds the greedy rule by 0.008 $\pm$ 0.003 (4B) and 0.004 $\pm$ 0.001 (8B) in the chance of landing in range by turn five.
+On the language models, planning over all remaining turns and looking one reply ahead tie as well (Table~\ref{tab:control}).
+The fitted model is optimistic about control: it expects the greedy rule to beat restating by 0.123 $\pm$ 0.019 and 0.121 $\pm$ 0.010, against a measured 0.032 $\pm$ 0.016 and 0.034 $\pm$ 0.013.
+This analysis was run after the measured tie was known.

@@ -1,16 +1,13 @@
-% Phase 4 (CP4). Conclusion written 2026-09-23 (fable session), user-reviewed; Rule 16 takeaway-first form.
-% Moves: problem -> TAKEAWAY (bold, pairs with Intro P4 key insight) -> KOMPAS as realization ->
-% one empirical sentence (c6, access stated as "reading only text") -> two scope limitations
-% (applicability conditions; equal-budget result as a condition, nc_2) -> one future-work item.
-% D40 (2026-09-23, user ruling): the point-estimate caveat is NOT repeated here; its homes are
-% Intro contribution 3 and the two Findings paragraphs of 4.4. contract.yaml c5.notes / nc_3 updated.
-% 167 words, every sentence <=30 words. KOMPAS plain (reveal only in Abstract and Intro P4).
+% TMLR version, Tier 3 of semantic.md section 6 (2026-12-29).
 \section{Conclusion}
 \label{sec:conclusion}
-We studied holding a reply attribute of a frozen language model at a target across a dialogue in which the attribute carries inertia.
-The takeaway is that \textbf{a controller should choose its instruction from where the attribute is heading, not from where it is}, which lets it act while the attribute is moving.  % m3; pairs with Intro P4 key insight
-KOMPAS realizes this view: a linear dynamics model fit to past readings and instructions, and predictive selection that adds no query to the model.  % choice_2, choice_3, c8
-On three public instruction-following benchmarks, KOMPAS exceeds the stronger of two white-box latent controllers by 5.3 and 5.7 points while reading only text.  % c6; 5.3 = Table 2 Avg 41.4-36.1
-KOMPAS applies where a verifier scores the attribute after every reply and the instruction varies along one command axis.  % scope: eq:interaction (verifier V), scalar command c_t
-Its edge over a fixed schedule needs the instruction's effect to depend on the state; on the self-built tasks that effect varies little, and the loop ties an equal-budget schedule.  % nc_2; 4.5 equal-budget cross-check, App. A4
-We plan to extend the command to several axes so that jointly measured attributes can be tracked together.  % Joint-2 / Joint-3 tasks
+
+Correcting a language model over several turns stalls even when each correction is exact.
+The lesson of this work is that \textbf{a request is an input, not only a statement of the goal}.
+Asked for the same number again, a model tends to return the same reply; asked for another, it tends to change it.
+KOMPAS acts on this lesson with a Koopman operator in which a reply is a copy or a rewrite.
+It fits the operator from randomly drawn requests and uses it to choose the next one.
+On three public benchmarks it raises the pass rate over the first reply by 13 points, and over restating the goal by 2.9 and 2.7 points.
+The evidence covers attributes that a program can count and two models of one family.
+On new prompts with exact counts the advantage over restating did not appear, and sampling many replies with a checker passes more often.
+The next step is a request that also carries the conditions a count does not show, since these now decide many of the failures.

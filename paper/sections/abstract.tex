@@ -1,16 +1,17 @@
-% Phase 4 (CP4). Abstract written 2026-09-23 (fable session), user-reviewed sentence by sentence.
-% Plan: claude/abstract_conclusion_plan_2026-09-23.md. Six moves: task (two main-table tasks) ->
-% inertia -> why prior remedies fail on it -> KOMPAS reveal (only bold reveal besides Intro P4) ->
-% method intuition (two sentences, no implementation nouns) -> control-line headline.
-% Numbers match Intro contribution 3 (14.5/14.8; 5.3/5.7). No interval, no "measured", no
-% backbone or benchmark names (D12, nc_3). 186 words, every sentence <=30 words.
+% TMLR version, Tier 3 of semantic.md section 0 (2026-12-29).
 \begin{abstract}
-In tasks such as multi-turn jailbreak defense or format-constrained generation, a language model must hold a reply attribute at a target on every turn.
-However, the attribute does not reset between turns: what one reply does on it carries into the next, so its readings form a trajectory with inertia.
-Existing remedies react to the current reading alone and ignore this inertia, so their corrections arrive a turn late or push past the target.
-We fill this gap with \textbf{KOMPAS}, \textbf{KO}opman dyna\textbf{M}ics modeling and \textbf{P}redictive control of \textbf{A}ttributes at the prompt \textbf{S}tep, which treats a prompt--response exchange as one step of a controlled system.
-It fits a linear dynamics model to past trajectories of the attribute, with the instruction as the input.
-Before sending an instruction, KOMPAS predicts how each candidate would move the attribute and sends the one predicted to reach the target, without querying the language model.
-On three public instruction-following benchmarks, KOMPAS raises constraint satisfaction by 14.5 and 14.8 points over two uncontrolled models.  % c5
-It also beats the stronger of two baselines that steer the model's internal activations, by 5.3 and 5.7 points.  % c6; 5.3 = Table 2 Avg 41.4-36.1
+Work on multi-turn correction mostly blames failure on inaccurate feedback, on training, or on accumulated history. % GATE-EXEMPT: adverb mostly -- a count of the works read, not an intensifier
+We find that, for attributes a program can count, correction stalls even when the feedback is exact.
+A request does two jobs: it states the goal, and it drives the next reply.
+Restating the goal every turn sends the model the same input again.
+When two Qwen3 models are asked for the same number twice in a row, they return their previous reply word for word 80\% and 66\% of the time.
+Asking for a different number lowers this to 19\% and 15\%.
+What to ask for is therefore a control problem, separate from the goal, and the best request is not always the target.
+We present \textbf{KOMPAS}, which treats each request and reply as one step of a controlled system.
+At each step the model either copies its last reply or rewrites it, and a linear model predicts how far a rewrite moves the count.
+One stochastic Koopman operator holds both cases, and we fit it from replies to randomly drawn requests, without weights or logits.
+KOMPAS then sends the request most likely to bring the reply into the allowed range.
+On 651 prompts from three public benchmarks, it raises the pass rate by 13 points over the first reply.
+Under the same limit of five replies, it beats restating the target by 2.9 and 2.7 points, and alternating between nearby numbers without a model by 1.5 and 2.0 points.
+Inside the model, the hidden state right before a reply adds to visible features in predicting a copy.
 \end{abstract}

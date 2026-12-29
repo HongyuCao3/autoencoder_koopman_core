@@ -1,0 +1,50 @@
+\section{The Hidden State and Copying}
+\label{app:hidden}
+
+\textbf{Readout.}
+The visible features are listed in \S\ref{sec:rq4}.
+The readout is trained and its layer selected on fitting prompts (3,264 corrections), and tested on 532 evaluation prompts (6,612 corrections over three seeds).
+Cross-validation selects layer 21 for 4B and layer 19 for 8B, counted from zero out of 36.
+Against a shuffled hidden state, the log loss for copying is lower by 0.079 [0.065, 0.094] and 0.055 [0.044, 0.067].
+
+\subsection{Copying Is Graded}
+\label{app:graded}
+Assumption 1 separates copies from rewrites, and the data show a gradual change.
+We split the rewrites of each subtask in half by the hidden-state chance of a copy.
+In the half where a copy was more likely, the response $B$ to the request is lower: 0.64 against 0.74 (4B), and 0.68 against 0.79 (8B).
+The carry-over $a$ is higher, at 0.39 against 0.21 and 0.32 against 0.16.
+In most subtasks these rewrites also keep more of the old text.
+We added this check after seeing the results of \S\ref{sec:rq4}.
+
+\subsection{Pushing the Hidden State}
+We also moved the hidden state along the copying direction and compared the effect with a random direction of the same length.
+The setting was chosen on fitting prompts and then frozen.
+It is strength 4 at the last prompt token for 4B, and strength 8 at that token and every generated one for 8B.
+The gap in copy rate between pushing toward and away from copying exceeds that of a random direction by 0.022 [$-$0.001, 0.046] on 4B.
+On 8B it exceeds it by 0.241 [0.193, 0.287].
+
+A preset test asked for two things: the copying direction beats a random one, and the response $B$ of the rewrites changes by at most 20\%.
+Neither model met both.
+On 4B the first condition failed.
+On 8B the second was inconclusive, at $-$0.121 [$-$0.204, $-$0.039], and broken replies rose from 0.004 to 0.020.
+We therefore do not claim a separable internal switch for copying.
+Reporting the 8B effect despite the failed test was decided after seeing the results.
+
+\section{What Else We Tried}
+\label{app:tried}
+
+\textbf{Fixed schedules.}
+An earlier controller of ours, without the copy branch, ties the best fixed schedule on two other tasks.
+On retaining a constraint over a long dialogue, the difference is 0.001 $\pm$ 0.015 at equal budget (three seeds).  % constraint_results.md S3, +0.0014 +- 0.0145
+On steering readability, it ties a fixed schedule that spends about a third of the tokens.  % tsar_cefr_results.md: 322.4 vs 99.8 tokens
+
+\textbf{Two extensions.}
+We tried to steer two counts at once, and to let the model choose which count to request.
+Neither met its preset criterion on development prompts, and we stopped both.
+The joint controller beat restating by 0.049 [0.022, 0.076] but not two separate controllers, 0.013 [$-$0.016, 0.042].
+The chosen count did not separate from always asking for more words, at 0.015 [$-$0.011, 0.043] pooled over both models.
+
+\textbf{RE-Control.}
+Our reimplementation had no measurable effect over the first reply (Table~\ref{tab:control}).
+Larger steps, tried on 80 fitting prompts, did not change this.
+We therefore do not claim to beat the original method.

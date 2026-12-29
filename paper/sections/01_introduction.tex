@@ -1,46 +1,51 @@
-% Phase 1 (CP1) approved 2026-09-19; REWRITTEN 2026-09-21 (fable session) per
-% claude/intro_and_related_work_plan_2026-09-21.md to match the rewritten Method (CP2-redo) and
-% the two-level RQ tree of 04_experiments.tex. Five paragraphs: P1 phenomenon, P2 prior work
-% (three gaps: access / statefulness / model), P3 clock and state, P4 perspective, P5 contributions.
-% Mapping: contribution 1 <-> RQ1a+1c, contribution 2 <-> RQ1b, contribution 3 <-> RQ2.
-% Trimmed 2026-09-22 (user ruling): P3 removed, Method details dropped from P4, contributions compressed.
-% Constraints: <=30 words and <=2 logical turns per sentence (D8); citations opened 2026-09-23 (\citep, keys all in main.bib);
-% zero forward references; KOMPAS revealed once; numbers carry evidence ids at line end.
+% TMLR version, Tier 3 of semantic.md section 1 (2026-12-29). From docs/article/tmlr_intro_draft_2026-12-29.md.
 \section{Introduction}
 \label{sec:intro}
 
-Multi-turn interaction turns a reply attribute of a frozen language model into a sequence with inertia.
-The attribute may be a word count, a sentence count, a CEFR readability grade, a sentiment polarity, a safety score under jailbreak attempts, or whether a formatting constraint is met.  % safety phrase added 2026-09-23 to match Abstract sentence 1 (jailbreak defense)
-What one reply does on such an attribute carries into the next reply, instead of being drawn fresh at every turn.
-Instruction following in particular is measured to decay over a dialogue, so a constraint met early is not met for free later \citep{li2024instability}.
-Deployments need to hold such an attribute at a target, such as a length budget or a readability grade, across every turn, and inertia complicates that.
-The same current reading can sit on a rising path or on a falling path, and the next reply differs between the two.
-A controller that reads one reply at a time cannot tell those two futures apart.
+A reply from a language model often misses a stated requirement: a summary runs over its word limit, or a story has too few sentences.
+The usual response is to say so in the next turn and ask again.
+For attributes that a program can count, this correction can be exact: it can state how many words the reply has and how many are wanted.
+We study this loop with black-box access.
+A controller reads each reply, chooses the next request, and never sees weights or logits.
 
-% P2 compressed 2026-09-23 (page budget): three lines in one paragraph, one \uline gap sentence, pointer to the Related Work section.
-Prior work approaches this problem along three lines, reviewed in Section~\ref{sec:related}.
-Latent-space controllers steer activations or logits at every generated token, so they need white-box access, while a deployment acts only between turns through a black-box API \citep{nguyen2026pidsteering, miyaoka2024cbfllm, tran2026barriersteer, hu2025nbfllm, cheng2024liseco, skifstad2026alqr, kong2024recontrol}.
-% wang2026tmpc withheld here as in Sec. 5: its abstract describes text-level MPC, which conflicts with the white-box label of Table 2 (see TODO(user) in 05_related_work.tex)
-Prompt-level remedies reinstate an instruction on a fixed schedule or after a per-turn check, but they are stateless: none predicts what the next instruction will do \citep{li2024instability, dongre2025driftnomore, wang2026nautilus}.
-Control-theoretic views write prompting as a control problem, yet their results are reachability statements, bounds, or token-level detectors \citep{bhargava2023magicword, cheng2026genctrl, fan2026steerable, akrout2026distinguishability}.
-\uline{What is missing is a dynamics model at the interaction level that uses only what a black-box caller can observe and carries the instruction as an explicit input.}
+Why does correction over several turns fail?
+Studies of self-correction point to the feedback: most failures trace back to it \citetodo{arXiv:2303.17651}, and models refine well when it is reliable \citetodo{arXiv:2406.01297}.
+Others point to training on single-turn rewards, which makes models repeat their answers \citetodo{arXiv:2507.14295}, or to errors that build up in the history \citetodo{arXiv:2510.00777; arXiv:2505.06120}.
+Each diagnosis suggests a remedy: better feedback, different training, or an edited context.
+Control-theoretic work asks which attribute values a conversation can reach, and leaves the choice of inputs to future work \citep{cheng2026genctrl}.
+Across these studies the goal also serves as the request.
+\uline{We are not aware of work that treats what to ask for at each turn as a choice separate from the goal.}
 
-\textbf{Our Perspective: An Interaction-Level Koopman Perspective.}
-We treat one prompt--response exchange as one step of a controlled dynamical system, whose only observable is the verifier's score of the completed reply.
-The intuition is that the next reading decomposes into three parts: what recent history carries forward, what the current instruction pushes, and a constant offset.
-The state is the window of the last few readings, so a reading on a rising path and the same reading on a falling path become two different states.
-Linear predictors with inputs, fit on observables and paired with model predictive control, are an established route for nonlinear systems that must be planned over in real time \citep{korda2018koopman}.
-The same route fits here: a window of verifier readings is the feature set the linear predictor acts on, and the instruction, encoded as a scalar command, is the input.
-In its linear form the resulting model is a delay regression with an exogenous input. The operator view adds the freedom to swap that feature set, a closed-form multi-step prediction, and an unchanged control toolchain.
-The controller rolls every candidate command forward through this model, scores the predicted trajectory against the target, executes the best command, and replans after the next reply.
-Scoring a candidate takes one matrix product and a readout, with no extra query to the language model.
-\textbf{The key insight is that scoring on the predicted trajectory lets the controller send a command that differs from the target while the attribute is still moving.}
-A dynamics model that predicts well also selects well: the cost of the chosen command exceeds the best available cost by at most a term set by the prediction error.
-This yields \textbf{KO}opman dyna\textbf{M}ics modeling and \textbf{P}redictive control of \textbf{A}ttributes at the prompt \textbf{S}tep, or \textbf{KOMPAS}.
+We find that, for countable attributes, exact feedback is not enough.
+In our tests every correction states the true count and the target.
+After four corrections, 63\% (Qwen3-4B) and 50\% (Qwen3-8B) of the prompts missed at first are still out of range.  % 0.630 / 0.496, open_loop_*.json
+Among those still being corrected, 94\% and 85\% of the replies are by then word-for-word copies of the reply before.  % 0.940 / 0.846
+Two explanations fit this stall: the model can do no better, or the request no longer moves it.
+While the request stays fixed, the two look the same.
+We therefore draw requests at random.
+Asked for the same number twice in a row, the models return their previous reply 80\% and 66\% of the time; asked for a different number, 19\% and 15\%.  % 0.795 / 0.655; 0.193 / 0.146
+The number matters more than the wording: when one correction has failed, rewording the request around the same number still leaves copy rates of 70\% and 62\% on average.  % 0.702 / 0.618
 
+\textbf{The key insight is that a request is an input, not only a statement of the goal.}
+A request does two jobs: it tells the model what is wanted, and it drives the next reply.
+Restating the goal every turn sends the same input again.
+The goal is given, but the number we ask for is ours to choose, and the best choice is not always the goal.
+Choosing it requires a prediction of what each request will bring.
+Alternating between nearby numbers without such a prediction captures only part of the gain in pass rate.
+
+\textbf{KOMPAS} makes this choice by treating each request and reply as one step of a controlled system.
+At each step the model either copies its last reply, which leaves the count unchanged, or rewrites it.
+An affine model predicts where a rewrite lands from recent counts and the request, and a logistic model gives the chance of a copy.
+One stochastic Koopman operator holds both cases, and we fit it from replies to randomly drawn requests.
+The operator also accounts for the stall: with the request held fixed, copies slow the approach to the resting point without moving it.
+At each turn KOMPAS sends the request with the best predicted chance of bringing a reply into range.
+
+On 651 prompts from three public benchmarks, KOMPAS raises the pass rate over the first reply by 13 points on both models.  % 0.133 / 0.132
+Under the same limit of five replies, it beats restating the goal by 2.9 and 2.7 points, and alternation without a model by 1.5 and 2.0 points.
 Our contributions are as follows.
 \begin{enumerate}
-  \item We model the multi-turn dynamics of a reply attribute from verifier readings alone. History beyond the current turn improves prediction on four of seven tracked attributes, and most of that gain is a constant offset per prompt rather than turn-to-turn dynamics.  % n_main_013 n_main_045 n_main_029 n_main_109 n_main_148 n_main_132 n_main_180 (RQ1a); c11 n_mech_057 n_mech_058 n_mech_060 n_mech_061 (RQ1c)
-  \item We fit, by least squares, a linear model that predicts the next few readings from the last few readings and the command. It ranks first on four of seven tracked attributes, and a learned nonlinear feature map beats it on none.  % c4 n_main_004 n_main_036 n_main_020 n_main_100 n_main_147 n_main_131 n_main_179  % c2 n_main_010 n_main_042 n_main_026 n_main_106 n_main_145 n_main_129 n_main_177
-  \item We build a black-box predictive controller with no extra call to the target model and bound its selection error by the prediction error. On three public instruction-following benchmarks it raises constraint satisfaction by 14.5 and 14.8 points over uncontrolled Qwen3-4B and Qwen3-8B, and exceeds the stronger of two white-box latent controllers by 5.3 and 5.7 points, as point estimates with no interval.  % c9; n_bench_012-022 n_bench_034-044 (Qwen3-4B), Qwen3-8B rows per tab_control.tex; D12; nc_3; 5.3 = Table 2 Avg 41.4-36.1 (unrounded 5.25), matched to the table 2026-09-22
+    \item \textbf{A diagnosis of the stall.} Correction stalls even with exact feedback. Randomly drawn requests show that repeating the number brings back the same reply, and that asking for another number breaks most of this copying.
+    \item \textbf{A model of the reply with two branches, copy or rewrite.} It takes the request as an input and holds both branches in one stochastic Koopman operator. With the copy branch removed, it reduces to a delay regression with an external input.
+    \item \textbf{A black-box controller that chooses what to ask for.} It selects each request from the fitted model, and beats both restating the goal and alternating without a model.
+    \item \textbf{An account of the stall, checked in behavior and inside the model.} The operator reproduces the late stall that a linear model misses. The hidden state right before a reply adds to visible features in predicting a copy, and using it makes the operator more accurate.
 \end{enumerate}
