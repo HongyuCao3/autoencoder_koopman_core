@@ -13,18 +13,22 @@ import sys
 MAX_WORDS = 30
 MAX_TURNS = 2
 
-# Rule 9 token table, plus the semicolon. "and", \emph{(i)} list markers and
+# Rule 9 token table, plus the semicolon and the colon. "and", \emph{(i)} list markers and
 # that/which/where relative clauses are explicitly NOT turns.
 TURN_WORDS = [
     "however", "while", "yet", "whereas", "rather", "because", "so",
     "once", "when", "if", "although", "but",
+    # Added 2026-12-30: the user applied the limit to all paper content, abstract and captions
+    # included, and connectives of cause, consequence and contrast count as turns too.
+    "though", "since", "then", "thus", "therefore", "hence", "unless", "until", "instead",
+    "despite", "otherwise",
 ]
 TURN_RE = re.compile(r"\b(" + "|".join(TURN_WORDS) + r")\b", re.IGNORECASE)
 
 STRIP_ENVS = [
     "equation", "equation*", "align", "align*", "aligned", "gather", "gather*",
     "table", "table*", "tabular", "figure", "figure*", "itemize", "enumerate",
-    "abstract", "displaymath",
+    "displaymath",
     # D34: pseudocode lines are not prose sentences. Rule 21's result-number grep in
     # mech_audit.sh still covers the block; this gate stops counting \STATE lines as sentences.
     "algorithm", "algorithm*", "algorithmic",
@@ -69,6 +73,7 @@ def strip_latex(text):
         # environment boundary is a sentence boundary the same way a section title is.
         line = re.sub(r"\\begin\{(proposition|lemma|theorem)\}(\[[^\]]*\])?", " . ", line)
         line = re.sub(r"\\end\{(proposition|lemma|theorem)\}", " . ", line)
+        line = re.sub(r"\\(begin|end)\{proof\}", " . ", line)
         # \paragraph{Why X.} is a prose lead-in: keep its text, drop the command.
         line = re.sub(r"\\paragraph\*?\{", " ", line)
         # Any remaining command: drop the command name, keep braces content.
@@ -77,6 +82,19 @@ def strip_latex(text):
         out.append(line)
         src.append(i)
     return out, src
+
+
+def captions(text):
+    """Yield (caption body, source line). Captions sit inside skipped float environments."""
+    found = []
+    for m in re.finditer(r"\\caption\{", text):
+        depth, i = 1, m.end()
+        while depth and i < len(text):
+            if text[i] in "{}" and text[i - 1] != "\\":
+                depth += 1 if text[i] == "{" else -1
+            i += 1
+        found.append((text[m.end():i - 1], text.count("\n", 0, m.end()) + 1))
+    return found
 
 
 def split_sentences(clean_lines, src_lines):
@@ -89,7 +107,7 @@ def split_sentences(clean_lines, src_lines):
     text = "".join(blob)
     sentences = []
     start = 0
-    pat = re.compile(r"[.!?](?=\s+[A-Z(])|[.!?]\s*$")
+    pat = re.compile(r"[.!?](?=\s+[A-Z(`])|[.!?]\s*$")
     for m in pat.finditer(text):
         end = m.end()
         chunk = text[start:end].strip()
@@ -110,8 +128,13 @@ def word_count(sentence):
 
 
 def turn_count(sentence):
+    # One connective each, or no turn at all.
+    sentence = re.sub(r"\bif and only if\b", "if", sentence)
+    sentence = re.sub(r"\bso far\b", "", sentence)
     hits = [m.group(1).lower() for m in TURN_RE.finditer(sentence)]
     hits += [";"] * sentence.count(";")
+    # A colon opens an explanation. Ratios and arXiv ids (no space after) do not count.
+    hits += [":"] * len(re.findall(r":(?=\s)", sentence))
     return hits
 
 
@@ -120,7 +143,11 @@ def check(path):
         text = fh.read()
     clean, src = strip_latex(text)
     violations = []
-    for sentence, line in split_sentences(clean, src):
+    sentences = split_sentences(clean, src)
+    for cap, line in captions(text):
+        cap_clean, cap_src = strip_latex(cap)
+        sentences += [(c, line + ln - 1) for c, ln in split_sentences(cap_clean, cap_src)]
+    for sentence, line in sentences:
         n = word_count(sentence)
         turns = turn_count(sentence)
         if n > MAX_WORDS or len(turns) > MAX_TURNS:

@@ -51,6 +51,8 @@
 | D40 | 2026-09-23 | Conclusion 的限制**只写应用范畴**（两条：每轮有 verifier 打分且指令沿单一 command 轴变化；相对固定日程的优势要求指令效果依赖状态，自建任务不满足故与等预算日程打平），**不重复点估计告诫**，也不写基线为复现。点估计告诫的家改为 Intro 贡献 3 从句与 §4.4 两段 Findings。同步：`contract.yaml` c5.notes 改写、nc_3.candidate_explicit 去掉 conclusion。用户当轮指令视为 D20 签字。 | 修改 D12 的第三处（Conclusion 重复）；c5.notes、nc_3 |
 | D41 | 2026-09-23 | 标题改为 *KOMPAS: Koopman Dynamics Modeling and **Black-Box** Predictive Control of Multi-Turn LLM **Reply Attributes***。理由：(i) "behavior" 在正文出现 0 次，全文用 reply attribute（Abstract 4 次、Intro 7 次、Conclusion 4 次），旧标题许诺大于正文兑现；(ii) KOMPAS 展开式说 "Attributes at the prompt Step"，与旧标题的 behavior 自相矛盾；(iii) 黑箱访问是与隐空间控制器的核心差异（Intro 缺口句、贡献 3、Related Work B 类），应进标题。D14 的两条硬要求（dynamics modeling 明写、control 明写）保留。 | 细化 D14 |
 | D42 | 2026-09-23 | 删除附录 A5（一步误差）。D4 把它列为负结果附录，但证据账本里达到 Table 1 口径的一步误差只有旧 core 线单任务、E2 caveated 的条目，无法成表；正文也从未引用 `app:A5_onestep`。文件归档到 `_archive_2026-09-22_plans/A5_onestep_removed_2026-09-23.tex`，`main.tex` 留注释。同日：A2 填表 + 样本量告诫；A3 补两张表（逐任务设置、匹配窗口）并更正两处口径（state depth 2–4 而非 1–4；主表七列轨迹数 10–100 而非 40–100）；A4 写控制线来源段 + 等预算闭环表；04d 的 "same number of instructions" 改为 "same instruction budget"，因为三任务的实际花费不同（A4 表列出）。 | 覆盖 D4 的 A5 项 |
+| D43 | 2026-12-30 | 每句话的逻辑转折不超过两次，**对论文所有内容生效**：正文、摘要、附录、证明、图表标题。冒号、分号和表示因果、推论、对比的连接词都算转折；一句话并列两个独立结果时拆成两句。`tools/sentence_gate.py` 已相应扩展（原先跳过摘要和图表标题，也不数冒号与 since / then / therefore 等）。中文译稿同步拆句。 | 扩展 D8 |
+| D44 | 2026-12-30 | 方法图拆成两张：Figure 1（引言）讲 what + why，Figure 2（方法）讲 how，仿 ConceptAttentionPlus 的 whatwhy / method4。**实验章之前的图不用实验数据**，只用自拟数字，图注写明 schematic。脚本 `tools/fig_explainer.py`；旧图脚本 `fig_method.py` 保留但不进论文。 | — |
 
 ## 已执行的操作性裁决（不进表，但有约束力）
 

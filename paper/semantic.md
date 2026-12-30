@@ -9,8 +9,8 @@ IDs resolve in `contract.yaml`. No full sentences. Build order: §2, §3, §4, �
 
 ## §3 Method
 ### §3.1 Overview
-  P1 (intuition): restates [k4] @2; instantiates [ex_1] via [prior_1]; no symbols
-  P2 (overview): walks [k5a → k5b → k5c]; references [choice_1, choice_2, choice_3]; no equations
+  P1 (intuition): restates [k4] @2; instantiates [ex_1] (made-up numbers, fig_whatwhy) via [prior_1]; no symbols
+  P2 (overview): fig_method (how, schematic); walks [k5a → k5b → k5c]; references [choice_1, choice_2, choice_3]; no equations
 ### §3.2 A Koopman Operator with a Copy Branch
   P1 (Why-X): restates [k5a] @4; opens from [k4]; states [as_1] at approximate strength; formula-free
   P2 (Eq + gloss): expands [k5a] @4; introduces [eq_operator]; defines [s_x, s_m, s_g, s_p, s_f, s_eps, s_a, s_B]; reduction to delay regression
@@ -58,14 +58,14 @@ IDs resolve in `contract.yaml`. No full sentences. Build order: §2, §3, §4, �
   P4 (category-X): Koopman models with inputs, [k5a]
 
 ## §1 Introduction
-  P1 (motivation): restates [k1] @3
+  P1 (motivation): external limits make a miss unusable; misses common; trimming no remedy; each correction costs a reply; restates [k1] @3
   P2 (gap): expands [k3] @3; respects [nc_4]; `we are not aware of`
   P3 (motivation): expands [k2] @3 with [c1, c2, c3]
-  P4 (motivation): expands [k4] @3
+  P4 (motivation): expands [k4] @3; fig_whatwhy (what, why; schematic)
   P5 (contributions): [k5a, k5b, k5c] @2 plus the check inside the model [c6, c7]; headline [c4] for [k6]
 
 ## §0 Abstract
-  P1 (gap): restates [k3] @2; symptom [k2]; diagnosis [k4] with [c2]; method [k5a, k5b, k5c]; result [c4] for [k6]; mechanism [c7]
+  P1 (gap): symptom [k2]; diagnosis [k4], logic only, no example or copy rates; method [k5a, k5b, k5c]; result [c4] for [k6]; mechanism [c7]
 
 ## Appendix
   A (theory): propositions and proofs, [k5a, k5c]

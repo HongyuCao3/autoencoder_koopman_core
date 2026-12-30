@@ -6,11 +6,12 @@
 \label{sec:overview}
 
 A request does two jobs: it states the goal, and it drives the next reply.
-In Figure~\ref{fig:method}, a reply has 202 words, the limit is 200, and the controller aims for 157.
-Asked for 157 a second time, the model returns the same 202 words.
-Asked for 94, it writes a new reply of 105 words, which meets the limit.
+Take the example of Figure~\ref{fig:whatwhy}, where the goal is 90 words and a reply has 115.
+Asked for 90 again, the model returns the same 115 words.
+Asked for 70, it writes a new reply of 94 words, which is in range.
+Asked for 40, it goes too far.
 
-\textbf{KOMPAS} turns this observation into a controller in three steps: 1) model how a reply follows from a request; 2) fit that model; 3) choose the next request.
+\textbf{KOMPAS} turns this observation into a controller in three steps (Figure~\ref{fig:method}).
 In Step 1, we write one exchange as a step of a controlled system with two outcomes, a copy of the last reply or a rewrite.
 In Step 2, we fit both outcomes from conversations in which the requested number is drawn at random.
 In Step 3, we send the number with the best predicted chance of bringing a reply into range.
@@ -19,12 +20,13 @@ The language model stays frozen, and choosing a request needs no extra call to i
 \begin{figure}[t]
     \centering
     \includegraphics[width=\textwidth]{figs/fig_method.pdf}
-    \caption{\textbf{KOMPAS on one conversation.}
-    The prompt allows at most 200 words, the target is 157, and the second reply still has 202.
-    (a) The next reply is a copy or a rewrite.
-    (b) Replies to random requests on the fitting prompts of this subtask: copies stay where they were, and rewrites follow the request.
-    (c) The fitted chances for each candidate. Asking for 157 again makes a copy likely; the one-step rule of \S\ref{sec:control} picks 94.
-    (d) The two replies that Qwen3-4B gave. We picked this conversation for clarity; Section~\ref{sec:rq1} reports how often a changed number lands.}
+    \caption{\textbf{KOMPAS in three steps} (schematic, with made-up numbers).
+    In the top row, Steps 1 and 2 are done before use. Step 3 runs at every turn, until a reply lands in range or $T$ replies are used.
+    The cards below show what each step does.
+    Step 1 writes the next reply as a copy or a rewrite.
+    Step 2 fits the chance of a copy on all replies, and the next count on rewrites only.
+    Step 3 scores each candidate number by the chance that the reply is new and lands in range.
+    The panel shows the rule for one turn. With several turns left, KOMPAS scores sequences of requests and sends the first number of the best one.}
     \label{fig:method}
 \end{figure}
 
@@ -41,7 +43,8 @@ The assumption is an approximation: a reply that keeps much of the old text also
 
 \textbf{The operator.}
 The state must hold what decides between the branches and what decides where a rewrite lands.
-We use $x_t=(y_t,\,y_{t-1},\,c_t,\,m_t)$: the last two readings, the last request, and a flag $m_t$ that is one if the last reply was a copy.
+We use $x_t=(y_t,\,y_{t-1},\,c_t,\,m_t)$, which holds the last two readings, the last request, and a flag $m_t$.
+The flag is one if the last reply was a copy.
 The state also records whether a correction has been sent, which we leave out of the notation.
 At the first reply no earlier reading exists, so we set $y_{t-1}=y_t$.
 An observable $g$ is any function of the state, and the Koopman operator returns its expected value after one exchange.
@@ -53,19 +56,23 @@ With both branches in place, it mixes a map that keeps the reading and a map tha
     \label{eq:operator}
 \end{equation}
 Here $p(x,c)$ is the chance of a copy when the next request is $c$, and $\varepsilon$ is the noise of a rewrite.
-The mean reading after a rewrite is affine, $f(x_t,c)=a_1y_t+a_2y_{t-1}+Bc+b$, where $a_1,a_2$ carry the past, $B$ is the response to the request, and $b$ is an offset.
-The operator is linear in $g$, although $p$ depends on the state and the request.
-We therefore do not claim a finite linear model of the reply.
+The mean reading after a rewrite is affine, $f(x_t,c)=a_1y_t+a_2y_{t-1}+Bc+b$.
+The coefficients $a_1,a_2$ carry the past, $B$ is the response to the request, and $b$ is an offset.
+The operator is linear in $g$.
+Its weight $p$ depends on the state and the request, so we do not claim a finite linear model of the reply.
 With $p=0$, Eq.~(\ref{eq:operator}) reduces to a delay regression with the request as an external input, which is the usual linear predictor for control \citep{korda2018koopman}.
 
 \textbf{What copying does to the dynamics.}
 The spectrum of $\mathcal{K}_c$ shows what happens while the request is held fixed.
 Take one lag ($a_2=0$, $a_1=a$ with $|a|<1$) and a constant chance $p<1$.
-On polynomials of the reading, the eigenvalues are $p+(1-p)a^n$, and the resting point $(Bc+b)/(1-a)$ does not depend on $p$ (Proposition~\ref{prop:spectrum}).
+On polynomials of the reading, the eigenvalues are $p+(1-p)a^n$.
+The resting point $(Bc+b)/(1-a)$ does not depend on $p$ (Proposition~\ref{prop:spectrum}).
 For $a\geq0$ and $p>0$, every mode decays more slowly than without copies.
 A run of copies thus slows the approach to the resting point and does not move it.
-A linear model with the same average next reading has eigenvalues $(p+(1-p)a)^n$, which are smaller for $n\geq2$ when $0\leq a<1$ and $0<p<1$ (Proposition~\ref{prop:linear}).
-Such a model can match the average next reading, but it cannot match the full distribution, because a copy leaves a spike at the old reading.
+A linear model with the same average next reading has eigenvalues $(p+(1-p)a)^n$.
+For $n\geq2$, $0\leq a<1$, and $0<p<1$, these are smaller (Proposition~\ref{prop:linear}).
+Such a model can match the average next reading, but not the full distribution.
+The reason is that a copy leaves a spike at the old reading.
 These statements concern the fitted model, not the language model.
 Appendix~\ref{app:theory} gives the proofs and the two-lag version.
 
@@ -76,12 +83,14 @@ Appendix~\ref{app:theory} gives the proofs and the two-lag version.
 Two branches raise a question that a single regression does not: what makes a copy more likely.
 Conversations that restate the goal cannot answer it.
 Their request stays the same, so its effect cannot be told apart from that of the prompt or of a long history.
-Drawing the request at random breaks this tie, because the number then depends on neither the prompt nor the replies so far.
+Drawing the request at random breaks this tie, because chance now decides whether the request changes and by how much.
 \uline{We randomize because a request that never changes cannot show what a change would do.}
 
 \textbf{Two separate fits.}
-On a set of fitting prompts, every correction asks for a number drawn with equal chance from a grid like that of \S\ref{sec:control}, centered on the number stated in the prompt.
-The rewrite branch $(a_1,a_2,B,b)$ is fitted on rewritten replies only, by a regression that limits the weight of outliers, with one fit per subtask.
+On a set of fitting prompts, every correction asks for a number drawn with equal chance from a grid.
+The grid is like that of \S\ref{sec:control}, but centered on the number stated in the prompt.
+The rewrite branch $(a_1,a_2,B,b)$ is fitted on rewritten replies only, with one fit per subtask.
+The regression limits the weight of outliers.
 Its residuals serve as the distribution of $\varepsilon$.
 The copy branch asks how the request looks to the model, for example whether it repeats the last one:
 \begin{equation}
@@ -101,12 +110,13 @@ Both fits are small convex or reweighted least-squares problems and touch no par
 The fitted model can now say what each request would bring, which leaves the question of what to want from it.
 Asking for the target is best only if the model neither copies nor misses in a predictable direction.
 A request that differs from the last one lowers the chance of a copy, but one that lies far away lands far away.
-\uline{A good request must avoid a copy and land well, so the controller weighs both and lets the target serve only as the center of the search.}
+\uline{A good request must avoid a copy and land well. The controller therefore weighs both, and the target serves only as the center of the search.}
 
 \textbf{The choice.}
 Let $\mathcal{C}$ be a small grid of numbers around the target.
 When the current reading is out of range, a copy cannot succeed.
-The chance that the next reply lands in range is therefore a product, $h(x_t,c)=\bigl(1-p(x_t,c)\bigr)\,q(x_t,c)$, where $q(x_t,c)$ is the chance that a rewrite lands in $\mathcal{Y}$.
+The chance that the next reply lands in range is therefore a product, $h(x_t,c)=\bigl(1-p(x_t,c)\bigr)\,q(x_t,c)$.
+Here $q(x_t,c)$ is the chance that a rewrite lands in $\mathcal{Y}$.
 With several turns left, KOMPAS extends this one-step rule to the sequence of requests with the best chance of at least one success:
 \begin{equation}
     \max_{c_{t+1},\dots,c_T\in\mathcal{C}}\ \Pr\nolimits_{\mathcal{K}}\bigl(y_s\in\mathcal{Y}\ \text{for some}\ t<s\leq T\,\bigm|\,x_t\bigr).
@@ -121,6 +131,7 @@ The loss of this one-step rule from estimation error is then at most twice the l
 
 \textbf{Stopping and delivery.}
 The controller stops at the first reading in $\mathcal{Y}$ and delivers that reply.
-If all $T$ replies miss, it delivers the one whose reading is nearest the range, and the earliest of these if there are several.
+If all $T$ replies miss, it delivers the one whose reading is nearest the range.
+A tie goes to the earliest reply.
 The rule uses readings only.
-Section~\ref{sec:exp} tests the diagnosis first, then the controller, and then the operator.
+Section~\ref{sec:exp} tests the diagnosis, the controller, and the operator, in that order.

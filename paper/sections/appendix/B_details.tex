@@ -2,8 +2,10 @@
 \label{app:details}
 
 \textbf{Prompts.}
-IFBench gives subtasks on words (WC), distinct words (UWC), sentences (NS), and paragraphs (NP); IFEval gives keyword frequency (KF), WC, NS, and NP.
-COLLIE gives words, sentences, and paragraphs with counts of characters, words, or sentences; we keep its structures that have a numeric target.
+IFBench gives subtasks on words (WC), distinct words (UWC), sentences (NS), and paragraphs (NP).
+IFEval gives keyword frequency (KF), WC, NS, and NP.
+COLLIE gives words, sentences, and paragraphs with counts of characters, words, or sentences.
+We keep its structures that have a numeric target.
 Prompts are split by their first user message, so no prompt appears on both sides.
 The separator in the IFBench NP prompts is changed from ``* * *'' to ``***'', because the official checker accepts only the latter.
 
@@ -18,18 +20,21 @@ When this gives fewer than five distinct integers, we add the neighbors at dista
 For an exact requirement the target is that number, and for a two-sided range it is the midpoint.
 For a one-sided limit (286 of 651 evaluation prompts) the target sits inside the range by a margin.
 The margin is one residual standard deviation of the affine model on fitting prompts, capped at 40\% of the limit.
-We added it after a pilot on 34 evaluation prompts of IFEval WC (Qwen3-4B, one seed) showed that aiming at the limit itself makes accurate control fail the check.
+We added it after a pilot on 34 evaluation prompts of IFEval WC (Qwen3-4B, one seed).
+The pilot showed that aiming at the limit itself makes accurate control fail the check.
 All multi-turn controllers use the same target, so Restate and Alternate also gain from this margin.
 
 \textbf{Fitting.}
 The rewrite branch uses a Huber regression and the copy branch a ridge logistic regression, one pair per seed.
 There are 12 groups for the rewrite branch, since COLLIE sentences are counted in words or characters.
-Planning enumerates all request sequences and averages over 256 shared scenarios; the last turn is computed in closed form.
+Planning enumerates all request sequences and averages over 256 shared scenarios.
+The last turn is computed in closed form.
 
 \textbf{Generation.}
 We sample with top-$p$ 0.8 and top-$k$ 20, and allow 2,048 new tokens per reply.
 Random seeds depend on the seed, the prompt, and the turn, and not on the controller.
-For KOMPAS, 1.6\% (4B) and 2.8\% (8B) of the replies reach the token limit; for first replies the shares are 2.1\% and 5.7\%.  % confirm json cap_hit
+For KOMPAS, 1.6\% (4B) and 2.8\% (8B) of the replies reach the token limit.
+For first replies the shares are 2.1\% and 5.7\%.  % confirm json cap_hit
 
 \begin{table}[h]
     \centering
@@ -51,7 +56,8 @@ On the public benchmarks, a corrected but fixed request did not beat restating.
 
 \textbf{Design.}
 We take Restate conversations that are out of range after turn two and generate turn three in nine ways, with the same random seed.
-There are 616 conversations on 250 prompts (4B) and 610 on 254 prompts (8B); COLLIE paragraphs are left out, because their count is almost always met.
+There are 616 conversations on 250 prompts (4B) and 610 on 254 prompts (8B).
+COLLIE paragraphs are left out, because their count is almost always met.
 The other number is chosen by the one-step rule of \S\ref{sec:control}, from the candidates that are neither the target nor the current reading.
 The readings and the criteria were fixed before the run.
 As a check, the original condition copies at a rate within 0.011 (4B) and 0.008 (8B) of the stored conversations.
@@ -73,6 +79,7 @@ The no-copy sentence is ``Do not return the previous response unchanged.'', adde
 \textbf{Wording has an effect of its own, in either direction.}
 W2 lowers copying on 4B, and W3 raises it on both models.
 Averaged over the three wordings, changing the number brings more replies into range, by 0.082 [0.051, 0.115] (4B) and 0.179 [0.137, 0.223] (8B).
-Against W2 alone, the 4B difference is 0.010 [$-$0.019, 0.042] and does not separate; on 8B it is 0.152 [0.110, 0.195].
+Against W2 alone, the 4B difference is 0.010 [$-$0.019, 0.042] and does not separate.
+On 8B it is 0.152 [0.110, 0.195].
 We computed the comparison with single wordings after seeing the results.
 We wrote the wordings ourselves, and the test covers one turn on prompts analyzed before.

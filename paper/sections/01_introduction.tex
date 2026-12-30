@@ -2,15 +2,22 @@
 \section{Introduction}
 \label{sec:intro}
 
-A reply from a language model often misses a stated requirement: a summary runs over its word limit, or a story has too few sentences.
-The usual response is to say so in the next turn and ask again.
+Text from a language model often has to fit a space that someone else has fixed.
+A video title may be capped at 100 characters, and a text box in an app holds only so many words.
+Professionals who build on these models report such limits from platforms and interfaces \citetodo{arXiv:2404.07362}.
+There, a reply that misses the limit cannot be used as it is, however good its content.
+Such misses are common: GPT-4 Turbo violates length limits almost half the time \citetodo{arXiv:2406.17744}.
+Cutting the text can remove its ending, and no cut can add a missing sentence.
+The usual response is to report the error and ask again, which costs one more reply each time.
 For attributes that a program can count, this correction can be exact: it can state how many words the reply has and how many are wanted.
-We study this loop with black-box access.
-A controller reads each reply, chooses the next request, and never sees weights or logits.
+We study this loop with black-box access: a controller reads each reply, chooses the next request, and never sees weights or logits (Figure~\ref{fig:whatwhy}a).
 
 Why does correction over several turns fail?
-Studies of self-correction point to the feedback: most failures examined in one study trace back to it \citetodo{arXiv:2303.17651}, and correction works well when external feedback is reliable \citetodo{arXiv:2406.01297}.
-Others point to training on single-turn rewards, which makes models repeat their answers \citetodo{arXiv:2507.14295}, or to earlier errors left in the history \citetodo{arXiv:2510.00777; arXiv:2505.06120}.
+Studies of self-correction point to the feedback.
+Most failures examined in one study trace back to it \citetodo{arXiv:2303.17651}.
+With reliable external feedback, correction works well \citetodo{arXiv:2406.01297}.
+Others point to training: single-turn rewards make models repeat their answers \citetodo{arXiv:2507.14295}.
+Still others point to earlier errors left in the history \citetodo{arXiv:2510.00777; arXiv:2505.06120}.
 Each diagnosis suggests a remedy: better feedback, different training, or an edited context.
 Control-theoretic work asks which attribute values a conversation can reach, and leaves the choice of inputs to future work \citep{cheng2026genctrl}.
 Across these studies the goal also serves as the request.
@@ -23,21 +30,37 @@ Among those still being corrected, 94\% and 85\% of the replies are by then word
 Two explanations fit this stall: the model can do no better, or the request no longer moves it.
 While the request stays fixed, the two look the same.
 We therefore draw requests at random.
-Asked for the same number twice in a row, the models return their previous reply 80\% and 66\% of the time; asked for a different number, 19\% and 15\%.  % 0.795 / 0.655; 0.193 / 0.146
-The number matters more than the wording: when one correction has failed, rewording the request around the same number still leaves copy rates of 70\% and 62\% on average.  % 0.702 / 0.618
+Asked for the same number twice in a row, the models return their previous reply 80\% and 66\% of the time.
+Asked for a different number, they do so 19\% and 15\% of the time.  % 0.795 / 0.655; 0.193 / 0.146
+The number matters more than the wording.
+After one failed correction, rewording the request around the same number still leaves copy rates of 70\% and 62\% on average.  % 0.702 / 0.618
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figs/fig_whatwhy.pdf}
+    \caption{\textbf{The task, and why the request can differ from the goal} (schematic, with made-up numbers).
+    (a) A controller reads the count of each reply and picks the number to ask for next.
+    (b) The goal is 90 words. Asking for 90 again tends to bring back the same text, and asking for another number tends to bring a new one.
+    (c) The size of the change matters too. A repeated number is copied, and a distant one overshoots the range.}
+    \label{fig:whatwhy}
+\end{figure}
 
 \textbf{The key insight is that a request is an input, not only a statement of the goal.}
 A request does two jobs: it tells the model what is wanted, and it drives the next reply.
-Restating the goal every turn sends the same input again.
-The goal is given, but the number we ask for is ours to choose, and the best choice is not always the goal.
-Choosing it requires a prediction of what each request will bring.
+Restating the goal every turn sends the same input again (Figure~\ref{fig:whatwhy}b).
+The goal is given, but the number we ask for is ours to choose.
+The best choice is not always the goal.
+Choosing it requires a prediction of what each request will bring (Figure~\ref{fig:whatwhy}c).
 Alternating between nearby numbers without such a prediction captures only part of the gain in pass rate.
 
 \textbf{KOMPAS} makes this choice by treating each request and reply as one step of a controlled system.
-At each step the model either copies its last reply, which leaves the count unchanged, or rewrites it.
-An affine model predicts where a rewrite lands from recent counts and the request, and a logistic model gives the chance of a copy.
+At each step the model either copies its last reply or rewrites it.
+A copy leaves the count unchanged.
+An affine model predicts where a rewrite lands from recent counts and the request.
+A logistic model gives the chance of a copy.
 One stochastic Koopman operator holds both cases, and we fit it from replies to randomly drawn requests.
-The operator also accounts for the stall: with the request held fixed, copies slow the approach to the resting point without moving it.
+The operator also accounts for the stall.
+While the request is held fixed, copies slow the approach to the resting point but do not move it.
 At each turn KOMPAS sends the request with the best predicted chance of bringing a reply into range.
 
 On 651 prompts from three public benchmarks, KOMPAS raises the pass rate over the first reply by 13 points on both models.  % 0.133 / 0.132
@@ -47,5 +70,5 @@ Our contributions are as follows.
     \item \textbf{A diagnosis of the stall.} Correction stalls even with exact feedback. Randomly drawn requests show that repeating the number brings back the same reply, and that asking for another number breaks most of this copying.
     \item \textbf{A model of the reply with two branches, copy or rewrite.} It takes the request as an input and holds both branches in one stochastic Koopman operator. With the copy branch removed, it reduces to a delay regression with an external input.
     \item \textbf{A black-box controller that chooses what to ask for.} It selects each request from the fitted model, and beats both restating the goal and alternating without a model.
-    \item \textbf{An account of the stall, checked in behavior and inside the model.} The operator reproduces the late stall that a linear model misses. The hidden state right before a reply adds to visible features in predicting a copy, and using it makes the operator more accurate.
+    \item \textbf{An account of the stall, checked in behavior and inside the model.} The operator reproduces the late stall that a linear model misses. The hidden state right before a reply adds to visible features in predicting a copy. Using it makes the operator more accurate.
 \end{enumerate}

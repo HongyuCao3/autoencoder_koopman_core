@@ -28,14 +28,16 @@ Propositions~\ref{prop:choice} and \ref{prop:planning} need none of this.
 \begin{proof}
 (i) Expanding, $\mathcal{Q}y^n=a^ny^n$ plus terms of lower degree.
 In the basis $1,y,\dots,y^N$ the matrix of $\mathcal{Q}$ is triangular with diagonal $a^n$, so that of $\mathcal{P}=pI+(1-p)\mathcal{Q}$ is triangular with diagonal $p+(1-p)a^n$.
-(ii) $\pi\mathcal{P}=p\,\pi+(1-p)\,\pi\mathcal{Q}$, which equals $\pi$ if and only if $\pi\mathcal{Q}=\pi$, since $p<1$.
+(ii) We have $\pi\mathcal{P}=p\,\pi+(1-p)\,\pi\mathcal{Q}$.
+Since $p<1$, this equals $\pi$ if and only if $\pi\mathcal{Q}=\pi$.
 Taking means in $\pi\mathcal{Q}=\pi$ gives $\mu=a\mu+u$.
 (iii) $\mathbb{E}[y'\mid y]=(p+(1-p)a)y+(1-p)u$, and in stationarity the slope of this line is the autocorrelation.
 (iv) is algebra; for $a\geq0$, $0\leq a^n<1$.
 \end{proof}
 
 The condition $a\geq0$ matters.
-Eigenvalues always move toward one, but a negative mode can become faster on the way: $a=-0.5$ and $p=0.3$ give $\lambda_1=-0.05$.
+Eigenvalues always move toward one, but a negative mode can become faster on the way.
+For example, $a=-0.5$ and $p=0.3$ give $\lambda_1=-0.05$.
 
 \textbf{Two readings of history.}
 The fitted model uses $y'=a_1y+a_2y_{-}+u+\varepsilon$ for a rewrite, where $y_{-}$ is the reading before $y$.
@@ -43,20 +45,24 @@ Its mean follows the polynomial $f_p(\lambda)=\lambda^2-(p+(1-p)a_1)\lambda-(1-p
 
 \begin{proposition}\label{prop:twolag}
 Any stationary law with finite mean has mean $u/(1-a_1-a_2)$ for every $p<1$, provided $a_1+a_2\neq1$.
-If $f_0$ has both roots inside the unit circle and its largest root $\lambda_0$ is real with $0<\lambda_0<1$, then for $0<p<1$ the largest real root of $f_p$ lies in $(\lambda_0,1)$.
+Suppose $f_0$ has both roots inside the unit circle, and its largest root $\lambda_0$ is real with $0<\lambda_0<1$.
+Then for $0<p<1$ the largest real root of $f_p$ lies in $(\lambda_0,1)$.
 \end{proposition}
 \begin{proof}
-Stationarity gives $\mu=p\mu+(1-p)((a_1+a_2)\mu+u)$; cancel $1-p$.
+Stationarity gives $\mu=p\mu+(1-p)((a_1+a_2)\mu+u)$, and cancelling $1-p$ gives the mean.
 For the root, $f_p(\lambda)=(1-p)f_0(\lambda)+p\lambda(\lambda-1)$, so $f_p(\lambda_0)=p\lambda_0(\lambda_0-1)<0$.
-Both roots of $f_0$ lie below one, so $f_0(1)>0$ and $f_p(1)=(1-p)f_0(1)>0$: there is a root in $(\lambda_0,1)$.
+Both roots of $f_0$ lie below one, so $f_0(1)>0$ and $f_p(1)=(1-p)f_0(1)>0$.
+Hence $f_p$ has a root in $(\lambda_0,1)$.
 For $\lambda\geq1$ both terms are nonnegative and the first is positive.
 Hence no root lies at or beyond one.
 \end{proof}
 
 With two lags only the mean is preserved, not the whole law.
-Of the 72 fits (12 groups, two models, three seeds), 71 are stable; the exception has largest root 1.005.
+Of the 72 fits (12 groups, two models, three seeds), 71 are stable.
+The exception has largest root 1.005.
 The largest real root is positive in 54 fits.
-In 9 fits the roots are complex, where the proposition is silent, and in the other 9 both roots are at most 0.02 in size.
+In 9 fits the roots are complex, where the proposition is silent.
+In the other 9, both roots are at most 0.02 in size.
 
 \subsection{A Linear Model with Independent Noise Cannot Reproduce This}
 Let $\ell=p+(1-p)a$ and take $y'=\ell y+(1-p)u+e$ with mean-zero $e$ independent of $y$.
@@ -82,7 +88,8 @@ That it does so in our data is a measurement (\S\ref{sec:rq3}).
 \subsection{Choosing One Request}
 
 \begin{proposition}\label{prop:choice}
-Let the current reading be out of range. For request $c$, let $p_c$ be the chance of a copy and $q_c$ the chance that a rewrite lands in range, so that success has chance $h_c=(1-p_c)q_c$.
+Let the current reading be out of range. For request $c$, let $p_c$ be the chance of a copy and $q_c$ the chance that a rewrite lands in range.
+The chance of success is $h_c=(1-p_c)q_c$.
 If $\hat c$ maximizes $\hat h_c=(1-\hat p_c)\hat q_c$ over a finite set, then
 \begin{equation*}
     \max_c h_c-h_{\hat c}\ \leq\ 2\max_c\bigl(|\hat p_c-p_c|+|\hat q_c-q_c|\bigr).
@@ -99,7 +106,8 @@ With $c^\star$ the true best, $h_{c^\star}-h_{\hat c}\leq(\hat h_{c^\star}+\delt
 
 \begin{proposition}\label{prop:planning}
 Suppose the process stops at the first success and $H$ requests remain.
-Let $h^\star(x)=\max_ch_c(x)$, let $x_1$ be the current state, and for $t=2,\dots,H$ let $M_t$ and $m_t$ be the supremum and infimum of $h^\star$ over the states reachable at step $t$ without success.
+Let $h^\star(x)=\max_ch_c(x)$, and let $x_1$ be the current state.
+For $t=2,\dots,H$, let $M_t$ and $m_t$ be the supremum and infimum of $h^\star$ over the states reachable at step $t$ without success.
 Let $V^\star$ be the best chance of success within $H$ requests, and $V^{g}$ that of the greedy rule, which maximizes $h_c$ at each step. Then
 \begin{equation*}
     0\leq V^\star-V^{g}\leq(1-h^\star(x_1))\Bigl[\prod_{t=2}^{H}(1-m_t)-\prod_{t=2}^{H}(1-M_t)\Bigr]\leq(1-h^\star(x_1))\sum_{t=2}^{H}(M_t-m_t).
@@ -117,5 +125,6 @@ On the fitted models this bound is 0.125 $\pm$ 0.011 (4B) and 0.101 $\pm$ 0.027 
 We therefore solved the planning problem by dynamic programming, for every evaluation prompt whose first reply missed.
 Inside the fitted model, the best possible policy exceeds the greedy rule by 0.008 $\pm$ 0.003 (4B) and 0.004 $\pm$ 0.001 (8B) in the chance of landing in range by turn five.
 On the language models, planning over all remaining turns and looking one reply ahead tie as well (Table~\ref{tab:control}).
-The fitted model is optimistic about control: it expects the greedy rule to beat restating by 0.123 $\pm$ 0.019 and 0.121 $\pm$ 0.010, against a measured 0.032 $\pm$ 0.016 and 0.034 $\pm$ 0.013.
+The fitted model is optimistic about control.
+It expects the greedy rule to beat restating by 0.123 $\pm$ 0.019 and 0.121 $\pm$ 0.010, against a measured 0.032 $\pm$ 0.016 and 0.034 $\pm$ 0.013.
 This analysis was run after the measured tie was known.

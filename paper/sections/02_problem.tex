@@ -12,7 +12,10 @@ If $y_t$ is outside $\mathcal{Y}$, the controller sends a correction that states
 The target $r\in\mathcal{Y}$ is the number we want, and the requested number $c_{t+1}$ may differ from $r$.
 For a one-sided limit, $r$ lies inside the limit by a margin.
 The output is one delivered reply.
-The task imposes three constraints: 1) no access to weights, hidden states, or logits; 2) at most $T$ replies; 3) decisions based on readings alone.
+The task imposes three constraints.
+The controller has no access to weights, hidden states, or logits.
+It may use at most $T$ replies.
+It decides from readings alone.
 The benchmark's checker is never called.
 
 \textbf{Objective and Evaluation.}

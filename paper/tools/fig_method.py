@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Method figure. Reads paper/figs/method_example.json (export_method_example.py); writes paper/figs/fig_method.pdf.
+"""One real conversation. Reads paper/figs/method_example.json (export_method_example.py); writes paper/figs/fig_method_example.pdf.
+
+Not used in the paper since 2026-12-30: it shows experimental data, so the method figure is now tools/fig_explainer.py.
 
 Drawn at print size (6.5 in), so font sizes are the printed ones.
 """
@@ -100,4 +102,4 @@ for y1, num, r, col, fc, res in ((36, target, D["next"]["same"], ORANGE, "#fef0e
     box(d, 1, y1, 39, 16, ("Restate: " if num == target else "KOMPAS: ") + f"ask for {num}", ec=col, fc="white")
     arrow(d, (40, y1 + 8), (50, y1 + 8), col)
     box(d, 50, y1, 49, 16, res.format(r["y"]), ec=col, fc=fc)
-fig.savefig(HERE / "fig_method.pdf")
+fig.savefig(HERE / "fig_method_example.pdf")

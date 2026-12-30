@@ -23,7 +23,8 @@ It is strength 4 at the last prompt token for 4B, and strength 8 at that token a
 The gap in copy rate between pushing toward and away from copying exceeds that of a random direction by 0.022 [$-$0.001, 0.046] on 4B.
 On 8B it exceeds it by 0.241 [0.193, 0.287].
 
-A preset test asked for two things: the copying direction beats a random one, and the response $B$ of the rewrites changes by at most 20\%.
+A preset test asked for two things.
+The copying direction must beat a random one, and the response $B$ of the rewrites must change by at most 20\%.
 Neither model met both.
 On 4B the first condition failed.
 On 8B the second was inconclusive, at $-$0.121 [$-$0.204, $-$0.039], and broken replies rose from 0.004 to 0.020.
@@ -41,7 +42,8 @@ On steering readability, it ties a fixed schedule that spends about a third of t
 \textbf{Two extensions.}
 We tried to steer two counts at once, and to let the model choose which count to request.
 Neither met its preset criterion on development prompts, and we stopped both.
-The joint controller beat restating by 0.049 [0.022, 0.076] but not two separate controllers, 0.013 [$-$0.016, 0.042].
+The joint controller beat restating by 0.049 [0.022, 0.076].
+It did not beat two separate controllers, with a difference of 0.013 [$-$0.016, 0.042].
 The chosen count did not separate from always asking for more words, at 0.015 [$-$0.011, 0.043] pooled over both models.
 
 \textbf{RE-Control.}
