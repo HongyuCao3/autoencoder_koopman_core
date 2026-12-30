@@ -54,6 +54,8 @@
 | D43 | 2026-12-30 | 每句话的逻辑转折不超过两次，**对论文所有内容生效**：正文、摘要、附录、证明、图表标题。冒号、分号和表示因果、推论、对比的连接词都算转折；一句话并列两个独立结果时拆成两句。`tools/sentence_gate.py` 已相应扩展（原先跳过摘要和图表标题，也不数冒号与 since / then / therefore 等）。中文译稿同步拆句。 | 扩展 D8 |
 | D44 | 2026-12-30 | 方法图拆成两张：Figure 1（引言）讲 what + why，Figure 2（方法）讲 how，仿 ConceptAttentionPlus 的 whatwhy / method4。**实验章之前的图不用实验数据**，只用自拟数字，图注写明 schematic。脚本 `tools/fig_explainer.py`；旧图脚本 `fig_method.py` 保留但不进论文。 | — |
 | D45 | 2026-12-30 | 所有数据图与示意图采用 Clemson 配色，色值取自 clemson.edu/brand/color，统一放在 `tools/palette.py`，画图脚本不得另写色值。示意图：橙 = 照抄，紫（Regalia）= 重写，绿（Bowman）= 达标 / KOMPAS。数据图：紫 = Qwen3-4B 或算子，橙 = Qwen3-8B 或线性模型，深灰 = 实测。橙色小字改用 Campus Brick 以保证对比度。 | — |
+| D46 | 2026-12-30 | 实验分析段**不重复图表中已有的数字**，只写趋势和解释；没有直接证据的解释写成 may / suggests。正文只保留图表里没有的关键数（随机要求下的照抄率）和两个主对比的百分点。成对差值与区间移到附录三张表 `tab_pairs`、`tab_rollout`、`tab_number`，由 `tools/build_tmlr.py` 从结果 json 生成。 | — |
+| D47 | 2026-12-30 | 两张实验数据图（照抄、停滞）合并为一张全宽四面板图 `fig_behavior`，一行排开。(a, b) 紫 / 橙 = Qwen3-4B / 8B；(c, d) 改用深灰 = 实测、绿 = 算子、浅灰虚线 = 线性模型，同一张图内一色一义。柱上不标数值，精确值见附录表。 | 细化 D45 的数据图配色 |
 
 ## 已执行的操作性裁决（不进表，但有约束力）
 

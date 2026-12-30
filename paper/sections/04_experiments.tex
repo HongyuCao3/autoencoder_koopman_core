@@ -46,46 +46,43 @@ For (b) we use conversations in which each request is drawn at random, and then 
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=\textwidth]{figs/fig_copy.pdf}
-    \caption{\textbf{Repeating the number brings back the same reply.}
+    \includegraphics[width=\textwidth]{figs/fig_behavior.pdf}
+    \caption{\textbf{Repeating the number brings back the same reply, and the operator reproduces the late stall.}
     (a) Share of replies that copy the previous one word for word, among conversations still being corrected.
-    (b) The next reply in stalled conversations, for four ways to ask. The reworded bar averages three wordings.
-    Error bars show the standard deviation over three seeds.}
-    \label{fig:copy}
+    (b) The same share for the next reply in stalled conversations, for four ways to ask. The first three keep the number: unchanged, reworded (mean of three wordings), and with a no-copy sentence added.
+    (c, d) Share of the remaining prompts that enter the range at each turn while the goal is restated. Both predictors see only the first reading.
+    Turn two is the first correction. Error bars show the standard deviation over three seeds.}
+    \label{fig:behavior}
 \end{figure}
 
 \textbf{Correction stalls although its feedback is exact.}
-Each correction states the true count and the target.
-After four corrections, 0.630 $\pm$ 0.032 (4B) and 0.496 $\pm$ 0.026 (8B) of the prompts missed at first are still out of range.  % open_loop_*.json fixed_target/observed, 1 - cumulative
-By then copies make up most of the replies, at 0.940 $\pm$ 0.023 and 0.846 $\pm$ 0.030 of those still being corrected (Figure~\ref{fig:copy}a).  % same, copied[-1]
+Each correction states the true count and the target, yet about half or more of the prompts missed at first are still out of range after four corrections.  % open_loop_*.json fixed_target/observed, 1 - cumulative: 0.630 / 0.496
+Copying grows with every turn on both models, until most replies still being corrected repeat the one before (Figure~\ref{fig:behavior}a).
+Part of this growth may be selection, because prompts that respond to correction leave the pool.
 A stall of this kind has two readings: the model can do no better, or the request no longer moves it.
 
 \textbf{An unchanged number makes a copy far more likely.}
-When the random draw repeats the last number, the reply is a verbatim copy with probability 0.795 $\pm$ 0.023 (4B) and 0.655 $\pm$ 0.011 (8B).  % tmlr_claims_draft sec. 4 item 1
-When the number differs, the probability is 0.193 $\pm$ 0.009 and 0.146 $\pm$ 0.009.
-These rates leave out first corrections, COLLIE paragraphs, and requests equal to the current reading.
-Prompts with small targets have fewer candidates and so repeat a number more often.
-We therefore also compare within subtask and previous-copy status, and the gap stays at 0.540 [0.499, 0.587] and 0.471 [0.428, 0.513].  % ctrl_bench_copying_diagnosis.md sec. 1
-The draw ignores all earlier replies.
-A stubborn history therefore does not explain why a repeated number is copied more.
-The models do have other replies to give, and a changed number brings them out more often.
+Random requests tell the two readings apart, since the draw ignores all earlier replies.
+When the draw repeats the last number, the reply is a verbatim copy with probability 0.795 $\pm$ 0.023 (4B) and 0.655 $\pm$ 0.011 (8B).  % tmlr_claims_draft sec. 4 item 1
+When the number differs, the probability falls to 0.193 $\pm$ 0.009 and 0.146 $\pm$ 0.009.
+The gap is not explained by the kind of task or by an earlier copy.
+It remains when we compare within subtask and previous-copy status (Appendix~\ref{app:wording}).
+The models thus do have other replies to give, and a changed number brings them out more often.
 
 \textbf{The number matters more than the wording.}
-A new number also changes the sentence, so we separate the two.
-We take stalled conversations, meaning those that Restate left out of range after one correction.
-For each, we generate the next reply in several ways (Figure~\ref{fig:copy}b).  % 616 / 610 conversations; branch at turn 3
-Changing the number lowers copying by 0.479 [0.429, 0.529] (4B) and 0.369 [0.320, 0.417] (8B).  % wording_ablation_results.md sec. 2
-Rewording around the same number has a mixed effect, averaged over three wordings.
-It lowers copying by 0.034 [0.004, 0.063] on 4B and raises it by 0.078 [0.049, 0.108] on 8B.
-Adding ``Do not return the previous response unchanged'' lowers copying by 0.144 and 0.054.
+A new number also changes the sentence, so we separate the two in stalled conversations, meaning those that Restate left out of range after one correction.  % 616 / 610 conversations; branch at turn 3
+Only a new number breaks most of the copying (Figure~\ref{fig:behavior}b).
+Rewording around the same number has a small effect whose direction differs between the models: a little less copying on 4B, more on 8B.
+Telling the model not to return the same text helps on both, but far less than a new number does.
+One explanation is that a repeated number leaves the task as it was, so the last reply still looks like an answer to it.
+Our test shows the effect of the number and does not test this explanation.
 
 \textbf{A changed reply is not yet a correct one.}
-The changed number, chosen by our model, brings 0.179 $\pm$ 0.010 (4B) and 0.334 $\pm$ 0.022 (8B) of these hard cases into range.
-The no-copy sentence brings 0.146 $\pm$ 0.032 and 0.231 $\pm$ 0.008.
-The two do not separate on 4B, with a difference of 0.032 [$-$0.005, 0.072].
-On 8B the difference is 0.103 [0.064, 0.146].
-Most changes are small: 88\% and 82\% of the five-word fragments of the old reply remain.  % kept other W0: 0.881 / 0.820
-\uline{Correction does stall under exact feedback. On 4B, changing the number lowers copying by more than ten times the average effect of rewording. On 8B, rewording does not lower it at all.}
+Even with a new number, most of these hard cases stay out of range (Table~\ref{tab:wording}).
+One reason may be that most changes are small and keep the greater part of the old text (Appendix~\ref{app:wording}).  % kept other W0: 0.881 / 0.820
+On 8B the new number brings more replies into range than the no-copy sentence, and on 4B the two do not separate.
+Breaking the copy opens the way, and the size of the move still has to be chosen.
+\uline{Correction does stall under exact feedback. Changing the number breaks most of the copying, and rewording on average does not.}
 
 \subsection{Does Choosing the Request Beat Restating It?}
 \label{sec:rq2}
@@ -105,33 +102,42 @@ Table~\ref{tab:control} compares the controllers on the 651 evaluation prompts.
 \end{table}
 
 \textbf{A chosen request passes more often than both simple rules.}
-KOMPAS beats Restate by 0.029 [0.016, 0.042] (4B) and 0.027 [0.013, 0.043] (8B).  % ctrl_bench_v3_results.md sec. 2 V3-1
-It beats Alternate by 0.015 [0.003, 0.028] and 0.020 [0.007, 0.036].  % V3-2
-The underlying driver is the fitted response, which says where a reply will move.
-A fixed rule does not use it.
-In range, KOMPAS is ahead of Restate by 0.033 [0.019, 0.047] and 0.026 [0.010, 0.043].
-It does not separate from Alternate there, at 0.006 [$-$0.008, 0.020] and 0.015 [$-$0.000, 0.031].  % confirm json count_ok
+The ranking is the same on both models: correcting beats not correcting, alternating improves on restating, and a chosen request improves on both.
+KOMPAS leads Restate by 2.9 and 2.7 points and Alternate by 1.5 and 2.0 points, and all four intervals exclude zero (Table~\ref{tab:pairs}).
 Correcting at all supplies about four fifths of the gain over the first reply, and choosing the request supplies the rest.  % (0.592-0.488)/(0.621-0.488)=0.78; 8B 0.80
+More than half of the gain over Restate comes from the two IFBench word-count subtasks (Table~\ref{tab:columns}).  % (UWC+WC)/sum of column differences: 4B 0.198/0.316, 8B 0.173/0.297
+Restating seldom succeeds there, which leaves room for a better request.
+On sentence and paragraph counts in IFBench, restating is close to the ceiling.
 
-\textbf{The full operator lowers copying and improves the count, not the pass rate.}
-The affine controller that holds its request has no copy branch, yet it also beats Restate, by 0.026 [0.011, 0.041] and 0.020 [0.009, 0.033].  % ctrl_bench_v3_results.md sec. 2, descriptive
+\textbf{Copying less is not enough: the request must also move the count the right way.}
+Alternate copies less than both affine controllers, yet its average pass rate is lower.
+It breaks the repetition without knowing where the next reply will move.
+The affine controllers know where a rewrite moves, but not when the model will copy.
+They therefore repeat requests and collect copies.
+KOMPAS uses both kinds of knowledge, and it has the lowest copy share of all multi-turn controllers.
+In range, however, its lead over Alternate does not separate from zero.
+
+\textbf{The full operator improves the count, not the pass rate.}
+The affine controller that holds its request has no copy branch, yet it also beats Restate.
 Most of the gain over Restate thus does not need the copy branch.
 The closest comparison is the affine controller that is free to change its request.
-Against it, KOMPAS cuts verbatim copies from 0.54 to 0.29 (4B) and from 0.46 to 0.28 (8B).
-More readings land in range, by 0.014 [0.004, 0.025] and 0.034 [0.023, 0.046].
-The pass rate does not separate, at 0.001 [$-$0.008, 0.010] and 0.005 [$-$0.005, 0.015].
+Against it, KOMPAS copies less and lands in range more often on both models, and the pass rate does not separate.
 The two controllers differ in the copy branch and in the objective, and we cannot tell these apart.
 The pass rate may lag because the checker also tests conditions that the count does not show.
-Looking over all remaining turns does not separate from looking one reply ahead, at 0.000 [$-$0.008, 0.008] and 0.004 [$-$0.005, 0.014].
+Of the replies from KOMPAS that fail, about a third (4B) and two fifths (8B) have a count in range.  % tab_control, (in range - pass)/(1 - pass): 0.332 / 0.423
+COLLIE is the clearest case: on its paragraphs every multi-turn controller meets the count, and no request for a count raises the pass rate.
+Looking over all remaining turns does not separate from looking one reply ahead.
+A single well-chosen step appears to capture what the operator offers within five replies.
 
 \textbf{More samples and new prompts mark the limits.}
-TMPC with 24 replies and the checker is ahead of KOMPAS by 0.058 [0.033, 0.081] and 0.062 [0.038, 0.085].  % confirm json, switch_enum - tmpc
-With five replies it does not separate from KOMPAS, which uses 2.26 and 2.18 replies on average.
-On 223 new COLLIE prompts that ask for an exact count, KOMPAS and Restate do not separate either.
-Their in-range rates differ by $-$0.009 [$-$0.042, 0.021] and $-$0.024 [$-$0.063, 0.015].
-Every controller passes at most 0.007 of these prompts.  % sec. 3
-The affine controller that holds its request is behind Restate there, by 0.037 [0.013, 0.063] and 0.069 [0.033, 0.106].
-On 274 further paragraph prompts every multi-turn controller meets the count at least 98\% of the time, and all pass at the same rate.
+TMPC with 24 replies and the checker passes more often than KOMPAS, but it does not land in range more often.
+Its lead comes from COLLIE paragraphs and IFBench word counts.  % (Para+WC)/sum: 4B 0.846/0.634, 8B 0.649/0.682
+On the paragraphs the count is always met, so the lead there comes from selecting with the checker on conditions our controller cannot read.
+With five replies TMPC does not separate from KOMPAS, which uses fewer than half as many.
+On 223 new COLLIE prompts that ask for an exact count, KOMPAS and Restate do not separate in range.
+The affine controller that holds its request does fall behind Restate there.
+These prompts say nothing about the pass rate, because almost no reply from any controller meets their other conditions.  % <= 0.007, ctrl_bench_v3_results.md sec. 3
+On 274 further paragraph prompts the count is met almost every time, and all controllers pass at the same rate.  % >= 0.98
 \uline{On the benchmark prompts, a request chosen from a fitted model beats both restating the goal and alternating without a model, on both language models.}
 
 \subsection{Does the Operator Account for the Stall?}
@@ -143,29 +149,22 @@ We roll both models forward under Restate, for each prompt whose first reply mis
 Both are fitted on the same random-request conversations, which contain few repeated requests.
 We ran this check after the main results were known.
 
-\begin{figure}[t]
-    \centering
-    \includegraphics[width=\textwidth]{figs/fig_stall.pdf}
-    \caption{\textbf{The operator reproduces the late stall.}
-    Share of the remaining prompts that enter the range at each turn while the goal is restated.
-    Both models see only the first reading. Turn two is the first correction. Error bars show the standard deviation over three seeds.}
-    \label{fig:stall}
-\end{figure}
-
 \textbf{The late turns separate the two models.}
-At turn five, 0.004 $\pm$ 0.003 (4B) and 0.040 $\pm$ 0.007 (8B) of the remaining prompts enter the range.  % open_loop_*.json hazard[-1]
-The operator predicts 0.017 $\pm$ 0.004 and 0.042 $\pm$ 0.011.
-The linear model predicts 0.112 $\pm$ 0.006 and 0.136 $\pm$ 0.017 (Figure~\ref{fig:stall}).
+At the first correction both models are close to the measured share, and they part after it (Figure~\ref{fig:behavior}c,d).
+The measured share falls toward zero by turn five.
+The operator falls with it, while the linear model levels off and keeps predicting progress that does not come.
 The underlying driver is the copy branch: it lets a reading stay where it is, turn after turn.
-With $p=0$ the same operator predicts 0.104 $\pm$ 0.007 and 0.154 $\pm$ 0.026.  % open_loop fixed_target/rewrite
+A linear model has no such state, so it predicts further movement after every miss.
+Removing the branch confirms this: with $p=0$ the same operator overestimates the late turns as the linear model does (Table~\ref{tab:rollout}).
 
-\textbf{The operator is too pessimistic in the middle.}
-By turn five, 0.370 $\pm$ 0.032 and 0.504 $\pm$ 0.026 of the missed prompts have entered the range.
-The operator predicts 0.310 $\pm$ 0.008 and 0.417 $\pm$ 0.023.
-The linear model predicts 0.535 $\pm$ 0.011 and 0.601 $\pm$ 0.020.
-On 8B the two totals are thus about equally far off, in opposite directions.
-Under Alternate the operator's totals are closer than those of the linear model: 0.463 and 0.563, against a measured 0.439 and 0.529.  % open_loop dither; linear 0.540 / 0.582
-There it predicts too few copies at turn five, 0.34 and 0.27 against 0.57 and 0.36.
+\textbf{The operator stalls too early.}
+In the middle turns it predicts fewer entries than we measure, on both models.
+One cause is the timing of copies.
+The operator expects more of them than we see at turn three and fewer at turn five, so real copying builds up more slowly and goes further.
+Its total by turn five is therefore too low, and that of the linear model is too high.
+On 8B the two totals are about equally far off.
+Under Alternate the operator gives the closer total on both models, although it predicts too few copies there.
+Its copy branch learned from conversations with few repeated requests, which may explain why it misses how copying builds up.
 \uline{The operator reproduces the late stall, which the linear model misses, although it places the stall too early.}
 
 \subsection{Is the Copying Tendency Visible inside the Model?}
@@ -203,13 +202,15 @@ For (b) we replace $p$ in the operator and leave the rewrite branch as it is.
 \end{table}
 
 \textbf{Part of the tendency is there before the first word.}
-Table~\ref{tab:hidden} shows that the hidden state lowers the log loss for copying on both models.
-A shuffled hidden state gives no such gain.
-When the request repeats the last number, the change is $-$0.065 [$-$0.125, $-$0.009] on 4B and $-$0.033 [$-$0.087, 0.025] on 8B.
-For such requests the 8B result is open.  % sec. 1, repeated stratum
+Visible features predict copies well, and the hidden state still adds to them on both models (Table~\ref{tab:hidden}).
+A shuffled hidden state gives no such gain, so the added information belongs to the conversation at hand.
+Whether the model will copy is thus partly settled before it writes, beyond what the counts and requests show.
+The gain is less certain when the request repeats the last number: it holds on 4B and is open on 8B (Appendix~\ref{app:hidden}).
 The result is a prediction, and it does not show what produces the copy.
 
 \textbf{The operator improves when its copy branch does.}
-With this $p$, the operator predicts better which replies land in range, by 0.016 and 0.014 in log loss.
+Each better source of $p$ makes the operator more accurate about which replies land in range, from no copies to visible features to the hidden state.
+The rewrite branch is the same in all three rows, so the whole gain comes from knowing better when a copy will happen.
+This supports the split into two branches, since one of them can be improved alone.
 The controller of \S\ref{sec:rq2} does not use this reading and stays black-box.
 \uline{The hidden state adds to visible features in predicting a copy, and the same operator becomes more accurate when it uses that prediction.}

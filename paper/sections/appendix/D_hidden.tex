@@ -6,6 +6,8 @@ The visible features are listed in \S\ref{sec:rq4}.
 The readout is trained and its layer selected on fitting prompts (3,264 corrections), and tested on 532 evaluation prompts (6,612 corrections over three seeds).
 Cross-validation selects layer 21 for 4B and layer 19 for 8B, counted from zero out of 36.
 Against a shuffled hidden state, the log loss for copying is lower by 0.079 [0.065, 0.094] and 0.055 [0.044, 0.067].
+When the request repeats the last number, adding the hidden state changes the log loss by $-$0.065 [$-$0.125, $-$0.009] on 4B and $-$0.033 [$-$0.087, 0.025] on 8B.
+For such requests the 8B result is open.  % koopman_activation_results.md sec. 1, repeated stratum
 
 \subsection{Copying Is Graded}
 \label{app:graded}

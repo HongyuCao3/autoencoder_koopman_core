@@ -24,6 +24,7 @@ IDs resolve in `contract.yaml`. No full sentences. Build order: §2, §3, §4, �
   P3 (closing): stop rule and delivery rule for [k5c]
 
 ## §4 Experiments
+Findings state trends and reasons; values shown in a figure or table are not repeated. Paired differences and intervals: appendix tables tab_pairs, tab_rollout, tab_number (D46).
 ### §4.1 Setup
   P1 (setup): restates [k6] @2; three benchmarks, two models, seeds, decoding
   P2 (setup): arms grouped by what they know, for [k6]; metric and intervals; development history
@@ -36,12 +37,13 @@ IDs resolve in `contract.yaml`. No full sentences. Build order: §2, §3, §4, �
 ### §4.3 Does choosing the request beat restating it?
   P1 (RQ + Setup): asks rq2 for [k6]; tests [k5c]
   P2 (Findings): [c4] for [k5c]; driver = fitted response, [m3]; main table; restating supplies about four fifths
-  P3 (Findings): ablations, [c5, m4] for [k5a]; affine model result stated; scopes out [nc_3, nc_7]
-  P4 (Cross-check): larger budgets and fresh prompts for [k5c]; scopes out [nc_5, nc_6]
-  P5 (closing): answers rq2 for [k6]
+  P3 (Findings): copying less is not enough; Alternate vs affine vs KOMPAS as two kinds of knowledge
+  P4 (Findings): ablations, [c5, m4] for [k5a]; affine model result stated; scopes out [nc_3, nc_7]
+  P5 (Cross-check): larger budgets and fresh prompts for [k5c]; scopes out [nc_5, nc_6]
+  P6 (closing): answers rq2 for [k6]
 ### §4.4 Does the operator foresee the stall?
   P1 (RQ + Setup): asks rq3 for [k6]; post hoc label
-  P2 (Findings): [c6] for [k5a]; driver [m1]; stall figure
+  P2 (Findings): [c6] for [k5a]; driver [m1]; figure panels c, d
   P3 (closing): answers rq3 for [k6]
 ### §4.5 Is the copying tendency visible inside the model?
   P1 (RQ + Setup): asks rq4 for [k6]
@@ -49,7 +51,8 @@ IDs resolve in `contract.yaml`. No full sentences. Build order: §2, §3, §4, �
   P3 (closing): answers rq4 for [k6]
 
 ## §6 Conclusion
-  P1 (takeaway): restates [k2] @2; takeaway [k4]; realization [k5a, k5b, k5c]; one number [c4] for [k6]; limits [nc_5, nc_6] and scope; one future item
+  P1 (takeaway): restates [k2] @2; takeaway [k4]; a request can be chosen → needs a prediction → realization [k5a, k5b, k5c]; late stall [c6]; one number [c4] for [k6]
+  P2 (limits → next step): scope, [nc_6]; failures with the count in range → conditions KOMPAS cannot read → why a checker with samples is ahead [nc_5] → one future item
 
 ## §5 Related Work
   P1 (category-X): correction and repetition, [k3]

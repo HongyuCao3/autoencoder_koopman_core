@@ -43,6 +43,20 @@ For first replies the shares are 2.1\% and 5.7\%.  % confirm json cap_hit
     \resizebox{\textwidth}{!}{\input{tables/tab_columns}}
 \end{table}
 
+\begin{table}[h]
+    \centering
+    \caption{Paired differences between controllers, with 95\% bootstrap intervals over prompts. The upper block uses the 651 evaluation prompts. The lower block uses 223 new COLLIE prompts, where every controller passes at most 0.007 of the prompts, so only the in-range rate is given.}
+    \label{tab:pairs}
+    \resizebox{\textwidth}{!}{\input{tables/tab_pairs}}
+\end{table}
+
+\begin{table}[h]
+    \centering
+    \caption{Measured and predicted courses, for prompts whose first reply missed. ``New, turn 5'' is the share of the remaining prompts that enter the range at turn five. ``Total'' is the share of missed prompts that have entered by then. Copies are taken among conversations still being corrected. Mean $\pm$ standard deviation over three seeds.}
+    \label{tab:rollout}
+    \resizebox{\textwidth}{!}{\input{tables/tab_rollout}}
+\end{table}
+
 \textbf{A self-built task on sentence length.}
 On 42 prompts with Qwen3-4B, asking for the target leaves sentences 12.1 $\pm$ 1.8 words short on average.
 One corrected number, chosen by the fitted model and held fixed, brings this to 0.8 $\pm$ 1.5 words short.
@@ -76,9 +90,26 @@ The no-copy sentence is ``Do not return the previous response unchanged.'', adde
     \resizebox{\textwidth}{!}{\input{tables/tab_wording}}
 \end{table}
 
+\begin{table}[h]
+    \centering
+    \caption{Paired differences behind Figure~\ref{fig:behavior}b, with 95\% bootstrap intervals over prompts. A negative drop means more copies.}
+    \label{tab:number}
+    \small
+    \input{tables/tab_number}
+\end{table}
+
+\textbf{Random requests.}
+The copy rates for repeated and changed numbers in \S\ref{sec:rq1} leave out first corrections, COLLIE paragraphs, and requests equal to the current reading.
+Prompts with small targets have fewer candidates and so repeat a number more often.
+We therefore also compare within subtask and previous-copy status.
+The gap in copy rate stays at 0.540 [0.499, 0.587] (4B) and 0.471 [0.428, 0.513] (8B).  % ctrl_bench_copying_diagnosis.md sec. 1
+
+\textbf{How much of the text changes.}
+After a new number, 88\% (4B) and 82\% (8B) of the five-word fragments of the old reply remain.  % kept other W0: 0.881 / 0.820
+
 \textbf{Wording has an effect of its own, in either direction.}
 W2 lowers copying on 4B, and W3 raises it on both models.
-Averaged over the three wordings, changing the number brings more replies into range, by 0.082 [0.051, 0.115] (4B) and 0.179 [0.137, 0.223] (8B).
+Averaged over the three wordings, changing the number brings more replies into range on both models (Table~\ref{tab:number}).
 Against W2 alone, the 4B difference is 0.010 [$-$0.019, 0.042] and does not separate.
 On 8B it is 0.152 [0.110, 0.195].
 We computed the comparison with single wordings after seeing the results.

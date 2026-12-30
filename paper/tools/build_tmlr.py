@@ -12,7 +12,7 @@ import matplotlib
 matplotlib.use("pdf")
 import matplotlib.pyplot as plt
 
-from palette import GRID, INK, MUTED, ORANGE, REGALIA
+from palette import BOWMAN, GRID, INK, MUTED, ORANGE, REGALIA, ROCK
 
 R, P = pathlib.Path("results"), pathlib.Path("paper")
 MODELS = (("4b", "Qwen3-4B"), ("8b", "Qwen3-8B"))
@@ -32,49 +32,53 @@ def grid(ax):
     ax.tick_params(length=0)
 
 
-def fig_copy(loop, word):
-    fig, (a, b) = plt.subplots(1, 2, figsize=(6.4, 2.3), width_ratios=(1, 1.75))
-    for (m, name), col, mk, dy in zip(MODELS, (REGALIA, ORANGE), "os", (0.05, -0.1)):
+def fig_behavior(loop, word):
+    """One row of four panels: copying by turn, copying by request, and the measured against the predicted stall (4B, 8B).
+
+    Purple and orange name the language models in (a, b), so (c, d) use other colors for the two predictors.
+    """
+    fig, axes = plt.subplots(1, 4, figsize=(6.5, 1.75), width_ratios=(1, 1.35, 1, 1))
+    a, b, c, d = axes
+    for (m, name), col, mk in zip(MODELS, (REGALIA, ORANGE), "os"):
         v = loop[m]["fixed_target/observed"]["copied"]
-        a.errorbar(range(2, 6), v["mean"], v["sd"], color=col, marker=mk, ms=4, lw=1.5, elinewidth=0.8, label=name)
-        a.text(5.12, v["mean"][-1] + dy * 0.3, f"{v['mean'][-1]:.2f}", va="center", fontsize=7)
-    a.set(xticks=range(2, 6), xlim=(1.7, 5.6), ylim=(0, 1), xlabel="Turn", ylabel="Verbatim copies")
-    a.set_title("(a) Restating the goal")
-    a.legend(loc="lower right", handlelength=1.4)
+        a.errorbar(range(2, 6), v["mean"], v["sd"], color=col, marker=mk, ms=3.5, lw=1.4, elinewidth=0.8, label=name)
     keys = ("same W0", "same reworded", "same nocopy", "other W0")
-    names = ("Same number,\nsame wording", "Same number,\nreworded", "Same number,\n“do not return\nunchanged”", "Another number,\nsame wording")
-    for (m, name), col, off in zip(MODELS, (REGALIA, ORANGE), (-0.19, 0.19)):
+    for (m, name), col, off in zip(MODELS, (REGALIA, ORANGE), (-0.2, 0.2)):
         for i, k in enumerate(keys):
-            s = word[m]["numbers"][f"copied {k}"]["per_seed"]
-            mu, sd = st.mean(s), st.stdev(s)
-            b.bar(i + off, mu, 0.35, color=col, label=name if i == 0 else None)
-            b.errorbar(i + off, mu, sd, color=INK, lw=0.8, capsize=1.5)
-            b.text(i + off, mu + sd + 0.02, f"{mu:.2f}", ha="center", fontsize=7)
-    b.set(xticks=range(4), ylim=(0, 1), ylabel="Verbatim copies")
-    b.set_xticklabels(names, fontsize=7)
-    b.set_title("(b) One turn after a stall")
-    b.legend(loc="upper right", ncol=2, handlelength=1, columnspacing=1)
-    for ax in (a, b):
-        grid(ax)
-    fig.tight_layout(w_pad=1.5)
-    fig.savefig(P / "figs/fig_copy.pdf")
-
-
-def fig_stall(loop):
-    fig, axes = plt.subplots(1, 2, figsize=(6.4, 2.1), sharey=True)
-    series = (("observed", "Measured", INK, "o", "-"), ("switch", "Copy–rewrite operator", REGALIA, "s", "-"),
-              ("arx", "Linear model", ORANGE, "^", "--"))
-    for ax, (m, name), tag in zip(axes, MODELS, "ab"):
+            v = word[m]["numbers"][f"copied {k}"]["per_seed"]
+            b.bar(i + off, st.mean(v), 0.36, color=col)
+            b.errorbar(i + off, st.mean(v), st.stdev(v), color=INK, lw=0.8, capsize=1.2)
+    b.set_xticks(range(4), ("same", "re-\nworded", "“no\ncopy”", "new\nnumber"))
+    series = (("observed", "Measured", INK, "o", "-"), ("switch", "Operator", BOWMAN, "s", "-"), ("arx", "Linear", ROCK, "^", "--"))
+    for ax, (m, _) in zip((c, d), MODELS):
         for key, lab, col, mk, ls in series:
             v = loop[m][f"fixed_target/{key}"]["hazard"]
-            ax.errorbar(range(2, 6), v["mean"], v["sd"], color=col, marker=mk, ls=ls, ms=4, lw=1.5, elinewidth=0.8, label=lab)
-        ax.set(xticks=range(2, 6), ylim=(0, 0.4), xlabel="Turn")
-        ax.set_title(f"({tag}) {name}")
+            ax.errorbar(range(2, 6), v["mean"], v["sd"], color=col, marker=mk, ls=ls, ms=3.5, lw=1.4, elinewidth=0.8, label=lab)
+    for ax, title in zip(axes, ("(a) Goal restated", "(b) After a stall", "(c) Progress, 4B", "(d) Progress, 8B")):
+        ax.set_title(title, fontsize=7.5, pad=4)
+        ax.tick_params(labelsize=7, pad=2)
+        ax.yaxis.label.set_size(7), ax.xaxis.label.set_size(7)
         grid(ax)
-    axes[0].set_ylabel("Newly in range")
-    axes[1].legend(loc="upper right", handlelength=2)
-    fig.tight_layout(w_pad=1.5)
-    fig.savefig(P / "figs/fig_stall.pdf")
+    for ax in (a, c, d):
+        ax.set(xticks=range(2, 6), xlim=(1.7, 5.3))
+        ax.set_xlabel("Turn", fontsize=7, labelpad=1)
+    for ax, top, lab in ((a, 1, "Verbatim copies"), (b, 1, None), (c, 0.4, "Newly in range"), (d, 0.4, None)):
+        ax.set_ylim(0, top)
+        ax.set_yticks([0, top / 2, top])
+        if lab:
+            ax.set_ylabel(lab, fontsize=7, labelpad=2)
+        else:
+            ax.tick_params(labelleft=False)
+    fig.subplots_adjust(left=0.062, right=0.995, top=0.79, bottom=0.2, wspace=0.12)
+    for ax, dx in ((c, 0.045), (d, 0.045)):  # room for the second y axis
+        q = ax.get_position()
+        ax.set_position([q.x0 + (dx if ax is c else 0.022), q.y0, q.width - 0.022, q.height])
+    for l, r in ((a, b), (c, d)):
+        h, n = l.get_legend_handles_labels()
+        x = (l.get_position().x0 + r.get_position().x1) / 2
+        fig.legend(h, n, loc="upper center", bbox_to_anchor=(x, 1.02), ncol=3, fontsize=7, handlelength=1.6, handletextpad=0.5, columnspacing=1.0)
+    fig.savefig(P / "figs/fig_behavior.pdf")
+    fig.savefig("docs/article/译稿/figures/fig_behavior.png", dpi=220)
 
 
 ARMS = (("first_reply", "First reply", "none"), None, ("fixed_target", "Restate the goal", "none"),
@@ -148,7 +152,64 @@ def tab_wording(word):
     (P / "tables/tab_wording.tex").write_text("\n".join(out + ["\\bottomrule", "\\end{tabular}"]) + "\n")
 
 
+def ci(v, key="diff"):
+    val, (lo, hi) = v[key], v["ci95"]
+    return " ".join([f"{val:.3f}", f"[{lo:.3f}, {hi:.3f}]"]).replace("-", "$-$")
+
+
+def table(name, spec, head, rows):
+    out = ["% generated by paper/tools/build_tmlr.py; do not edit", f"\\begin{{tabular}}{{{spec}}}", "\\toprule", *head, "\\midrule"]
+    out += [r if isinstance(r, str) else " & ".join(r) + " \\\\" for r in rows]
+    (P / f"tables/{name}.tex").write_text("\n".join(out + ["\\bottomrule", "\\end{tabular}"]) + "\n")
+
+
+def tab_pairs(res, fresh):
+    """Paired differences behind the comparisons that Section 4.3 states in words."""
+    main = [("switch_enum - fixed_target", "KOMPAS $-$ Restate"), ("switch_enum - dither", "KOMPAS $-$ Alternate"),
+            ("switch_enum - kompas", "KOMPAS $-$ affine, held"), ("switch_enum - linear_enum", "KOMPAS $-$ affine, free"),
+            ("switch_enum - switch_h1", "KOMPAS $-$ one reply ahead"), ("kompas - fixed_target", "Affine, held $-$ Restate"),
+            ("switch_enum - tmpc5", "KOMPAS $-$ TMPC, 5 replies"), ("switch_enum - tmpc", "KOMPAS $-$ TMPC, 24 replies")]
+    new = [("switch_enum - fixed_target", "KOMPAS $-$ Restate"), ("kompas - fixed_target", "Affine, held $-$ Restate")]
+    rows = [[n, *(ci(res[m][t]["pairs"][k]) for t in ("passed", "count_ok") for m, _ in MODELS)] for k, n in main]
+    rows += ["\\midrule", "\\multicolumn{5}{@{}l}{New COLLIE prompts with an exact count} \\\\"]
+    rows += [[n, "--", "--", *(ci(fresh[m]["count_ok"]["pairs"][k]) for m, _ in MODELS)] for k, n in new]
+    table("tab_pairs", "@{}lcccc@{}", [" & \\multicolumn{2}{c}{Pass rate} & \\multicolumn{2}{c}{In range} \\\\",
+          "\\cmidrule(lr){2-3}\\cmidrule(l){4-5}", "Difference & 4B & 8B & 4B & 8B \\\\"], rows)
+
+
+def tab_rollout(loop):
+    """Measured and predicted courses behind Section 4.4: late entries, total entries, copies early and late."""
+    rows = []
+    for arm, title in (("fixed_target", "Restate"), ("dither", "Alternate")):
+        rows += (["\\midrule"] if rows else []) + [f"\\multicolumn{{9}}{{@{{}}l}}{{Under {title}}} \\\\"]
+        for key, name in (("observed", "Measured"), ("switch", "Operator"), ("rewrite", "Operator, $p=0$"), ("arx", "Linear model")):
+            cells = []
+            for m, _ in MODELS:
+                v = loop[m][f"{arm}/{key}"]
+                for q, i in (("hazard", 3), ("cumulative", 3), ("copied", 1), ("copied", 3)):
+                    none = q == "copied" and key in ("rewrite", "arx")
+                    cells.append("--" if none else f"{v[q]['mean'][i]:.3f} $\\pm$ {v[q]['sd'][i]:.3f}")
+            rows.append([name, *cells])
+    q = "New, turn 5 & Total & Copies, turn 3 & Copies, turn 5"
+    table("tab_rollout", "@{}lcccccccc@{}", [" & \\multicolumn{4}{c}{Qwen3-4B} & \\multicolumn{4}{c}{Qwen3-8B} \\\\",
+          "\\cmidrule(lr){2-5}\\cmidrule(l){6-9}", f" & {q} & {q} \\\\"], rows)
+
+
+def tab_number(word):
+    """Paired differences behind the number-against-wording comparison of Section 4.2."""
+    rows = []
+    for title, items in (("Drop in copies, against the original request",
+                          (("drop from the number", "Another number"), ("drop from the wording", "Rewording, mean of W1 to W3"),
+                           ("drop from the no-copy sentence", "No-copy sentence"))),
+                         ("Gain in replies in range, another number (W0) against",
+                          (("W-3", "Rewording, mean of W1 to W3"), ("W-4", "No-copy sentence")))):
+        rows += (["\\midrule"] if rows else []) + [f"\\multicolumn{{3}}{{@{{}}l}}{{{title}}} \\\\"]
+        rows += [[n, *(ci(word[m]["numbers"][k], "value") for m, _ in MODELS)] for k, n in items]
+    table("tab_number", "@{}lcc@{}", [" & Qwen3-4B & Qwen3-8B \\\\"], rows)
+
+
 if __name__ == "__main__":
     loop, word, res = load("koopman_theory/open_loop_qwen3_{}.json"), load("ctrl_bench_wording/qwen3_{}.json"), load("ctrl_bench_v3/confirm_qwen3_{}.json")
-    fig_copy(loop, word), fig_stall(loop), tab_control(res), tab_columns(res), tab_wording(word)
+    fig_behavior(loop, word), tab_control(res), tab_columns(res), tab_wording(word)
+    tab_pairs(res, load("ctrl_bench_v3/collie_new_sent_qwen3_{}.json")), tab_rollout(loop), tab_number(word)
     print("ok")
