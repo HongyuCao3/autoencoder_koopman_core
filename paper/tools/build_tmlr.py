@@ -12,9 +12,10 @@ import matplotlib
 matplotlib.use("pdf")
 import matplotlib.pyplot as plt
 
+from palette import GRID, INK, MUTED, ORANGE, REGALIA
+
 R, P = pathlib.Path("results"), pathlib.Path("paper")
 MODELS = (("4b", "Qwen3-4B"), ("8b", "Qwen3-8B"))
-BLUE, ORANGE, INK, MUTED = "#257de0", "#f47230", "#191919", "#666666"
 plt.rcParams.update({"font.size": 8, "font.family": "serif", "axes.spines.top": False, "axes.spines.right": False,
                      "axes.edgecolor": MUTED, "text.color": INK, "axes.labelcolor": INK, "xtick.color": INK,
                      "ytick.color": INK, "pdf.fonttype": 42, "legend.frameon": False, "axes.titlesize": 8,
@@ -26,14 +27,14 @@ def load(path):
 
 
 def grid(ax):
-    ax.grid(axis="y", color="#e3e3e3", lw=0.5)
+    ax.grid(axis="y", color=GRID, lw=0.5)
     ax.set_axisbelow(True)
     ax.tick_params(length=0)
 
 
 def fig_copy(loop, word):
     fig, (a, b) = plt.subplots(1, 2, figsize=(6.4, 2.3), width_ratios=(1, 1.75))
-    for (m, name), col, mk, dy in zip(MODELS, (BLUE, ORANGE), "os", (0.05, -0.1)):
+    for (m, name), col, mk, dy in zip(MODELS, (REGALIA, ORANGE), "os", (0.05, -0.1)):
         v = loop[m]["fixed_target/observed"]["copied"]
         a.errorbar(range(2, 6), v["mean"], v["sd"], color=col, marker=mk, ms=4, lw=1.5, elinewidth=0.8, label=name)
         a.text(5.12, v["mean"][-1] + dy * 0.3, f"{v['mean'][-1]:.2f}", va="center", fontsize=7)
@@ -42,7 +43,7 @@ def fig_copy(loop, word):
     a.legend(loc="lower right", handlelength=1.4)
     keys = ("same W0", "same reworded", "same nocopy", "other W0")
     names = ("Same number,\nsame wording", "Same number,\nreworded", "Same number,\n“do not return\nunchanged”", "Another number,\nsame wording")
-    for (m, name), col, off in zip(MODELS, (BLUE, ORANGE), (-0.19, 0.19)):
+    for (m, name), col, off in zip(MODELS, (REGALIA, ORANGE), (-0.19, 0.19)):
         for i, k in enumerate(keys):
             s = word[m]["numbers"][f"copied {k}"]["per_seed"]
             mu, sd = st.mean(s), st.stdev(s)
@@ -61,7 +62,7 @@ def fig_copy(loop, word):
 
 def fig_stall(loop):
     fig, axes = plt.subplots(1, 2, figsize=(6.4, 2.1), sharey=True)
-    series = (("observed", "Measured", INK, "o", "-"), ("switch", "Copy–rewrite operator", BLUE, "s", "-"),
+    series = (("observed", "Measured", INK, "o", "-"), ("switch", "Copy–rewrite operator", REGALIA, "s", "-"),
               ("arx", "Linear model", ORANGE, "^", "--"))
     for ax, (m, name), tag in zip(axes, MODELS, "ab"):
         for key, lab, col, mk, ls in series:

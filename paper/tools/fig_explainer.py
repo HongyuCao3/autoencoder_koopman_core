@@ -6,7 +6,7 @@
 Every number is made up for illustration (a request for 80 to 100 words); no experimental data enters. The relations
 follow the method: a first correction usually rewrites, a repeated number usually brings a copy, and a rewrite moves
 part of the way toward the request. One unit is 0.05 in and the canvas is 6.5 in wide, so font sizes are printed ones.
-Colors: orange = copy, blue = rewrite, green = in range / KOMPAS, grey = restating.
+Colors (palette.py): orange = copy, purple = rewrite, green = in range / KOMPAS, grey = restating.
 """
 import pathlib
 import sys
@@ -14,14 +14,25 @@ import sys
 import numpy as np
 from matplotlib.patches import Circle, FancyBboxPatch, Rectangle
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # this figlib, not the skill's copy
 import figlib as F
-from figlib import INK, MUT, T, band, chip, lock, mark, net, path, plt
+import palette as P
+from figlib import INK, MUT, band, lock, mark, net, path, plt
 
 PAPER = pathlib.Path(__file__).resolve().parents[1]
 plt.rcParams["mathtext.fontset"] = "cm"
-COPY, REW, OK, OLD = "#d9622b", "#2f74b5", "#1f8a5b", "#7b818d"
-LCOPY, LREW, LOK = "#fdf0e9", "#eaf2fa", "#e6f4ec"
+COPY, REW, OK, OLD = P.ORANGE, P.REGALIA, P.BOWMAN, P.ROCK
+LCOPY, LREW, LOK = P.ORANGE_T, P.REGALIA_T, P.BOWMAN_T
+TEXT = {COPY: P.BRICK, OLD: P.MUTED}  # darker inks where the fill color is too light for text
 S = 6.6  # body text, printed pt
+
+
+def T(ax, x, y, s, color=INK, **k):
+    return F.T(ax, x, y, s, color=TEXT.get(color, color), **k)
+
+
+def chip(ax, x, y, w, h, s, color, **k):
+    F.chip(ax, x, y, w, h, s, color, tc=TEXT.get(color, color), **k)
 
 
 def save(fig, name):
@@ -40,100 +51,114 @@ def doc(ax, x, y, w=5.2, h=6.6, seed=0, ec=INK, fc="white", lw=1.0):
                 solid_capstyle="butt")
 
 
+X, W = (0.5, 44.0, 87.5), 42  # three panels of equal width, shared by both figures
+
+
+def width(ax, s, size, weight="normal"):
+    """Printed width of a string in data units, for centering a group of marks."""
+    t = ax.text(0, 0, s, fontsize=size, fontweight=weight)
+    b = t.get_window_extent(ax.figure.canvas.get_renderer()).transformed(ax.transData.inverted())
+    t.remove()
+    return b.width
+
+
 def head(ax, x, y, s, n=None):
+    """Panel title centered on x, with a numbered badge if n is given."""
+    w = width(ax, s, 7.8, "bold")
     if n:
-        F.badge(ax, x + 1.6, y, str(n), r=1.7, size=7.5)
-        x += 4.4
-    T(ax, x, y, s, size=7.8, weight="bold", ha="left")
+        F.badge(ax, x - w / 2 - 0.6, y, str(n), r=1.6, size=7.2)
+        x += 1.9
+    T(ax, x, y, s, size=7.8, weight="bold")
+
+
+def verdict(ax, x, y, ok, s, color=INK):
+    """Check or cross followed by a word, centered on x as one group."""
+    w = width(ax, s, S)
+    mark(ax, x - w / 2 - 0.4, y, ok, 7.5)
+    T(ax, x + 1.2, y, s, size=S, color=color)
 
 
 def whatwhy():
     fig, ax = F.canvas(130, 43, 0.05)
-    for x, w in ((0.5, 36), (38, 52), (91.5, 38)):
-        band(ax, x, 0.5, w, 42)
-    # rows shared by the panels
-    TITLE, SUB, ASK, DOC, END = 39.6, 35.6, 31.4, 21.9, 2.8
+    TITLE, SUB, ASK, DOC, END = 39.4, 35.2, 31, 21.4, 3
+    for x in X:
+        band(ax, x, 0.5, W, 42)
 
-    # (a) what
-    head(ax, 2, TITLE, "(a) What: steer a count")
-    chip(ax, 2.5, 30.6, 32, 4.4, "“Summarize in 80–100 words.”", INK, size=S)
-    net(ax, 6, 19.4, 9, 8.4, r=0.5)
-    lock(ax, 16.8, 20.2, 0.4)
-    T(ax, 12.2, 17.4, "language model", size=S, color=MUT)
-    path(ax, [(10.5, 30.6), (10.5, 28.1)], ms=7)
-    doc(ax, 21.8, 20.8, h=5.6, seed=1)
-    path(ax, [(15, 23.6), (21.8, 23.6)], ms=8)
-    T(ax, 24.4, 28.2, "reply", size=S, color=MUT)
-    T(ax, 27.8, 23.6, "130\nwords", size=S, ha="left", weight="bold")
-    ax.add_patch(FancyBboxPatch((8, 8.9), 25, 6.2, boxstyle="round,pad=0,rounding_size=1", fc=LOK, ec=OK, lw=1.3, zorder=4))
-    T(ax, 20.5, 12, "controller: which\nnumber to ask for?", size=S, color=OK, weight="bold", linespacing=1.1)
-    path(ax, [(24.4, 20.8), (24.4, 15.1)], ms=8)
-    path(ax, [(8, 12), (3, 12), (3, 23.6), (6.2, 23.6)], color=OK, ms=8)
-    for y, s in ((6.2, "no weights, no logits"), (END, "no more than $T$ replies")):
-        mark(ax, 4.5, y, False, 7.5)
-        T(ax, 6.8, y, s, size=S, ha="left")
+    # (a) what: a loop, mirrored about the panel's middle
+    m = X[0] + W / 2
+    head(ax, m, TITLE, "(a) What: steer a count")
+    chip(ax, m - 17.5, 31, 35, 4.6, "“Summarize in 80–100 words.”", INK, size=S)
+    l, r, mid, low = m - 13.5, m + 13.5, 23.6, 11.4
+    net(ax, l - 4, mid - 4, 8, 8, r=0.5)
+    doc(ax, r - 2.6, mid - 3.3, h=6.6, seed=1)
+    path(ax, [(l, 31), (l, mid + 4)], ms=8)
+    path(ax, [(l + 4, mid), (r - 2.6, mid)], ms=8)
+    path(ax, [(r, mid - 3.3), (r, low), (m + 11.5, low)], ms=8)
+    path(ax, [(m - 11.5, low), (l, low), (l, mid - 4)], color=OK, ms=8)
+    ax.add_patch(FancyBboxPatch((m - 11.5, low - 3.2), 23, 6.4, boxstyle="round,pad=0,rounding_size=1", fc=LOK, ec=OK, lw=1.3, zorder=4))
+    T(ax, m, low, "controller: which\nnumber to ask for?", size=S, color=OK, weight="bold", linespacing=1.15)
+    T(ax, m + 0.7, mid + 1.7, "reply", size=S, color=MUT)
+    T(ax, l + 4.9, mid - 4, "language\nmodel", size=S, color=MUT, ha="left", linespacing=1.1)
+    T(ax, r - 3.5, mid - 4, "130\nwords", size=S, weight="bold", ha="right", linespacing=1.1)
+    verdict(ax, m - 10, END, False, "weights, logits")
+    verdict(ax, m + 10, END, False, "over $T$ replies")
 
-    # (b), (c): one count axis for both panels
+    # (b), (c): the same rows and one count axis
     def Y(c):
-        return 4.6 + (c - 60) * 12.2 / 70
+        return 5.6 + (c - 66) * 11.4 / 54
 
-    def axis(x0, x1):
-        ax.add_patch(Rectangle((x0, Y(80)), x1 - x0, Y(100) - Y(80), fc="#cfeadb", ec="none", zorder=1))
+    def axis(x):
+        ax.add_patch(Rectangle((x + 1.2, Y(80)), W - 2.4, Y(100) - Y(80), fc=P.BAND_T, ec="none", zorder=1))
 
     def column(x, a, seed, col, fc):
         """One request and the reply under it."""
-        if a:
-            chip(ax, x - 2.6, ASK - 1.7, 5.2, 3.4, a, col, size=S, fc=fc, bold=True)
-            path(ax, [(x, ASK - 1.7), (x, DOC + 5.7)], ms=5, lw=1.0)
-        else:
-            T(ax, x, ASK, "first", size=S, color=MUT)
+        chip(ax, x - 2.8, ASK - 1.8, 5.6, 3.6, a, col, size=S, fc=fc, bold=True)
+        path(ax, [(x, ASK - 1.8), (x, DOC + 5.7)], ms=6, lw=1.0)
         doc(ax, x - 2.6, DOC, h=5.6, seed=seed, ec=col, fc=fc)
 
-    head(ax, 39.5, TITLE, "(b) Why: a repeat brings a copy")
-    for y, s, col in ((ASK, "ask", MUT), (DOC + 2.8, "reply", MUT), (Y(115), "count", MUT), (Y(90), "80–100", OK)):
-        T(ax, 39.5, y, s, size=S, color=col, ha="left")
-    axis(47.5, 88.8)
-    ax.plot([68.15, 68.15], [1.8, 37], color="#c9cdd6", lw=0.8, ls=(0, (3, 2)))
-    for xs, asks, cnt, seeds, col, name, ok, end in (
-            ((50.7, 57.7, 64.7), (None, "90", "90"), (130, 115, 115), (1, 2, 2), OLD, "restate", False, "same text, no move"),
-            ((71.6, 78.6, 85.6), (None, "90", "70"), (130, 115, 94), (1, 2, 3), OK, "change", True, "new text, lands")):
-        T(ax, xs[1] - 1, SUB, name, size=7, color=col, weight="bold")
-        mark(ax, xs[1] + 5, SUB, ok, 8)
-        ax.plot(xs, [Y(c) for c in cnt], color=col, lw=1.3, zorder=3)
-        for i, (x, a, c, sd) in enumerate(zip(xs, asks, cnt, seeds)):
-            dc, fc = ((OK, LOK) if ok else (COPY, LCOPY)) if i == 2 else (INK, "white")
-            column(x, a, sd, dc, fc)
-            ax.add_patch(Circle((x, Y(c)), 0.8, fc=dc, ec="white", lw=0.6, zorder=6))
-            T(ax, x, Y(c) + 2.1, str(c), size=S, color=dc, weight="bold")
-        T(ax, xs[1], END, end, size=S, color=OK if ok else COPY)
-    ax.add_patch(Circle((61.2, 20.1), 1.15, fc="white", ec=COPY, lw=0.9, zorder=8))
-    T(ax, 61.2, 20.05, "=", size=7, color=COPY, weight="bold")
-    for x, e in ((57.7, 60.05), (64.7, 62.35)):
-        path(ax, [(x, DOC), (x, 20.1), (e, 20.1)], color=COPY, lw=0.9, head=False)
+    def point(x, c, col, side=False):
+        ax.add_patch(Circle((x, Y(c)), 0.85, fc=col, ec="white", lw=0.6, zorder=7))
+        T(ax, x + (1.7 if side else 0), Y(c) + (0 if side else 2.1), str(c), size=S, color=col, weight="bold", ha="left" if side else "center")
 
-    head(ax, 93, TITLE, "(c) Why: how far matters")
-    T(ax, 110.5, SUB, "after the reply of 115 words", size=S, color=MUT)
-    axis(93, 128)
-    ax.plot([93, 128], [Y(115)] * 2, color=INK, lw=0.8, ls=(0, (3, 2)), zorder=2)
-    for x, a, c, sd, col, fc, s, ok in ((99, "90", 115, 2, COPY, LCOPY, "copied", False), (110.5, "70", 94, 3, OK, LOK, "lands", True),
-                                        (122, "40", 72, 5, REW, LREW, "overshoots", False)):
+    m = X[1] + W / 2
+    head(ax, m, TITLE, "(b) Why: a repeat brings a copy")
+    axis(X[1])
+    T(ax, m - 10.5, Y(90), "80–100 words", size=S, color=OK)
+    ax.plot([m, m], [1.8, 36.6], color=P.STADIUM, lw=0.8, ls=(0, (3, 2)), zorder=2)
+    for c0, second, col, fc, name, ok, end in ((m - 10.5, ("90", 115, 2), COPY, LCOPY, "restate the goal", False, "same text"),
+                                               (m + 10.5, ("70", 94, 3), OK, LOK, "change the number", True, "new text")):
+        T(ax, c0, SUB, name, size=S, color=MUT)
+        a, b = c0 - 4.6, c0 + 4.6
+        column(a, "90", 2, INK, "white")
+        column(b, second[0], second[2], col, fc)
+        ax.plot([a, b], [Y(115), Y(second[1])], color=OLD if not ok else OK, lw=1.3, zorder=3)
+        point(a, 115, INK)
+        point(b, second[1], col)
+        T(ax, c0, DOC + 2.8, "≠" if ok else "=", size=9, color=col, weight="bold")
+        verdict(ax, c0, END, ok, end, col)
+
+    m = X[2] + W / 2
+    head(ax, m, TITLE, "(c) Why: how far matters")
+    T(ax, m, SUB, "after a reply of 115 words", size=S, color=MUT)
+    axis(X[2])
+    T(ax, m - 13.5, Y(90), "80–100", size=S, color=OK)
+    ax.plot([X[2] + 1.2, X[2] + W - 1.2], [Y(115)] * 2, color=MUT, lw=0.8, ls=(0, (3, 2)), zorder=2)
+    for x, a, c, sd, col, fc, s, ok in ((m - 13.5, "90", 115, 2, COPY, LCOPY, "copied", False), (m, "70", 94, 3, OK, LOK, "lands", True),
+                                        (m + 13.5, "40", 72, 5, REW, LREW, "too far", False)):
         column(x, a, sd, col, fc)
-        mark(ax, x + 4.4, ASK, ok, 7.5)
         if c != 115:
             path(ax, [(x, Y(115)), (x, Y(c) + 0.6)], color=col, ms=7, lw=1.4)
-        ax.add_patch(Circle((x, Y(c)), 0.8, fc=col, ec="white", lw=0.6, zorder=7))
-        if c == 115:
-            T(ax, x, Y(c) + 2.1, str(c), size=S, color=col, weight="bold")
-        else:
-            T(ax, x + 1.6, Y(c), str(c), size=S, color=col, weight="bold", ha="left")
-        T(ax, x, END, s, size=S, color=col)
+        point(x, c, col, side=c != 115)
+        verdict(ax, x, END, ok, s, col)
     save(fig, "fig_whatwhy")
 
 
-def step(ax, x, y, w, h, s, n):
-    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=1", fc=LOK, ec=OK, lw=1.4, zorder=5))
-    T(ax, x + w / 2, y + h / 2, s, size=7.2, weight="bold", color="#14593b")
-    F.badge(ax, x + w, y + h, str(n), r=1.5, size=6.8)
+def step(ax, x, y, s, n=None, w=11.2, h=5.4, fc=LOK, tc=P.BOWMAN_D, ec=OK):
+    """A node of the workflow centered on (x, y), with its step number on the top edge."""
+    ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="round,pad=0,rounding_size=1", fc=fc, ec=ec, lw=1.4, zorder=5))
+    T(ax, x, y - (0.3 if n else 0), s, size=7, weight="bold", color=tc)
+    if n:
+        F.badge(ax, x, y + h / 2, str(n), r=1.35, size=6.4)
 
 
 def die(ax, x, y, w=4):
@@ -143,110 +168,106 @@ def die(ax, x, y, w=4):
 
 
 def method():
-    fig, ax = F.canvas(130, 58.5, 0.05)
-    # workflow: everything on one center line, the loop below it
-    band(ax, 0.5, 43.5, 129, 14.5, color="#f7f8fa")
-    M, LOOP, TOP = 50.8, 46.2, 56
-    ax.plot([55.5, 55.5], [44.6, 57], color="#c9cdd6", lw=0.9, ls=(0, (3, 2)))
-    T(ax, 2.5, TOP, "once, before use", size=S, color=MUT, ha="left", style="italic")
-    T(ax, 57.5, TOP, "every turn", size=S, color=MUT, ha="left", style="italic")
-    step(ax, 3, M - 2.7, 13, 5.4, "model", 1)
-    path(ax, [(16, M), (30, M)], ms=8)
-    T(ax, 23.2, M + 1.8, "operator", size=S)
-    step(ax, 30, M - 2.7, 13, 5.4, "fit", 2)
-    die(ax, 13, LOOP - 1.4, 2.8)
-    T(ax, 16.8, LOOP, "random requests", size=S, ha="left", color=MUT)
-    path(ax, [(33.9, LOOP), (36.5, LOOP), (36.5, M - 2.7)], ms=8)
-    path(ax, [(43, M), (59, M)], ms=8)
-    T(ax, 49.6, M + 1.9, r"$p,\ f,\ \varepsilon$", size=8)
-    step(ax, 59, M - 2.7, 13, 5.4, "choose", 3)
-    path(ax, [(72, M), (82, M)], ms=8)
-    T(ax, 77.3, M + 1.9, r"$c_{t+1}$", size=8)
-    net(ax, 82, M - 3.5, 8, 7, r=0.42)
-    lock(ax, 91.6, M - 2.7, 0.36)
-    T(ax, 86, TOP, "language model", size=S, color=MUT)
-    path(ax, [(90, M), (95, M)], ms=8)
-    doc(ax, 95, M - 2.8, h=5.6, seed=3)
-    path(ax, [(100.2, M), (104.5, M)], ms=8)
-    chip(ax, 104.5, M - 2.3, 12, 4.6, "in range?", INK, size=S)
-    path(ax, [(116.5, M), (121, M)], color=OK, ms=8)
-    T(ax, 118.4, M + 1.8, "yes", size=S, color=OK)
-    T(ax, 121.3, M, "deliver", size=S, color=OK, ha="left", weight="bold")
-    path(ax, [(110.5, M - 2.3), (110.5, LOOP), (65.5, LOOP), (65.5, M - 2.7)], ms=8)
-    T(ax, 111.4, LOOP + 0.8, "no", size=S, ha="left")
-    T(ax, 88, LOOP - 1.3, r"state $x_t$: counts and requests so far", size=5.8, color=MUT)
+    fig, ax = F.canvas(130, 59.5, 0.05)
+    # workflow: seven evenly spaced nodes on one line, inputs and the loop on the line below
+    band(ax, 0.5, 43.5, 129, 15.5)
+    M, LOW, TOP = 52, 45.2, 57.2
+    N = [9.5 + 18.5 * i for i in range(7)]
+    HALF = (5.6, 5.6, 5.6, 3.8, 2.6, 5.6, 5.6)
+    for y in ((44.4, 50.8), (55.4, 58.1)):  # broken where the fitted parts pass from one lane to the other
+        ax.plot([(N[1] + N[2]) / 2] * 2, y, color=P.STADIUM, lw=0.9, ls=(0, (3, 2)))
+    T(ax, (N[0] + N[1]) / 2, TOP, "once, before use", size=S, color=MUT, style="italic")
+    T(ax, N[4], TOP, "every turn", size=S, color=MUT, style="italic")
+    for i in range(6):
+        path(ax, [(N[i] + HALF[i], M), (N[i + 1] - HALF[i + 1], M)], color=OK if i == 5 else INK, ms=8)
+    for i, s, size in ((1, r"$p,\,f,\,\varepsilon$", 7.4), (2, r"$c_{t+1}$", 7.8), (5, "yes", S)):
+        T(ax, (N[i] + HALF[i] + N[i + 1] - HALF[i + 1]) / 2, M + 1.9, s, size=size, color=OK if i == 5 else INK)
+    for i, s in enumerate(("model", "fit", "choose")):
+        step(ax, N[i], M, s, i + 1)
+    net(ax, N[3] - 3.8, M - 3.1, 7.6, 6.2, r=0.4)
+    T(ax, N[3], 47.8, "language model", size=5.8, color=MUT)
+    doc(ax, N[4] - 2.6, M - 2.8, h=5.6, seed=3)
+    T(ax, N[4], 47.8, "reply", size=5.8, color=MUT)
+    step(ax, N[5], M, "in range?", fc="white", tc=INK, ec=INK)
+    step(ax, N[6], M, "deliver", fc=OK, tc="white")
+    g = width(ax, "random $c$", S)
+    die(ax, N[1] - g / 2 - 2.2, LOW - 1.3, 2.6)
+    T(ax, N[1] + 1.4, LOW, "random $c$", size=S, color=MUT)
+    path(ax, [(N[1], LOW + 1.1), (N[1], M - 2.7)], ms=7)
+    s, c = r"no: update the state $x_t$", (N[2] + N[5]) / 2
+    g = width(ax, s, S) / 2 + 0.8
+    path(ax, [(N[5], M - 2.7), (N[5], LOW), (c + g, LOW)], head=False)
+    path(ax, [(c - g, LOW), (N[2], LOW), (N[2], M - 2.7)], ms=8)
+    T(ax, c, LOW, s, size=S)
 
-    # three cards of equal width; titles, content tops and end lines share their heights
-    X = (0.5, 44, 87.5)
-    TITLE, UP, LOW, END = 38.7, 35.6, 5.6, 3
+    TITLE, FORK, BOX, H = 38.7, 26.9, 2, 20.2
     for x in X:
-        band(ax, x, 0.5, 42, 41.5)
+        band(ax, x, 0.5, W, 42)
+
+    def branches(m, left, right):
+        """Two mirrored boxes under one source: orange on the left, purple on the right."""
+        for c0, edge, col, fc, s in ((m - 10.2, -6.8, COPY, LCOPY, left), (m + 10.2, 6.8, REW, LREW, right)):
+            path(ax, [(m + edge, FORK), (c0, FORK), (c0, BOX + H)], color=col, ms=8)
+            ax.add_patch(FancyBboxPatch((c0 - 9.4, BOX), 18.8, H, boxstyle="round,pad=0,rounding_size=1", fc=fc, ec=col, lw=1.2, zorder=3))
+            T(ax, c0, BOX + H - 2, s, size=7, color=col, weight="bold")
+        return m - 10.2, m + 10.2
+
     # 1 model
-    head(ax, X[0] + 1.3, TITLE, "Copy or rewrite", 1)
-    T(ax, 10.3, 34.6, r"state $x_t$", size=S, color=MUT)
-    for i, (sym, s) in enumerate(((r"$y_t$", "last count"), (r"$y_{t-1}$", "one before"), (r"$c_t$", "last request"), (r"$m_t$", "was a copy?"))):
-        y = 28.6 - i * 4.5
-        ax.add_patch(Rectangle((2, y), 16.6, 4.1, fc="white", ec="#9aa1ae", lw=0.8, zorder=3))
-        T(ax, 4.6, y + 2, sym, size=7.5)
-        T(ax, 7.4, y + 2, s, size=5.8, color=MUT, ha="left")
-    chip(ax, 2, 7.6, 16.6, 4.1, r"request $c$", OK, size=S, fc=LOK, bold=True)
-    path(ax, [(18.6, 23.9), (21, 23.9)], head=False)
-    path(ax, [(18.6, 9.65), (21, 9.65)], head=False)
-    path(ax, [(21, 23.9), (21, 28.4), (24.2, 28.4)], color=COPY, ms=8)
-    path(ax, [(21, 9.65), (24.2, 9.65)], color=REW, ms=8)
-    ax.plot([21, 21], [9.65, 23.9], color="#3b4252", lw=1.5, zorder=7)
-    for y, col, fc, a, b, eq, sd in ((20.6, COPY, LCOPY, "copy", "chance $p$", r"$y_{t+1}=y_t$", 2),
-                                     (2, REW, LREW, "rewrite", "chance $1-p$", r"$f(x_t,c)+\varepsilon$", 3)):
-        ax.add_patch(FancyBboxPatch((24.2, y), 17, 15.6, boxstyle="round,pad=0,rounding_size=1", fc=fc, ec=col, lw=1.2, zorder=3))
-        T(ax, 32.7, y + 13.7, a, size=7, color=col, weight="bold")
-        T(ax, 32.7, y + 11.3, b, size=S)
-        doc(ax, 25, y + 3.9, w=4.6, h=5.6, seed=sd, ec=col)
-        T(ax, 35.4, y + 6.9, "same text,\nsame count" if sd == 2 else "count moves\nwith $c$", size=5.6, linespacing=1.1)
-        T(ax, 32.7, y + 1.9, eq, size=7.8)
+    m = X[0] + W / 2
+    head(ax, m, TITLE, "Copy or rewrite", 1)
+    for i, (sym, s) in enumerate(((r"$y_t$", "last count"), (r"$y_{t-1}$", "one before"), (r"$c_t$", "last asked"), (r"$m_t$", "copied?"))):
+        x = m - 19.6 + 9.8 * i
+        ax.add_patch(Rectangle((x, 30.8), 9.8, 5.4, fc="white", ec=P.ROCK, lw=0.8, zorder=3))
+        T(ax, x + 4.9, 34.5, sym, size=7.5)
+        T(ax, x + 4.9, 32.1, s, size=5.8, color=MUT)
+    path(ax, [(m, 30.8), (m, FORK + 1.9)], ms=6)
+    a, b = branches(m, "copy", "rewrite")
+    chip(ax, m - 6.8, FORK - 1.9, 13.6, 3.8, r"request $c$", OK, size=S, fc=LOK, bold=True)
+    for x, col, sd, ch, s, eq in ((a, COPY, 2, "chance $p$", "count stays", r"$y_{t+1}=y_t$"), (b, REW, 3, "chance $1-p$", "count moves with $c$", r"$y_{t+1}=f(x_t,c)+\varepsilon$")):
+        T(ax, x, BOX + H - 4.6, ch, size=S)
+        doc(ax, x - 2.6, BOX + 7.4, h=6, seed=sd, ec=col)
+        T(ax, x, BOX + 5.1, s, size=5.8, color=MUT)
+        T(ax, x, BOX + 2.2, eq, size=7.5)
 
     # 2 fit
-    head(ax, X[1] + 1.3, TITLE, "Fit from random requests", 2)
-    L, R = 45.5, 65.75  # two plots of width 18.75
-    die(ax, L, 31.1, 3.6)
-    T(ax, L + 4.6, 32.9, "draw $c$", size=S, ha="left")
-    path(ax, [(58, 32.9), (R, 32.9)], ms=8)
-    for k, sd in enumerate((2, 2, 6, 3)):
-        doc(ax, R + k * 4.85, 30.1, w=4.2, h=5.6, seed=sd, ec=COPY if k == 1 else REW, fc=LCOPY if k == 1 else LREW, lw=0.9)
-    path(ax, [(R + 2.1, 30.1), (R + 2.1, 28.4), (L + 9.4, 28.4), (L + 9.4, 26.4)], color=COPY, ms=7)
-    path(ax, [(R + 9.4, 30.1), (R + 9.4, 26.4)], color=REW, ms=7)
-    for x, col, a, b, s in ((L, COPY, "all replies", "change in request", "copy chance $p(x,c)$"),
-                            (R, REW, "rewrites only", "request $c$", "count $f(x,c)$, noise $\\varepsilon$")):
-        T(ax, x + 9.4, 25, a, size=S, color=col, weight="bold")
-        ax.add_patch(Rectangle((x, 8), 18.75, 15.4, fc="white", ec="#c9cdd6", lw=0.8, zorder=2))
-        T(ax, x + 9.4, 6.3, b, size=5.8, color=MUT)
-        T(ax, x + 9.4, END, s, size=S, color=col)
+    m = X[1] + W / 2
+    head(ax, m, TITLE, "Fit from random requests", 2)
+    g = width(ax, "draw $c$ at random", S)
+    die(ax, m - g / 2 - 2.7, 32, 3.2)
+    T(ax, m + 1.6, 33.6, "draw $c$ at random", size=S)
+    path(ax, [(m, 32), (m, FORK + 2.7)], ms=6)
+    for dx, sd, col, fc in ((-4.7, 2, REW, LREW), (0, 2, COPY, LCOPY), (4.7, 3, REW, LREW)):
+        doc(ax, m + dx - 2.1, FORK - 2.7, w=4.2, h=5.4, seed=sd, ec=col, fc=fc, lw=0.9)
+    a, b = branches(m, "all replies", "rewrites only")
+    for x, s, eq in ((a, "change in request", "copy chance $p(x,c)$"), (b, "request $c$", r"count $f(x,c)$, noise $\varepsilon$")):
+        ax.add_patch(Rectangle((x - 7.8, BOX + 6.3), 15.6, 10, fc="white", ec=P.STADIUM, lw=0.8, zorder=4))
+        T(ax, x, BOX + 4.9, s, size=5.6, color=MUT)
+        T(ax, x, BOX + 2.2, eq, size=6)
     t = np.linspace(-1, 1, 50)
-    ax.plot(L + 9.4 + 7.8 * t, 10 + 10.6 / (1 + np.exp(5 * t)), color=COPY, lw=1.8, zorder=4)
-    T(ax, L + 13.4, 21.4, "copied?", size=5.8, color=MUT)
-    fx, fy = (lambda a: R + 9.4 + 7.8 * a), (lambda a: 15.7 + 5.4 * a)
-    ax.plot(fx(t), fy(t), color=REW, lw=1.8, zorder=4)
-    for a, d in ((-0.85, 1.6), (-0.55, -1.7), (-0.25, 1.9), (0.1, -1.5), (0.4, 1.4), (0.75, -1.8)):
-        ax.plot([fx(a)] * 2, [fy(a), fy(a) + d], color="#9dbbd9", lw=0.9, zorder=3)
-        ax.add_patch(Circle((fx(a), fy(a) + d), 0.5, fc=REW, ec="none", zorder=5))
+    ax.plot(a + 6.6 * t, BOX + 7.7 + 7.2 / (1 + np.exp(5 * t)), color=COPY, lw=1.8, zorder=5)
+    fx, fy = (lambda v: b + 6.6 * v), (lambda v: BOX + 11.3 + 3.3 * v)
+    ax.plot(fx(t), fy(t), color=REW, lw=1.8, zorder=5)
+    for v, d in ((-0.8, 1.4), (-0.48, -1.4), (-0.16, 1.4), (0.16, -1.4), (0.48, 1.4), (0.8, -1.4)):
+        ax.plot([fx(v)] * 2, [fy(v), fy(v) + d], color=P.REGALIA_M, lw=0.9, zorder=5)
+        ax.add_patch(Circle((fx(v), fy(v) + d), 0.48, fc=REW, ec="none", zorder=6))
 
     # 3 choose
-    head(ax, X[2] + 1.3, TITLE, "Ask what is likely to land", 3)
+    m = X[2] + W / 2
+    head(ax, m, TITLE, "Ask what is likely to land", 3)
     C = (50, 70, 90, 110, 130)
-    xs = [106.3 + 5 * i for i in range(5)]
+    xs = [m + 7.6 * (i - 2) for i in range(5)]
     np_, q = np.array([.8, .75, .2, .65, .7]), np.array([.35, .9, .3, .12, .06])
-    T(ax, 89, 34.2, "ask for", size=S, ha="left", color=MUT)
-    ax.add_patch(FancyBboxPatch((xs[1] - 2.3, 5), 4.6, 31, boxstyle="round,pad=0,rounding_size=0.8", fc=LOK, ec=OK, lw=1.2, zorder=1))
     for x, c in zip(xs, C):
-        T(ax, x, 34.2, str(c), size=S, weight="bold", color=OK if c == 70 else INK)
-    for y0, v, col, s in ((25, np_, COPY, "not a copy\n$1-p$"), (15.5, q, REW, "rewrite lands\n$q$"), (6, np_ * q, OK, "reply lands\n$h=(1-p)\\,q$")):
-        T(ax, 89, y0 + 3.5, s, size=S, ha="left", color=col)
-        ax.plot([xs[0] - 2.3, xs[-1] + 2.3], [y0] * 2, color="#9aa1ae", lw=0.8, zorder=3)
+        chosen = c == 70
+        F.chip(ax, x - 2.9, 32.6, 5.8, 3.5, str(c), OK if chosen else P.STADIUM, size=S, fc=LOK if chosen else "white", tc=OK if chosen else MUT, bold=chosen)
+    for y0, v, col, pale, s in ((23.4, np_, COPY, P.ORANGE_M, "not a copy, $1-p$"), (14.4, q, REW, P.REGALIA_M, "×  rewrite lands, $q$"),
+                                (5.4, np_ * q, OK, P.REFLECTION, "=  reply lands, $h$")):
+        T(ax, m, y0 + 6.7, s, size=S, color=col)
+        ax.plot([xs[0] - 3.4, xs[-1] + 3.4], [y0] * 2, color=P.ROCK, lw=0.8, zorder=3)
         for x, h, c in zip(xs, v, C):
-            ax.add_patch(Rectangle((x - 1.4, y0), 2.8, 7.4 * h, fc=col if col != OK or c == 70 else "#b9bec8", ec="none", zorder=4))
-    T(ax, xs[2], 29.3, "just\nasked", size=5.8, color=MUT, linespacing=1.0)
-    for y, s in ((23.5, "×"), (14, "=")):
-        T(ax, 90.3, y, s, size=9, weight="bold", color=MUT)
-    T(ax, X[2] + 21, END, "send 70, read, choose again", size=S, color=OK, weight="bold")
+            ax.add_patch(Rectangle((x - 2, y0), 4, 5.4 * h, fc=col if c == 70 else pale, ec="none", zorder=4))
+    T(ax, xs[2], 26.4, "just\nasked", size=5.6, color=MUT, linespacing=1.0)
+    T(ax, m, 3, "send 70, read, choose again", size=S, color=OK, weight="bold")
     save(fig, "fig_method")
 
 

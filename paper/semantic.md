@@ -13,14 +13,14 @@ IDs resolve in `contract.yaml`. No full sentences. Build order: §2, §3, §4, �
   P2 (overview): fig_method (how, schematic); walks [k5a → k5b → k5c]; references [choice_1, choice_2, choice_3]; no equations
 ### §3.2 A Koopman Operator with a Copy Branch
   P1 (Why-X): restates [k5a] @4; opens from [k4]; states [as_1] at approximate strength; formula-free
-  P2 (Eq + gloss): expands [k5a] @4; introduces [eq_operator]; defines [s_x, s_m, s_g, s_p, s_f, s_eps, s_a, s_B]; reduction to delay regression
+  P2 (Eq + gloss): expands [k5a] @4; introduces [eq_operator, eq_rewrite], one intuition sentence before each; defines [s_x, s_m, s_g, s_p, s_f, s_eps, s_a, s_B]; reduction to delay regression
   P3 (How-X): explains [m1] for [k5a]; eigenvalues, resting point, linear model of equal mean; proofs to appendix
 ### §3.3 Fitting from Randomly Drawn Requests
   P1 (Why-X): restates [k5b] @4; opens from cost of [choice_1]; explains [m2]; formula-free
   P2 (Eq + gloss): expands [k5b] @4; introduces [eq_copy]; defines [s_w, s_phi, s_sigma, s_w0]; two separate fits
 ### §3.4 Asking for the Number Most Likely to Land
   P1 (Why-X): restates [k5c] @4; opens from cost of [choice_2]; explains [m3]; formula-free
-  P2 (Eq + gloss): expands [k5c] @4; introduces [eq_plan]; one-step product form first; defines [s_C, s_q, s_h]; sequence version as run; one-step bound to appendix
+  P2 (Eq + gloss): expands [k5c] @4; introduces [eq_land], then [eq_plan]; defines [s_C, s_q, s_h]; sequence version as run; one-step bound to appendix
   P3 (closing): stop rule and delivery rule for [k5c]
 
 ## §4 Experiments

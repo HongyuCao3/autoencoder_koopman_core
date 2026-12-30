@@ -5,7 +5,7 @@ Extracted from the ConceptAttentionPlus figures (examples/ConceptAttentionPlus).
     F.set_dirs(assets="docs/figure_ideas/assets", out="docs/figure_ideas/figs")
     fig, ax = F.canvas(W=240, H=94, s=0.05)        # 240 x 94 data units, 0.05 in per unit -> 12 x 4.7 in
     F.band(ax, 1, 1, 56, 92); F.T(ax, 3.5, 88.6, "(a) The task", size=11.5, weight="bold", ha="left")
-    F.img(ax, "test_image", 4, 63, 17, frame="#59606e"); F.net(ax, 25, 56, 11, 18); F.lock(ax, 31, 53, 0.5)
+    F.img(ax, "test_image", 4, 63, 17, frame=C.MUTED); F.net(ax, 25, 56, 11, 18); F.lock(ax, 31, 53, 0.5)
     F.path(ax, [(21.5, 71), (25, 71)])              # orthogonal connectors: list the corner points
     F.save(fig, "whatwhy")                          # png + svg + pdf
 
@@ -23,12 +23,13 @@ import PIL.Image
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import palette as C
 from matplotlib.patches import Polygon, Rectangle, Circle, FancyBboxPatch, FancyArrowPatch
 
 A = pathlib.Path("assets"); OUT = pathlib.Path("figs")
-INK, MUT, LINE = "#1d2330", "#6b7280", "#c9cdd6"
-P_C, N_C, FRZ, CY, OK, BAD = "#d9622b", "#4a7fb5", "#e4e7ee", "#00b8d9", "#2a9d6a", "#c8353b"
-OLD = "#8a909c"
+INK, MUT, LINE = C.INK, C.MUTED, C.STADIUM
+P_C, N_C, FRZ, CY, OK, BAD = C.ORANGE, C.REGALIA, C.GRID, "#00b8d9", C.BOWMAN, C.BRICK
+OLD = C.ROCK
 plt.rcParams.update({"font.family": "DejaVu Sans", "svg.fonttype": "none", "pdf.fonttype": 42})
 
 
@@ -136,7 +137,7 @@ def net(ax, x, y, w, h, cols=(3, 4, 4, 3), grow=0.0, frozen=True, hi=(), dim=(),
     cy = y + h / 2; hl, hr = h / 2 * (1 - grow), h / 2 * (1 + grow) if grow > 0 else h / 2
     if grow < 0: hl, hr = h / 2, h / 2 * (1 + grow)
     poly = [(x, cy - hl), (x + w, cy - hr), (x + w, cy + hr), (x, cy + hl)]
-    ax.add_patch(Polygon(poly, closed=True, fc=face or (FRZ if frozen else "white"), ec=ec or "#59606e", lw=lw, zorder=z, hatch=hatch, joinstyle="round"))
+    ax.add_patch(Polygon(poly, closed=True, fc=face or (FRZ if frozen else "white"), ec=ec or C.MUTED, lw=lw, zorder=z, hatch=hatch, joinstyle="round"))
     n = len(cols); pos = []
     for i, k in enumerate(cols):
         f = (i + 0.5) / n; px = x + f * w; half = hl + (hr - hl) * f
@@ -145,14 +146,14 @@ def net(ax, x, y, w, h, cols=(3, 4, 4, 3), grow=0.0, frozen=True, hi=(), dim=(),
     for i in range(n - 1):
         for a in pos[i]:
             for b in pos[i + 1]:
-                ax.plot([a[0], b[0]], [a[1], b[1]], color="#8f96a5", lw=0.45, alpha=0.55 if i + 1 not in dim else 0.2, zorder=z + 0.1)
+                ax.plot([a[0], b[0]], [a[1], b[1]], color=C.ROCK, lw=0.45, alpha=0.55 if i + 1 not in dim else 0.2, zorder=z + 0.1)
     for i, col in enumerate(pos):
         for (px, py) in col:
-            ax.add_patch(Circle((px, py), r, fc="white", ec=P_C if i in hi else "#59606e", lw=1.6 if i in hi else 0.8, zorder=z + 0.3, alpha=0.4 if i in dim else 1))
+            ax.add_patch(Circle((px, py), r, fc="white", ec=P_C if i in hi else C.MUTED, lw=1.6 if i in hi else 0.8, zorder=z + 0.3, alpha=0.4 if i in dim else 1))
     return dict(x0=x, x1=x + w, cy=cy, hl=hl, hr=hr, cols=pos)
 
 
-def lock(ax, x, y, s=1.0, color="#59606e"):
+def lock(ax, x, y, s=1.0, color=C.MUTED):
     """small padlock = frozen / never trained."""
     ax.add_patch(FancyBboxPatch((x - 1.5 * s, y - 1.2 * s), 3 * s, 2.4 * s, boxstyle="round,pad=0,rounding_size=0.4", fc=color, ec="none", zorder=12))
     t = np.linspace(0, np.pi, 20); ax.plot(x + 0.95 * s * np.cos(t), y + 1.2 * s + 1.0 * s * np.sin(t), color=color, lw=1.6 * s, zorder=12)
@@ -164,7 +165,7 @@ def cross(ax, cx, cy, d=3.2, color=BAD, lw=3.0, z=20):
 
 
 # ------------------------------------------------------------------ orthogonal connectors
-def path(ax, pts, color="#3b4252", lw=1.5, head=True, ls="-", z=6, ms=11):
+def path(ax, pts, color=C.INK, lw=1.5, head=True, ls="-", z=6, ms=11):
     xs, ys = zip(*pts)
     if head:
         ax.plot(xs[:-1], ys[:-1], color=color, lw=lw, ls=ls, zorder=z, solid_capstyle="butt")
@@ -182,7 +183,7 @@ def chip(ax, x, y, w, h, s, color, size=8.5, fc=None, tc=None, bold=False):
     T(ax, x + w / 2, y + h / 2, s, size=size, color=tc or color, weight="bold" if bold else "normal")
 
 
-def band(ax, x, y, w, h, color="#f4f5f8", ec=LINE, lw=1.0, rs=2.5):
+def band(ax, x, y, w, h, color=C.PANEL, ec=LINE, lw=1.0, rs=2.5):
     ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle=f"round,pad=0,rounding_size={rs}", fc=color, ec=ec, lw=lw, zorder=0.5))
 
 

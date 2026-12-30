@@ -91,7 +91,7 @@ design_choice_lattice:
     equation_id: eq_operator
     rq_id: rq3
     finding_keyword: "the operator tracks the late-turn stall, the linear model does not; overall error on 8B is similar"
-    intro_bullet_keyword: "a model of the reply with two branches"
+    intro_bullet_keyword: "a black-box controller built on a copy-or-rewrite model"
     conclusion_takeaway_keyword: "copy or rewrite"
     source: "code:src/koopman_ae/switched_koopman.py"
   - id: choice_2
@@ -115,7 +115,7 @@ design_choice_lattice:
     equation_id: eq_plan
     rq_id: rq2
     finding_keyword: "+2.9 / +2.7 points over restating, +1.5 / +2.0 over blind alternation"
-    intro_bullet_keyword: "a black-box controller"
+    intro_bullet_keyword: "a black-box controller built on a copy-or-rewrite model"
     conclusion_takeaway_keyword: "ask for the number that works"
     source: "code:src/koopman_ae/switched_koopman.py"
 
@@ -155,7 +155,9 @@ symbol_lattice:
 equation_lattice:
   - {id: eq_goal, label: "eq:goal", operation_name: "maximum over policies of the probability that the delivered reply passes", rhs_symbols: [s_pi, s_o], in_section: problem, has_gloss: true, role: definition}
   - {id: eq_operator, label: "eq:operator", operation_name: "mixture of the identity on the reading and an affine map with noise, applied to an observable", rhs_symbols: [s_g, s_p, s_f, s_eps], in_section: method, has_gloss: true, role: definition}
+  - {id: eq_rewrite, label: "eq:rewrite", operation_name: "affine mean reading of a rewrite from the last two readings and the request", rhs_symbols: [s_a, s_B], in_section: method, has_gloss: true, role: definition}
   - {id: eq_copy, label: "eq:copy", operation_name: "logistic function of a linear score of request features", rhs_symbols: [s_sigma, s_w, s_phi, s_w0], in_section: method, has_gloss: true, role: definition}
+  - {id: eq_land, label: "eq:land", operation_name: "product of the chance of a rewrite and the chance that a rewrite lands in range", rhs_symbols: [s_p, s_q], in_section: method, has_gloss: true, role: definition}
   - {id: eq_plan, label: "eq:plan", operation_name: "maximum over request sequences of the predicted probability of at least one reading in range", rhs_symbols: [s_C, s_Y], in_section: method, has_gloss: true, role: definition}
 
 mechanism_lattice:

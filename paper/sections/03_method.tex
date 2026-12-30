@@ -47,27 +47,43 @@ We use $x_t=(y_t,\,y_{t-1},\,c_t,\,m_t)$, which holds the last two readings, the
 The flag is one if the last reply was a copy.
 The state also records whether a correction has been sent, which we leave out of the notation.
 At the first reply no earlier reading exists, so we set $y_{t-1}=y_t$.
-An observable $g$ is any function of the state, and the Koopman operator returns its expected value after one exchange.
-With both branches in place, it mixes a map that keeps the reading and a map that rewrites it:
+An observable $g$ is any quantity read off the state, such as the count itself or whether it lies in range.
+The Koopman operator returns the value of $g$ to expect after one more exchange.
+A copy leaves the count where it was, and a rewrite moves it.
+The operator averages $g$ over these two cases, each weighted by its chance:
 \begin{equation}
     (\mathcal{K}_c\, g)(x_t)
     = p(x_t,c)\; g\bigl(y_t,\,y_t,\,c,\,1\bigr)
     + \bigl(1-p(x_t,c)\bigr)\;\mathbb{E}_{\varepsilon}\, g\bigl(f(x_t,c)+\varepsilon,\;y_t,\;c,\;0\bigr).
     \label{eq:operator}
 \end{equation}
-Here $p(x,c)$ is the chance of a copy when the next request is $c$, and $\varepsilon$ is the noise of a rewrite.
-The mean reading after a rewrite is affine, $f(x_t,c)=a_1y_t+a_2y_{t-1}+Bc+b$.
-The coefficients $a_1,a_2$ carry the past, $B$ is the response to the request, and $b$ is an offset.
+Here $c$ is the next request, $\mathcal{K}_c$ is the operator under that request, and $p(x_t,c)$ is the chance of a copy.
+The four entries of $g$ are the next state, in the same order as in $x_t$.
+After a copy, the new reading equals the old one, $y_t$, and the flag is one.
+After a rewrite, the new reading is $f(x_t,c)+\varepsilon$ and the flag is zero.
+The function $f$ gives the mean reading of a rewrite, $\varepsilon$ is the noise around it, and $\mathbb{E}_{\varepsilon}$ averages over that noise.
+
+A rewrite starts from the old text and moves part of the way toward the request.
+Its mean reading therefore combines the recent readings with the request:
+\begin{equation}
+    f(x_t,c)=a_1y_t+a_2y_{t-1}+Bc+b.
+    \label{eq:rewrite}
+\end{equation}
+Here $a_1$ and $a_2$ weigh the last two readings, and $b$ is a constant offset.
+The coefficient $B$ is the response to the request: the change in the mean reading when $c$ rises by one.
+
 The operator is linear in $g$.
 Its weight $p$ depends on the state and the request, so we do not claim a finite linear model of the reply.
 With $p=0$, Eq.~(\ref{eq:operator}) reduces to a delay regression with the request as an external input, which is the usual linear predictor for control \citep{korda2018koopman}.
 
 \textbf{What copying does to the dynamics.}
 The spectrum of $\mathcal{K}_c$ shows what happens while the request is held fixed.
+An eigenvalue is the share of a deviation that survives one turn, so a value near one means slow change.
 Take one lag ($a_2=0$, $a_1=a$ with $|a|<1$) and a constant chance $p<1$.
-On polynomials of the reading, the eigenvalues are $p+(1-p)a^n$.
-The resting point $(Bc+b)/(1-a)$ does not depend on $p$ (Proposition~\ref{prop:spectrum}).
-For $a\geq0$ and $p>0$, every mode decays more slowly than without copies.
+On polynomials of the reading, the eigenvalues are $p+(1-p)a^n$, where $n=0,1,2,\dots$ is the degree.
+The resting point is the mean reading that one more turn no longer changes.
+It equals $(Bc+b)/(1-a)$ and does not depend on $p$ (Proposition~\ref{prop:spectrum}).
+For $a\geq0$, $p>0$, and $n\geq1$, every eigenvalue is larger than its value $a^n$ without copies.
 A run of copies thus slows the approach to the resting point and does not move it.
 A linear model with the same average next reading has eigenvalues $(p+(1-p)a)^n$.
 For $n\geq2$, $0\leq a<1$, and $0<p<1$, these are smaller (Proposition~\ref{prop:linear}).
@@ -92,15 +108,21 @@ The grid is like that of \S\ref{sec:control}, but centered on the number stated 
 The rewrite branch $(a_1,a_2,B,b)$ is fitted on rewritten replies only, with one fit per subtask.
 The regression limits the weight of outliers.
 Its residuals serve as the distribution of $\varepsilon$.
-The copy branch asks how the request looks to the model, for example whether it repeats the last one:
+The copy branch asks how the request looks to the model, for example whether it repeats the last one.
+Each such cue makes a copy more or less likely, so we add the cues up with weights and turn the sum into a chance:
 \begin{equation}
     p(x,c)=\sigma\bigl(w^{\top}\phi(x,c)+w_0\bigr).
     \label{eq:copy}
 \end{equation}
-Here $\sigma$ is the logistic function, $w$ holds weights shared by all subtasks, and $w_0$ is an intercept for the subtask.
-Three features in $\phi(x,c)$ describe the change: whether $c$ repeats the last request, how far it moves, and whether this is the first correction.
+Here $x$ is the state before the reply and $c$ is the request.
+The vector $\phi(x,c)$ holds six features, and $w$ holds their weights, shared by all subtasks.
+The intercept $w_0$ sets the base rate of copying for the subtask.
+The logistic function $\sigma(z)=1/(1+e^{-z})$ maps the sum to a value between zero and one.
+Three features describe the change: whether $c$ repeats the last request, how far it moves, and whether this is the first correction.
+At the first correction no earlier request exists, so the first two are set to zero.
 Three describe the last reply: the flag $m_t$, whether $c$ equals the current reading, and the distance between the two.
 Readings and requests are divided by the number stated in the prompt, so that one copy model can serve all units.
+In these units, both distances are capped at one.
 Both fits are small convex or reweighted least-squares problems and touch no parameter of the language model.
 
 \subsection{Asking for the Number Most Likely to Land}
@@ -115,13 +137,24 @@ A request that differs from the last one lowers the chance of a copy, but one th
 \textbf{The choice.}
 Let $\mathcal{C}$ be a small grid of numbers around the target.
 When the current reading is out of range, a copy cannot succeed.
-The chance that the next reply lands in range is therefore a product, $h(x_t,c)=\bigl(1-p(x_t,c)\bigr)\,q(x_t,c)$.
-Here $q(x_t,c)$ is the chance that a rewrite lands in $\mathcal{Y}$.
-With several turns left, KOMPAS extends this one-step rule to the sequence of requests with the best chance of at least one success:
+To succeed, the next reply must be a rewrite, and the rewrite must land in range.
+The chance of success is therefore a product:
+\begin{equation}
+    h(x_t,c)=\bigl(1-p(x_t,c)\bigr)\,q(x_t,c).
+    \label{eq:land}
+\end{equation}
+Here $h(x_t,c)$ is the chance that the next reply lands in range, and $1-p(x_t,c)$ is the chance that it is a rewrite.
+The factor $q(x_t,c)$ is the chance that a rewrite lands in the allowed range $\mathcal{Y}$.
+We compute it as the share of the residuals $\varepsilon$ for which $f(x_t,c)+\varepsilon$ lies in $\mathcal{Y}$.
+
+With several turns left, a request also shapes the state from which the next reply starts.
+KOMPAS therefore extends the one-step rule to the sequence of requests with the best chance of at least one success:
 \begin{equation}
     \max_{c_{t+1},\dots,c_T\in\mathcal{C}}\ \Pr\nolimits_{\mathcal{K}}\bigl(y_s\in\mathcal{Y}\ \text{for some}\ t<s\leq T\,\bigm|\,x_t\bigr).
     \label{eq:plan}
 \end{equation}
+Here $t$ is the current turn, $T$ is the largest number of replies, and $c_{t+1},\dots,c_T$ are the requests still to be sent.
+The reading $y_s$ is that of a later turn $s$, and the bar means that the chance is taken from the current state $x_t$.
 The probability $\Pr_{\mathcal{K}}$ is computed from the fitted $p$, $f$, and $\varepsilon$ by applying Eq.~(\ref{eq:operator}) once per turn.
 We enumerate all sequences and average over shared draws of $\varepsilon$ and of the copy outcome.
 KOMPAS sends the first number of the best sequence, reads the new reply, and solves the problem again.

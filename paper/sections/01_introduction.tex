@@ -68,7 +68,6 @@ Under the same limit of five replies, it beats restating the goal by 2.9 and 2.7
 Our contributions are as follows.
 \begin{enumerate}
     \item \textbf{A diagnosis of the stall.} Correction stalls even with exact feedback. Randomly drawn requests show that repeating the number brings back the same reply, and that asking for another number breaks most of this copying.
-    \item \textbf{A model of the reply with two branches, copy or rewrite.} It takes the request as an input and holds both branches in one stochastic Koopman operator. With the copy branch removed, it reduces to a delay regression with an external input.
-    \item \textbf{A black-box controller that chooses what to ask for.} It selects each request from the fitted model, and beats both restating the goal and alternating without a model.
+    \item \textbf{A black-box controller built on a copy-or-rewrite model.} One stochastic Koopman operator takes the request as an input and holds both branches. KOMPAS selects each request from the fitted operator. It beats both restating the goal and alternating without a model.
     \item \textbf{An account of the stall, checked in behavior and inside the model.} The operator reproduces the late stall that a linear model misses. The hidden state right before a reply adds to visible features in predicting a copy. Using it makes the operator more accurate.
 \end{enumerate}
